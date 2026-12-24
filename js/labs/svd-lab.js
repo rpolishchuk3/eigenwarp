@@ -76,7 +76,7 @@ export function createSvdLab() {
 
   function describeStage() {
     if (stage === 0) {
-      return "Start. The green and purple arrows are the columns $\\mathbf{v}_1$ and $\\mathbf{v}_2$ of $V$. They are perpendicular.";
+      return "Start. The green and pink arrows are the columns $\\mathbf{v}_1$ and $\\mathbf{v}_2$ of $V$. They are perpendicular.";
     }
     if (stage <= 1) {
       return "Stage 1, $V^T$: turn the two arrows onto the axes. The circle does not change.";

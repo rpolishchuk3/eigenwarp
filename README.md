@@ -14,6 +14,8 @@ It is a student project and not an official course resource.
 - **Sandbox:** drag, type, rotate or load a matrix, watch the change from the identity, and inspect its determinant, subspaces, eigenvalues and properties
 - **Sandbox guide:** 11 short lessons with challenges that check themselves
 - **Share:** copy a matrix as LaTeX, or copy a link that opens the same state
+- **Zoom:** scroll or pinch from millionths of a unit to hundreds of millions, with a grid that adapts
+- **Themes:** light, dark, or the same as the system
 
 The graphs are two-dimensional. Three-dimensional topics such as planes and the cross product are explained in text.
 
@@ -35,6 +37,7 @@ css/style.css                   all styles and colours
 js/main.js                      starts the app and shows the right page
 js/router.js                    turns the address into a page
 js/course-track.js              the course filter
+js/theme.js                     the light and dark themes
 
 js/chapters/                    the text of every chapter, as plain data
 js/labs/                        the interactive labs inside the chapters
@@ -50,7 +53,8 @@ js/row-reduction.js             Gauss-Jordan elimination with every step
 js/interpolation.js             matrices between the identity and A
 
 js/view.js, shapes.js           coordinates, lines, arrows and text
-js/drawing.js, overlays.js      the grids and the optional layers
+js/grid.js, clipping.js         which grid lines to draw, and cutting them at the edge
+js/drawing.js, overlays.js      the whole graph and its optional layers
 js/colors.js                    reads the graph colours from the stylesheet
 js/math-text.js                 LaTeX rendering and number formatting
 
@@ -66,6 +70,10 @@ vendor/                         KaTeX and the fonts, copied in unchanged
 ## Built with
 
 Plain JavaScript and the HTML Canvas API, with [KaTeX](https://katex.org/) 0.19.1 for math notation. The text font is Inter and the matrix numbers use JetBrains Mono. There is no build step.
+
+## Security
+
+The site is only static files. It has no server, no accounts and no API keys, and it sends no data anywhere. See [SECURITY.md](SECURITY.md) to report a problem.
 
 ## License
 

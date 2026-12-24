@@ -2,14 +2,11 @@
 // Example: #/sandbox?a=1&b=1&c=0&d=1&x=2&y=1&layers=grid,area&tab=guide
 
 import { LESSONS } from "./lessons.js";
-import { getCurrentMatrix, LAYER_NAMES, setMatrix, showOnlyLayers, state } from "./state.js";
+import { getCurrentMatrix, LAYER_NAMES, setMatrix, setTestVector, showOnlyLayers, state } from "./state.js";
 
 // Safari limits how often a page may change its address, so wait until the
 // state has been still for this many milliseconds.
 const ADDRESS_UPDATE_DELAY = 400;
-
-// Ignore larger numbers from a link, because they would break the drawing.
-const MAX_LINK_NUMBER = 1000;
 
 let updateTimer = null;
 
@@ -81,15 +78,15 @@ export function cancelAddressUpdate() {
 }
 
 /**
- * Reads several numbers from the link.
- * Returns null when any of them is missing or not usable.
+ * Reads several numbers from the link. Returns null when any of them is
+ * missing or not a normal number. js/state.js limits their size.
  */
 function readNumbers(parameters, names) {
   const numbers = {};
   for (const name of names) {
     const text = parameters.get(name);
     const value = Number(text);
-    if (text === null || text === "" || !Number.isFinite(value) || Math.abs(value) > MAX_LINK_NUMBER) {
+    if (text === null || text === "" || !Number.isFinite(value)) {
       return null;
     }
     numbers[name] = value;
@@ -108,7 +105,7 @@ export function loadSandboxState(parameters) {
 
   const testVector = readNumbers(parameters, ["x", "y"]);
   if (testVector !== null) {
-    state.testVector = testVector;
+    setTestVector(testVector);
   }
 
   if (parameters.has("layers")) {

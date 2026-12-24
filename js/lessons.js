@@ -74,7 +74,7 @@ export const LESSONS = [
     variation: { label: "Try equal columns", matrix: { a: 1, b: 1, c: 1, d: 1 }, testVector: { x: 1, y: 1 } },
     layers: ["grid", "testVector"],
     challenge: {
-      prompt: "Load the example. Then drag the black arrow $\\mathbf{x}$ until $A\\mathbf{x}$ lands on $(0, 3)$.",
+      prompt: "Load the example. Then drag the arrow $\\mathbf{x}$ until $A\\mathbf{x}$ lands on $(0, 3)$.",
       isComplete: (matrix, testVector) => isAt(transformPoint(matrix, testVector), 0, 3),
       success: "You just solved a linear system. The $\\mathbf{x}$ you found is the solution of $A\\mathbf{x} = \\mathbf{b}$ for $\\mathbf{b} = (0, 3)$.",
     },

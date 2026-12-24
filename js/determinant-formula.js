@@ -3,7 +3,7 @@
 // KaTeX renders the formula once. After that only the numbers inside it
 // change, which is fast enough to do on every frame of a drag.
 
-import { formatNumber, isShownExactly } from "./math-text.js";
+import { formatNumber, isCommandTrusted, isShownExactly } from "./math-text.js";
 import { calculateDeterminant } from "./matrix.js";
 
 // \htmlId gives a number an id, and \htmlClass gives it an arrow colour.
@@ -27,8 +27,7 @@ const container = document.getElementById("determinant-formula");
  */
 export function createDeterminantFormula() {
   window.katex.render(DETERMINANT_LATEX, container, {
-    // KaTeX only allows ids and classes in LaTeX that we say we trust.
-    trust: true,
+    trust: isCommandTrusted,
     strict: false,
     // Skip the hidden copy for screen readers, because it would keep the
     // placeholder numbers. The label set below replaces it.

@@ -23,7 +23,7 @@ export function createChangeOfBasisLab() {
   let vector = { x: 3, y: 2 };
 
   const redraw = addLabCanvas(frame.graphs, {
-    caption: "Pale grid: standard basis. Slate grid: basis $\\mathcal{B}$",
+    caption: "Fainter grid: standard basis. Stronger grid: basis $\\mathcal{B}$",
     description: "A vector over the standard grid and over the grid of a second basis.",
     visibleUnits: 8,
     getHandles: () => [

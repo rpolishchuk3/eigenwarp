@@ -13,12 +13,15 @@
 }
 
 /*
- * All colours of the app. js/colors.js reads them for the graph.
+ * All colours of the app. js/colors.js reads them for the graph, and
+ * js/theme.js chooses between the light and the dark ones.
  *
  * Lines that can appear together also differ by label, dashes or thickness,
  * so nobody has to tell them apart by colour alone.
  */
 :root {
+  color-scheme: light;
+
   --page-color: #ffffff;
   --graph-background-color: #faf9f6;
   --soft-background-color: #f4f4f5;
@@ -27,8 +30,8 @@
   --text-color: #18181b;
   --muted-text-color: #52525b;
 
-  --original-grid-color: #e3e1d9;
-  --transformed-grid-color: #94a3b8;
+  --original-grid-color: #ebeae4;
+  --transformed-grid-color: #cbd5e1;
   --transformed-axis-color: #475569;
   --axis-color: #71717a;
 
@@ -40,13 +43,43 @@
   --column-space-color: #134e4a;
   --null-space-color: #a21caf;
   --area-color: #d97706;
-  --flipped-area-color: #a21caf;
+  --flipped-area-color: #db2777;
   --solved-color: #15803d;
 
   --top-bar-height: 44px;
   --panel-shadow: 0 4px 16px rgb(15 23 42 / 8%);
   --text-font: "Inter", system-ui, sans-serif;
   --number-font: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-color: #181b23;
+  --graph-background-color: #0f1117;
+  --soft-background-color: #222631;
+  --border-color: #272b36;
+  --control-border-color: #3b4150;
+  --text-color: #f4f4f5;
+  --muted-text-color: #a1a1aa;
+
+  --original-grid-color: #1e222d;
+  --transformed-grid-color: #334155;
+  --transformed-axis-color: #94a3b8;
+  --axis-color: #71717a;
+
+  --i-hat-color: #f87171;
+  --j-hat-color: #60a5fa;
+  --input-vector-color: #f4f4f5;
+  --output-vector-color: #c4b5fd;
+  --eigenvector-color: #34d399;
+  --column-space-color: #99f6e4;
+  --null-space-color: #e879f9;
+  --area-color: #fbbf24;
+  --flipped-area-color: #f472b6;
+  --solved-color: #4ade80;
+
+  --panel-shadow: 0 4px 16px rgb(0 0 0 / 40%);
 }
 
 /* Count padding and borders inside an element's width and height. */
@@ -448,6 +481,10 @@ input {
   font-size: 1.25rem;
 }
 
+.zoom-buttons #reset-view-button {
+  font-size: 0.85rem;
+}
+
 .layers {
   position: absolute;
   top: 16px;
@@ -572,8 +609,12 @@ input {
   color: var(--muted-text-color);
 }
 
-.track-choice select {
+.top-bar select {
   padding: 4px 6px;
+}
+
+#theme-select {
+  margin-left: 8px;
 }
 
 .course-tags {
@@ -971,6 +1012,8 @@ td {
   padding: 8px 6px;
   border: 1px solid var(--control-border-color);
   border-radius: 6px;
+  background-color: var(--page-color);
+  color: var(--text-color);
   font-family: var(--number-font);
   font-size: 0.95rem;
   text-align: center;
@@ -1006,18 +1049,32 @@ td {
 @media (max-width: 700px) {
   .top-bar {
     gap: 0;
-    padding: 0 8px;
+    padding: 0 6px;
     overflow-x: auto;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   .top-bar a {
-    padding: 6px 5px;
+    padding: 6px 4px;
   }
 
-  .track-choice select {
-    padding: 4px 2px;
-    font-size: 0.85rem;
+  .top-bar .brand {
+    font-size: 0.95rem;
+  }
+
+  .top-bar select {
+    padding: 4px 0;
+    font-size: 0.8rem;
+  }
+
+  #track-select {
+    width: 86px;
+  }
+
+  /* Leave room for the sun or moon only. */
+  #theme-select {
+    width: 36px;
+    margin-left: 4px;
   }
 
   .track-choice span {

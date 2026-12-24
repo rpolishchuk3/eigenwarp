@@ -2,6 +2,7 @@
 // The labels are HTML elements on top of the canvas, so KaTeX can draw them.
 
 import { COLORS } from "./colors.js";
+import { addEndlessLine, addParallelLines, calculateGridStep, formatAxisNumber, listMultiples } from "./grid.js";
 import { transformPoint } from "./matrix.js";
 import {
   drawEigenvectorLines,
@@ -10,11 +11,17 @@ import {
   drawUnitCircle,
   drawUnitSquare,
 } from "./overlays.js";
-import { addLineToPath, drawArrow, drawHandle, drawOutlinedText, strokePath } from "./shapes.js";
+import { drawArrow, drawHandle, drawOutlinedText, strokePath } from "./shapes.js";
 import { mathToScreen, screenToMath } from "./view.js";
 
-// How many grid lines to draw on each side of the origin when transformed.
-const TRANSFORMED_GRID_SIZE = 60;
+const ORIGIN = { x: 0, y: 0 };
+const I_HAT = { x: 1, y: 0 };
+const J_HAT = { x: 0, y: 1 };
+
+// The smallest distance between two numbers on an axis, and the smallest gap
+// between the end of one and the start of the next, in pixels.
+const MIN_LABEL_SPACING = 45;
+const MIN_LABEL_GAP = 14;
 
 /**
  * Draws one full frame.
@@ -49,8 +56,8 @@ export function drawScene(context, view, scene) {
     drawUnitCircle(context, view, drawnMatrix);
   }
 
-  const iHat = transformPoint(drawnMatrix, { x: 1, y: 0 });
-  const jHat = transformPoint(drawnMatrix, { x: 0, y: 1 });
+  const iHat = transformPoint(drawnMatrix, I_HAT);
+  const jHat = transformPoint(drawnMatrix, J_HAT);
   drawHandle(context, view, iHat, COLORS.iHat);
   drawArrow(context, view, iHat, COLORS.iHat);
   drawHandle(context, view, jHat, COLORS.jHat);
@@ -67,102 +74,99 @@ export function drawScene(context, view, scene) {
  * lines cross each other is slower to draw.
  */
 export function drawOriginalGrid(context, view) {
-  const topLeft = screenToMath(view, { x: 0, y: 0 });
-  const bottomRight = screenToMath(view, { x: view.width, y: view.height });
+  const step = calculateGridStep(view);
 
   context.beginPath();
-  for (let x = Math.ceil(topLeft.x); x <= bottomRight.x; x++) {
-    addLineToPath(context, view, { x: x, y: topLeft.y }, { x: x, y: bottomRight.y });
-  }
+  addParallelLines(context, view, I_HAT, J_HAT, step);
   strokePath(context, COLORS.originalGrid, 1);
 
   context.beginPath();
-  for (let y = Math.ceil(bottomRight.y); y <= topLeft.y; y++) {
-    addLineToPath(context, view, { x: topLeft.x, y: y }, { x: bottomRight.x, y: y });
-  }
+  addParallelLines(context, view, J_HAT, I_HAT, step);
   strokePath(context, COLORS.originalGrid, 1);
 
   // Draw the axes last so the grid lines do not cover them.
   context.beginPath();
-  addLineToPath(context, view, { x: topLeft.x, y: 0 }, { x: bottomRight.x, y: 0 });
-  addLineToPath(context, view, { x: 0, y: topLeft.y }, { x: 0, y: bottomRight.y });
+  addEndlessLine(context, view, ORIGIN, I_HAT);
+  addEndlessLine(context, view, ORIGIN, J_HAT);
   strokePath(context, COLORS.axis, 1.5);
-}
-
-/**
- * Adds the vertical line at the given x, after the matrix has moved it.
- * A matrix keeps lines straight, so moving the two ends of a line is enough.
- */
-function addTransformedVerticalLine(context, view, matrix, x) {
-  const bottom = transformPoint(matrix, { x: x, y: -TRANSFORMED_GRID_SIZE });
-  const top = transformPoint(matrix, { x: x, y: TRANSFORMED_GRID_SIZE });
-  addLineToPath(context, view, bottom, top);
-}
-
-/**
- * Adds the horizontal line at the given y, after the matrix has moved it.
- */
-function addTransformedHorizontalLine(context, view, matrix, y) {
-  const left = transformPoint(matrix, { x: -TRANSFORMED_GRID_SIZE, y: y });
-  const right = transformPoint(matrix, { x: TRANSFORMED_GRID_SIZE, y: y });
-  addLineToPath(context, view, left, right);
 }
 
 /**
  * Draws the same grid after the matrix has moved every point.
  */
 export function drawTransformedGrid(context, view, matrix) {
+  const step = calculateGridStep(view);
+  const firstColumn = transformPoint(matrix, I_HAT);
+  const secondColumn = transformPoint(matrix, J_HAT);
+
   context.beginPath();
-  for (let x = -TRANSFORMED_GRID_SIZE; x <= TRANSFORMED_GRID_SIZE; x++) {
-    addTransformedVerticalLine(context, view, matrix, x);
-  }
+  addParallelLines(context, view, firstColumn, secondColumn, step);
   strokePath(context, COLORS.transformedGrid, 1);
 
   context.beginPath();
-  for (let y = -TRANSFORMED_GRID_SIZE; y <= TRANSFORMED_GRID_SIZE; y++) {
-    addTransformedHorizontalLine(context, view, matrix, y);
-  }
+  addParallelLines(context, view, secondColumn, firstColumn, step);
   strokePath(context, COLORS.transformedGrid, 1);
 
-  // Draw the two moved axes again on top, thicker and darker.
+  // Draw the two moved axes on top, thicker and darker.
   context.beginPath();
-  addTransformedVerticalLine(context, view, matrix, 0);
-  addTransformedHorizontalLine(context, view, matrix, 0);
+  addEndlessLine(context, view, ORIGIN, firstColumn);
+  addEndlessLine(context, view, ORIGIN, secondColumn);
   strokePath(context, COLORS.transformedAxis, 2);
 }
 
 /**
- * Writes the numbers along the x and y axes.
+ * Returns the distance in units between two numbers on an axis.
+ * It skips some grid lines when the numbers would touch each other.
+ */
+function calculateLabelStep(context, view, gridStep, minimum, maximum) {
+  const widestText = Math.max(
+    context.measureText(formatAxisNumber(minimum, gridStep)).width,
+    context.measureText(formatAxisNumber(maximum, gridStep)).width
+  );
+  const neededSpace = Math.max(MIN_LABEL_SPACING, widestText + MIN_LABEL_GAP);
+
+  let labelStep = gridStep;
+  while (labelStep * view.pixelsPerUnit < neededSpace) {
+    labelStep = labelStep * 2;
+  }
+  return labelStep;
+}
+
+/**
+ * Writes the numbers along the x and y axes. When an axis is off screen, its
+ * numbers stay at the edge of the canvas.
  */
 export function drawAxisLabels(context, view) {
+  context.font = "13px Inter, system-ui, sans-serif";
   const topLeft = screenToMath(view, { x: 0, y: 0 });
   const bottomRight = screenToMath(view, { x: view.width, y: view.height });
-
-  // Skip some numbers when zoomed out so they do not overlap.
-  let labelStep = 1;
-  if (view.pixelsPerUnit < 45) {
-    labelStep = 2;
-  }
-
-  context.font = "13px Inter, system-ui, sans-serif";
+  const origin = mathToScreen(view, ORIGIN);
+  const gridStep = calculateGridStep(view);
 
   context.textAlign = "center";
   context.textBaseline = "top";
-  const firstX = Math.ceil(topLeft.x / labelStep) * labelStep;
-  for (let x = firstX; x <= bottomRight.x; x = x + labelStep) {
+  const numbersY = Math.min(Math.max(origin.y + 6, 6), view.height - view.coveredHeight - 20);
+  const stepX = calculateLabelStep(context, view, gridStep, topLeft.x, bottomRight.x);
+  for (const x of listMultiples(stepX, topLeft.x, bottomRight.x)) {
     if (x !== 0) {
       const pixel = mathToScreen(view, { x: x, y: 0 });
-      drawOutlinedText(context, String(x), pixel.x, pixel.y + 6, COLORS.mutedText);
+      drawOutlinedText(context, formatAxisNumber(x, gridStep), pixel.x, numbersY, COLORS.mutedText);
     }
   }
 
   context.textAlign = "right";
   context.textBaseline = "middle";
-  const firstY = Math.ceil(bottomRight.y / labelStep) * labelStep;
-  for (let y = firstY; y <= topLeft.y; y = y + labelStep) {
+  let stepY = gridStep;
+  if (stepY * view.pixelsPerUnit < MIN_LABEL_SPACING) {
+    stepY = stepY * 2;
+  }
+  for (const y of listMultiples(stepY, bottomRight.y, topLeft.y)) {
     if (y !== 0) {
+      const text = formatAxisNumber(y, gridStep);
       const pixel = mathToScreen(view, { x: 0, y: y });
-      drawOutlinedText(context, String(y), pixel.x - 8, pixel.y, COLORS.mutedText);
+      const leftmostX = context.measureText(text).width + 8;
+      const numbersX = Math.min(Math.max(origin.x - 8, leftmostX), view.width - view.coveredWidth - 8);
+      drawOutlinedText(context, text, numbersX, pixel.y, COLORS.mutedText);
     }
   }
 }

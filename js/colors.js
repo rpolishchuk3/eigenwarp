@@ -1,30 +1,36 @@
 // The colours of the graph. They are defined once, in css/style.css, so the
 // graph, the formulas and the panel always match.
 
-const styles = getComputedStyle(document.documentElement);
+const COLOR_VARIABLES = {
+  graphBackground: "--graph-background-color",
+  originalGrid: "--original-grid-color",
+  transformedGrid: "--transformed-grid-color",
+  transformedAxis: "--transformed-axis-color",
+  axis: "--axis-color",
+  text: "--text-color",
+  mutedText: "--muted-text-color",
+  iHat: "--i-hat-color",
+  jHat: "--j-hat-color",
+  inputVector: "--input-vector-color",
+  outputVector: "--output-vector-color",
+  eigenvector: "--eigenvector-color",
+  columnSpace: "--column-space-color",
+  nullSpace: "--null-space-color",
+  area: "--area-color",
+  flippedArea: "--flipped-area-color",
+};
+
+export const COLORS = {};
 
 /**
- * Returns the value of a colour variable from css/style.css.
+ * Reads all colours from the stylesheet. This is slow, so it runs once at the
+ * start and once per theme change, never while drawing.
  */
-function readColor(name) {
-  return styles.getPropertyValue(name).trim();
+export function updateColors() {
+  const styles = getComputedStyle(document.documentElement);
+  for (const name of Object.keys(COLOR_VARIABLES)) {
+    COLORS[name] = styles.getPropertyValue(COLOR_VARIABLES[name]).trim();
+  }
 }
 
-export const COLORS = {
-  graphBackground: readColor("--graph-background-color"),
-  originalGrid: readColor("--original-grid-color"),
-  transformedGrid: readColor("--transformed-grid-color"),
-  transformedAxis: readColor("--transformed-axis-color"),
-  axis: readColor("--axis-color"),
-  text: readColor("--text-color"),
-  mutedText: readColor("--muted-text-color"),
-  iHat: readColor("--i-hat-color"),
-  jHat: readColor("--j-hat-color"),
-  inputVector: readColor("--input-vector-color"),
-  outputVector: readColor("--output-vector-color"),
-  eigenvector: readColor("--eigenvector-color"),
-  columnSpace: readColor("--column-space-color"),
-  nullSpace: readColor("--null-space-color"),
-  area: readColor("--area-color"),
-  flippedArea: readColor("--flipped-area-color"),
-};
+updateColors();

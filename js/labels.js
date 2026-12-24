@@ -15,10 +15,16 @@ const SUBSPACE_LABEL_REACH = 0.45;
 const LINE_LABEL_OFFSET = 22;
 
 /**
- * Shows a label with its centre at the given pixel.
+ * Shows a label with its centre at the given pixel, or hides it when that
+ * pixel is off screen.
  */
-function showLabel(id, pixel) {
+function showLabel(view, id, pixel) {
   const label = document.getElementById(id);
+  if (pixel.x < 0 || pixel.x > view.width || pixel.y < 0 || pixel.y > view.height) {
+    label.hidden = true;
+    return;
+  }
+
   const moveToPixel = "translate(" + pixel.x + "px, " + pixel.y + "px)";
   label.style.transform = moveToPixel + " translate(-50%, -50%)";
   label.hidden = false;
@@ -59,7 +65,7 @@ function updateEigenvectorLabels(view, matrix) {
 
   for (let index = 0; index < ids.length; index++) {
     if (state.layers.eigenvectors && index < vectors.length) {
-      showLabel(ids[index], calculateLineLabelPosition(view, vectors[index], EIGENVECTOR_LABEL_REACH));
+      showLabel(view, ids[index], calculateLineLabelPosition(view, vectors[index], EIGENVECTOR_LABEL_REACH));
     } else {
       hideLabel(ids[index]);
     }
@@ -78,8 +84,8 @@ function updateSubspaceLabels(view, matrix) {
 
   const columnDirection = findColumnSpaceDirection(matrix);
   const nullDirection = findNullSpaceDirection(matrix);
-  showLabel("column-space-label", calculateLineLabelPosition(view, columnDirection, SUBSPACE_LABEL_REACH));
-  showLabel("null-space-label", calculateLineLabelPosition(view, nullDirection, SUBSPACE_LABEL_REACH));
+  showLabel(view, "column-space-label", calculateLineLabelPosition(view, columnDirection, SUBSPACE_LABEL_REACH));
+  showLabel(view, "null-space-label", calculateLineLabelPosition(view, nullDirection, SUBSPACE_LABEL_REACH));
 }
 
 /**
@@ -89,13 +95,13 @@ export function updateLabels(view) {
   const drawnMatrix = getDrawnMatrix();
   const matrix = getCurrentMatrix();
 
-  showLabel("i-hat-label", calculateLabelPosition(view, transformPoint(drawnMatrix, { x: 1, y: 0 })));
-  showLabel("j-hat-label", calculateLabelPosition(view, transformPoint(drawnMatrix, { x: 0, y: 1 })));
+  showLabel(view, "i-hat-label", calculateLabelPosition(view, transformPoint(drawnMatrix, { x: 1, y: 0 })));
+  showLabel(view, "j-hat-label", calculateLabelPosition(view, transformPoint(drawnMatrix, { x: 0, y: 1 })));
 
   if (state.layers.testVector) {
     const image = transformPoint(drawnMatrix, state.testVector);
-    showLabel("input-vector-label", calculateLabelPosition(view, state.testVector));
-    showLabel("output-vector-label", calculateLabelPosition(view, image));
+    showLabel(view, "input-vector-label", calculateLabelPosition(view, state.testVector));
+    showLabel(view, "output-vector-label", calculateLabelPosition(view, image));
   } else {
     hideLabel("input-vector-label");
     hideLabel("output-vector-label");

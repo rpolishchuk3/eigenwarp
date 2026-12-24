@@ -5,6 +5,9 @@ import { createFractionLatex, findSimpleFraction, formatFraction } from "./fract
 
 const katex = window.katex;
 
+// Stops LaTeX that would expand forever.
+const MAX_MACRO_EXPANSIONS = 100;
+
 // When true, numbers such as 0.5 are written as 1/2 where possible.
 let areFractionsShown = false;
 
@@ -12,16 +15,23 @@ let areFractionsShown = false;
 const shownTexts = new WeakMap();
 
 /**
+ * Allows the two commands that name parts of a formula, for colours and live
+ * numbers. Everything else that needs trust, such as links, stays blocked.
+ */
+export function isCommandTrusted(context) {
+  return context.command === "\\htmlClass" || context.command === "\\htmlId";
+}
+
+/**
  * Replaces the content of an element with a rendered LaTeX formula.
  */
 export function renderFormula(element, latex, isDisplayed = false) {
   // Show broken LaTeX in red on the page instead of stopping the whole app.
-  // KaTeX needs trust to accept \htmlClass, which gives numbers their colours.
-  // All LaTeX here comes from our own code, never from the page address.
   katex.render(latex, element, {
     displayMode: isDisplayed,
     throwOnError: false,
-    trust: true,
+    trust: isCommandTrusted,
+    maxExpand: MAX_MACRO_EXPANSIONS,
     strict: false,
   });
 }

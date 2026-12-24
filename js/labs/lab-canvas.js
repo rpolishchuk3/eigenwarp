@@ -9,11 +9,24 @@ import { createView, mathToScreen, screenToMath } from "../view.js";
 const GRAB_DISTANCE = 26;
 const SNAP_STEPS_PER_UNIT = 10;
 
+// Every graph on the open chapter page, so a new theme can redraw them.
+let labGraphs = [];
+
 // How far above and to the right of its point a label sits, in pixels.
 const LABEL_OFFSET = 18;
 
 function snapToStep(value) {
   return Math.round(value * SNAP_STEPS_PER_UNIT) / SNAP_STEPS_PER_UNIT;
+}
+
+/**
+ * Redraws all graphs that are still on the page and forgets the others.
+ */
+export function redrawLabGraphs() {
+  labGraphs = labGraphs.filter((graph) => graph.canvas.isConnected);
+  for (const graph of labGraphs) {
+    graph.redraw();
+  }
 }
 
 /**
@@ -45,6 +58,7 @@ export function addLabCanvas(parent, options) {
 
   const context = canvas.getContext("2d");
   const view = createView(0, 0);
+  view.fixedGridStep = 1;
   if (options.center) {
     view.centerX = options.center.x;
     view.centerY = options.center.y;
@@ -178,5 +192,8 @@ export function addLabCanvas(parent, options) {
   canvas.addEventListener("touchstart", handleTouchStart, { passive: false });
   new ResizeObserver(handleResize).observe(canvas);
 
+  // Forget the graphs of chapters that were closed.
+  labGraphs = labGraphs.filter((graph) => graph.canvas.isConnected);
+  labGraphs.push({ canvas: canvas, redraw: redraw });
   return redraw;
 }

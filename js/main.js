@@ -1,10 +1,12 @@
 // Starts the app, shows the right page, and redraws the sandbox.
 
+import { updateColors } from "./colors.js";
 import { connectCourseTrack } from "./course-track.js";
 import { createDeterminantFormula } from "./determinant-formula.js";
 import { drawScene } from "./drawing.js";
 import { connectGuide, updateGuide } from "./guide.js";
 import { connectInspector, updateInspector, updatePresetBank } from "./inspector.js";
+import { redrawLabGraphs } from "./labs/lab-canvas.js";
 import { updateLabels } from "./labels.js";
 import { connectLayerCheckboxes, updateLayerCheckboxes } from "./layers.js";
 import { cancelAddressUpdate, loadSandboxState, scheduleAddressUpdate } from "./link.js";
@@ -20,13 +22,17 @@ import { requestRender, setRenderFunction } from "./render-loop.js";
 import { readRoute, startRouter } from "./router.js";
 import { getCurrentMatrix, getDrawnMatrix, resetTestVector, setMatrix, state } from "./state.js";
 import { connectTabs, updateTabs } from "./tabs.js";
-import { createView, zoomView } from "./view.js";
+import { createView, resetView, zoomView } from "./view.js";
 
 const BUTTON_ZOOM_FACTOR = 1.25;
 
 const canvas = document.getElementById("grid-canvas");
 const context = canvas.getContext("2d");
 const view = createView(canvas.clientWidth, canvas.clientHeight);
+
+// Keep the axis numbers clear of the zoom buttons and the Play bar.
+view.coveredWidth = 56;
+view.coveredHeight = 68;
 
 // The four pages. Only one is visible at a time.
 const PAGES = {
@@ -109,12 +115,23 @@ function zoomAtCenter(zoomFactor) {
 function handleReset() {
   setMatrix(createIdentityMatrix());
   resetTestVector();
+  handleViewReset();
+}
 
-  const startingView = createView(view.width, view.height);
-  view.centerX = startingView.centerX;
-  view.centerY = startingView.centerY;
-  view.pixelsPerUnit = startingView.pixelsPerUnit;
+/**
+ * Goes back to the starting view and keeps the matrix.
+ */
+function handleViewReset() {
+  resetView(view);
+  requestRender();
+}
 
+/**
+ * Draws every graph again in the colours of the new theme.
+ */
+function handleThemeChange() {
+  updateColors();
+  redrawLabGraphs();
   requestRender();
 }
 
@@ -200,8 +217,10 @@ connectTabs();
 
 document.getElementById("zoom-in-button").addEventListener("click", () => zoomAtCenter(BUTTON_ZOOM_FACTOR));
 document.getElementById("zoom-out-button").addEventListener("click", () => zoomAtCenter(1 / BUTTON_ZOOM_FACTOR));
+document.getElementById("reset-view-button").addEventListener("click", handleViewReset);
 document.getElementById("reset-button").addEventListener("click", handleReset);
 window.addEventListener("resize", handleResize);
+window.addEventListener("themechange", handleThemeChange);
 
 startRouter(showRoute);
 

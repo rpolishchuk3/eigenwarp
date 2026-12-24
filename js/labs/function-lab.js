@@ -97,7 +97,7 @@ export function createFunctionLab() {
 
   let projection = calculateProjection();
   const redraw = addLabCanvas(frame.graphs, {
-    caption: "The function (black, dashed) and its projection (violet)",
+    caption: "The function (dashed) and its projection (violet)",
     description: "A function on the interval from -1 to 1 and its best polynomial approximation.",
     visibleUnits: 2.7,
     draw: (context, view) => {

@@ -126,6 +126,7 @@ export function createRowReductionLab() {
         const input = document.createElement("input");
         input.type = "text";
         input.value = text;
+        input.maxLength = 12;
         const isRightSide = columnIndex === row.length - 1;
         input.classList.toggle("is-right-side", isRightSide);
         let columnName = "column " + (columnIndex + 1);

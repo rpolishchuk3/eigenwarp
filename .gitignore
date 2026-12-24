@@ -1,1 +1,4 @@
 .DS_Store
+
+# Secrets must never reach the repository.
+.env*

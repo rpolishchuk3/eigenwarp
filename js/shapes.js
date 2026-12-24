@@ -1,5 +1,6 @@
 // Basic shapes that the other drawing files are built from.
 
+import { clipLine } from "./clipping.js";
 import { COLORS } from "./colors.js";
 import { mathToScreen } from "./view.js";
 
@@ -9,43 +10,14 @@ const ARROW_HANDLE_RADIUS = 14;
 const ARROW_LABEL_DISTANCE = 28;
 
 /**
- * Returns true when the line through two pixels can cross the canvas.
- * It checks the distance from the canvas centre to the line.
- */
-function isLineVisible(view, start, end) {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const length = Math.sqrt(dx * dx + dy * dy);
-
-  // A collapsed line is a single point and has no direction to measure from.
-  if (length === 0) {
-    return true;
-  }
-
-  const toCenterX = view.width / 2 - start.x;
-  const toCenterY = view.height / 2 - start.y;
-
-  // This determinant is the area of a parallelogram with the line as its base.
-  // Dividing the area by the base gives the height, which is the distance.
-  const area = Math.abs(toCenterX * dy - toCenterY * dx);
-  const distance = area / length;
-
-  const halfDiagonal = Math.sqrt(view.width * view.width + view.height * view.height) / 2;
-  return distance <= halfDiagonal;
-}
-
-/**
  * Adds a line between two math points to the current path.
  * Nothing appears on the canvas until the path is stroked.
  */
 export function addLineToPath(context, view, startPoint, endPoint) {
-  const start = mathToScreen(view, startPoint);
-  const end = mathToScreen(view, endPoint);
-
-  // Skip lines that are off screen to save drawing time.
-  if (isLineVisible(view, start, end)) {
-    context.moveTo(start.x, start.y);
-    context.lineTo(end.x, end.y);
+  const visibleLine = clipLine(view, mathToScreen(view, startPoint), mathToScreen(view, endPoint));
+  if (visibleLine !== null) {
+    context.moveTo(visibleLine.start.x, visibleLine.start.y);
+    context.lineTo(visibleLine.end.x, visibleLine.end.y);
   }
 }
 
@@ -96,7 +68,7 @@ export function drawArrow(context, view, tipPoint, color) {
 
   // A zero length arrow has no direction, so there is no body to draw.
   if (length > 0) {
-    drawArrowBody(context, origin, tip, dx / length, dy / length, length, color);
+    drawArrowBody(context, view, origin, tip, dx / length, dy / length, length, color);
   }
 }
 
@@ -123,7 +95,7 @@ export function calculateLabelPosition(view, tipPoint) {
  * Draws the line and the triangular head of an arrow.
  * The direction must have length 1.
  */
-function drawArrowBody(context, origin, tip, directionX, directionY, length, color) {
+function drawArrowBody(context, view, origin, tip, directionX, directionY, length, color) {
   // Shrink the head on short arrows so it is never longer than the arrow.
   let headLength = ARROW_HEAD_LENGTH;
   let headHalfWidth = ARROW_HEAD_HALF_WIDTH;
@@ -138,10 +110,13 @@ function drawArrowBody(context, origin, tip, directionX, directionY, length, col
   // Stop the line at the head so it does not stick out past the tip.
   context.strokeStyle = color;
   context.lineWidth = 4;
-  context.beginPath();
-  context.moveTo(origin.x, origin.y);
-  context.lineTo(headBaseX, headBaseY);
-  context.stroke();
+  const visibleLine = clipLine(view, origin, { x: headBaseX, y: headBaseY });
+  if (visibleLine !== null) {
+    context.beginPath();
+    context.moveTo(visibleLine.start.x, visibleLine.start.y);
+    context.lineTo(visibleLine.end.x, visibleLine.end.y);
+    context.stroke();
+  }
 
   // The vector (-directionY, directionX) is perpendicular to the arrow.
   context.fillStyle = color;

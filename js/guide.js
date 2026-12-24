@@ -5,7 +5,7 @@ import { LESSONS } from "./lessons.js";
 import { renderTextWithMath, showSentences } from "./math-text.js";
 import { playMatrix } from "./playback.js";
 import { requestRender } from "./render-loop.js";
-import { resetTestVector, showOnlyLayers, state } from "./state.js";
+import { resetTestVector, setTestVector, showOnlyLayers, state } from "./state.js";
 
 const lessonSelect = document.getElementById("lesson-select");
 const previousButton = document.getElementById("previous-lesson-button");
@@ -28,7 +28,7 @@ function loadLessonMatrix(choice) {
   showOnlyLayers(lesson.layers);
 
   if (choice.testVector) {
-    state.testVector = { x: choice.testVector.x, y: choice.testVector.y };
+    setTestVector(choice.testVector);
   } else {
     resetTestVector();
   }

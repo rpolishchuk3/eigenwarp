@@ -7,6 +7,10 @@ export const LAYER_NAMES = ["grid", "area", "testVector", "circle", "eigenvector
 
 const DEFAULT_TEST_VECTOR = { x: 2, y: 1 };
 
+// Larger numbers would not fit in the panel. This also limits what a shared
+// link can load.
+const MAX_NUMBER_SIZE = 10000;
+
 export const state = {
   // The matrix A in the panel is the rotation times baseMatrix.
   // Keeping them apart lets the slider turn any matrix and turn it back.
@@ -38,6 +42,13 @@ export const state = {
 };
 
 /**
+ * Returns the number, or the closest limit when it is too large.
+ */
+function limitNumber(value) {
+  return Math.min(Math.max(value, -MAX_NUMBER_SIZE), MAX_NUMBER_SIZE);
+}
+
+/**
  * Returns the matrix A in the panel, with the slider rotation applied last.
  */
 export function getCurrentMatrix() {
@@ -63,7 +74,12 @@ export function showFullMatrix() {
  * Replaces the matrix and turns the rotation slider back to zero.
  */
 export function setMatrix(newMatrix) {
-  state.baseMatrix = newMatrix;
+  state.baseMatrix = {
+    a: limitNumber(newMatrix.a),
+    b: limitNumber(newMatrix.b),
+    c: limitNumber(newMatrix.c),
+    d: limitNumber(newMatrix.d),
+  };
   state.rotationAngle = 0;
   showFullMatrix();
 }
@@ -77,9 +93,13 @@ export function showOnlyLayers(names) {
   }
 }
 
+export function setTestVector(point) {
+  state.testVector = { x: limitNumber(point.x), y: limitNumber(point.y) };
+}
+
 /**
  * Moves the test vector back to its starting place.
  */
 export function resetTestVector() {
-  state.testVector = { x: DEFAULT_TEST_VECTOR.x, y: DEFAULT_TEST_VECTOR.y };
+  setTestVector(DEFAULT_TEST_VECTOR);
 }
