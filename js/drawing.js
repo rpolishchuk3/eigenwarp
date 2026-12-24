@@ -1,7 +1,8 @@
 // Functions that draw the grids, axes and arrows on the canvas.
 // The arrow labels are HTML elements on top of the canvas, so KaTeX can draw them.
 
-import { transformPoint } from "./matrix.js";
+import { formatNumber } from "./math-text.js";
+import { calculateDeterminant, transformPoint } from "./matrix.js";
 import { mathToScreen, screenToMath } from "./view.js";
 
 const BACKGROUND_COLOR = "#ffffff";
@@ -15,6 +16,14 @@ const TRANSFORMED_AXIS_COLOR = "#5b50c8";
 const I_HAT_COLOR = "#c2410c";
 const J_HAT_COLOR = "#1d4ed8";
 
+// The unit square changes colour when the matrix flips space over.
+const AREA_COLOR = "#0f766e";
+const FLIPPED_AREA_COLOR = "#be185d";
+const AREA_OPACITY = 0.22;
+
+// Do not write the area inside shapes smaller than this many square pixels.
+const MIN_LABELED_AREA_IN_PIXELS = 3000;
+
 // How many grid lines to draw on each side of the origin when transformed.
 const TRANSFORMED_GRID_SIZE = 60;
 
@@ -25,14 +34,17 @@ const ARROW_LABEL_DISTANCE = 28;
 
 /**
  * Draws one full frame: the original grid, the transformed grid on top of it,
- * and the two basis vectors.
+ * the transformed unit square if wanted, and the two basis vectors.
  */
-export function drawScene(context, view, matrix) {
+export function drawScene(context, view, matrix, isAreaShown) {
   context.fillStyle = BACKGROUND_COLOR;
   context.fillRect(0, 0, view.width, view.height);
 
   drawOriginalGrid(context, view);
   drawTransformedGrid(context, view, matrix);
+  if (isAreaShown) {
+    drawUnitSquare(context, view, matrix);
+  }
   drawAxisLabels(context, view);
 
   const iHat = transformPoint(matrix, { x: 1, y: 0 });
@@ -159,6 +171,52 @@ function drawTransformedGrid(context, view, matrix) {
   addTransformedVerticalLine(context, view, matrix, 0);
   addTransformedHorizontalLine(context, view, matrix, 0);
   strokePath(context, TRANSFORMED_AXIS_COLOR, 2);
+}
+
+/**
+ * Draws the unit square after the matrix has moved it.
+ * Its area is the absolute value of the determinant.
+ */
+function drawUnitSquare(context, view, matrix) {
+  const origin = mathToScreen(view, { x: 0, y: 0 });
+  const iHatTip = mathToScreen(view, transformPoint(matrix, { x: 1, y: 0 }));
+  const farCorner = mathToScreen(view, transformPoint(matrix, { x: 1, y: 1 }));
+  const jHatTip = mathToScreen(view, transformPoint(matrix, { x: 0, y: 1 }));
+
+  const determinant = calculateDeterminant(matrix);
+  let color = AREA_COLOR;
+  if (determinant < 0) {
+    color = FLIPPED_AREA_COLOR;
+
+    // Dash the border too, so the flip does not depend on seeing colour.
+    context.setLineDash([8, 6]);
+  }
+
+  context.beginPath();
+  context.moveTo(origin.x, origin.y);
+  context.lineTo(iHatTip.x, iHatTip.y);
+  context.lineTo(farCorner.x, farCorner.y);
+  context.lineTo(jHatTip.x, jHatTip.y);
+  context.closePath();
+
+  context.globalAlpha = AREA_OPACITY;
+  context.fillStyle = color;
+  context.fill();
+  context.globalAlpha = 1;
+  strokePath(context, color, 2);
+  context.setLineDash([]);
+
+  // One unit of area covers pixelsPerUnit * pixelsPerUnit pixels.
+  const area = Math.abs(determinant);
+  const areaInPixels = area * view.pixelsPerUnit * view.pixelsPerUnit;
+  if (areaInPixels >= MIN_LABELED_AREA_IN_PIXELS) {
+    const centerX = (origin.x + farCorner.x) / 2;
+    const centerY = (origin.y + farCorner.y) / 2;
+    context.font = "600 13px Inter, system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    drawOutlinedText(context, "area " + formatNumber(area), centerX, centerY, color);
+  }
 }
 
 /**

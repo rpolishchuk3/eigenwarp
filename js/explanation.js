@@ -2,20 +2,17 @@
 // Formulas inside the sentences are LaTeX between $ signs.
 
 import { formatNumber } from "./math-text.js";
-import { calculateDeterminant, multiplyMatrices } from "./matrix.js";
-
-// Values closer than this count as equal, because decimals are not exact.
-const TOLERANCE = 0.000001;
+import {
+  calculateDeterminant,
+  calculateFirstColumnAngle,
+  calculateFirstColumnLength,
+  isClose,
+  keepsShapes,
+  multiplyMatrices,
+} from "./matrix.js";
 
 const I_HAT = "$\\hat{\\imath}$";
 const J_HAT = "$\\hat{\\jmath}$";
-
-/**
- * Returns true when two numbers are equal up to rounding error.
- */
-function isClose(first, second) {
-  return Math.abs(first - second) < TOLERANCE;
-}
 
 /**
  * Returns true when all four entries of two matrices are equal.
@@ -27,48 +24,6 @@ function areMatricesClose(first, second) {
     isClose(first.c, second.c) &&
     isClose(first.d, second.d)
   );
-}
-
-/**
- * Returns the length of the first column, which is the new length of i-hat.
- */
-function calculateFirstColumnLength(matrix) {
-  return Math.sqrt(matrix.a * matrix.a + matrix.c * matrix.c);
-}
-
-/**
- * Returns the length of the second column, which is the new length of j-hat.
- */
-function calculateSecondColumnLength(matrix) {
-  return Math.sqrt(matrix.b * matrix.b + matrix.d * matrix.d);
-}
-
-/**
- * Returns the direction of the first column in degrees, from 0 up to 360.
- */
-function calculateFirstColumnAngle(matrix) {
-  let angle = (Math.atan2(matrix.c, matrix.a) * 180) / Math.PI;
-  if (angle < 0) {
-    angle = angle + 360;
-  }
-
-  // Rounding error can give 359.9999 for an arrow that has not turned.
-  if (isClose(angle, 360)) {
-    angle = 0;
-  }
-  return angle;
-}
-
-/**
- * Returns true when the two columns are perpendicular and equally long.
- * Such a matrix can change sizes but never angles or shapes.
- */
-function keepsShapes(matrix) {
-  const dotProduct = matrix.a * matrix.b + matrix.c * matrix.d;
-  const firstLength = calculateFirstColumnLength(matrix);
-  const secondLength = calculateSecondColumnLength(matrix);
-
-  return isClose(dotProduct, 0) && isClose(firstLength, secondLength);
 }
 
 /**

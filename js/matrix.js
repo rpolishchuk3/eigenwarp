@@ -5,6 +5,16 @@
 //   [ c  d ]
 // A point or vector is stored as { x, y }.
 
+// Values closer than this count as equal, because decimals are not exact.
+const TOLERANCE = 0.000001;
+
+/**
+ * Returns true when two numbers are equal up to rounding error.
+ */
+export function isClose(first, second) {
+  return Math.abs(first - second) < TOLERANCE;
+}
+
 /**
  * Returns the matrix that leaves every point where it is.
  */
@@ -55,4 +65,46 @@ export function transformPoint(matrix, point) {
  */
 export function calculateDeterminant(matrix) {
   return matrix.a * matrix.d - matrix.b * matrix.c;
+}
+
+/**
+ * Returns the length of the first column, which is the new length of i-hat.
+ */
+export function calculateFirstColumnLength(matrix) {
+  return Math.sqrt(matrix.a * matrix.a + matrix.c * matrix.c);
+}
+
+/**
+ * Returns the length of the second column, which is the new length of j-hat.
+ */
+function calculateSecondColumnLength(matrix) {
+  return Math.sqrt(matrix.b * matrix.b + matrix.d * matrix.d);
+}
+
+/**
+ * Returns the direction of the first column in degrees, from 0 up to 360.
+ */
+export function calculateFirstColumnAngle(matrix) {
+  let angle = (Math.atan2(matrix.c, matrix.a) * 180) / Math.PI;
+  if (angle < 0) {
+    angle = angle + 360;
+  }
+
+  // Rounding error can give 359.9999 for an arrow that has not turned.
+  if (isClose(angle, 360)) {
+    angle = 0;
+  }
+  return angle;
+}
+
+/**
+ * Returns true when the two columns are perpendicular and equally long.
+ * Such a matrix can change sizes but never angles or shapes.
+ */
+export function keepsShapes(matrix) {
+  const dotProduct = matrix.a * matrix.b + matrix.c * matrix.d;
+  const firstLength = calculateFirstColumnLength(matrix);
+  const secondLength = calculateSecondColumnLength(matrix);
+
+  return isClose(dotProduct, 0) && isClose(firstLength, secondLength);
 }

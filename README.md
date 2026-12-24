@@ -11,6 +11,8 @@ Eigenwarp is an interactive graph for people learning linear algebra. Move the b
 - Drag the tips of î and ĵ, or type numbers, to change the matrix
 - Start from a preset: rotation, shear, reflection, scaling, stretch or projection
 - Rotate space with a slider
+- Play or scrub the change from the identity matrix to the current matrix
+- See the determinant as the area of the transformed unit square
 - Read a plain explanation of what the current matrix does
 - Watch the determinant formula update as you drag
 - Copy the current matrix as LaTeX
@@ -37,6 +39,7 @@ js/drawing.js               drawing the grids, axes and arrows
 js/explanation.js           sentences that describe a matrix
 js/math-text.js             LaTeX rendering and number formatting
 js/determinant-formula.js   the live determinant formula
+js/interpolation.js         matrices between the identity and A, for the animation
 js/presets.js               ready-made matrices for the preset buttons
 js/main.js                  state, mouse and panel controls
 vendor/                     KaTeX and the fonts, copied in unchanged

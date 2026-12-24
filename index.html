@@ -29,10 +29,10 @@
           </div>
         </div>
         <p class="hint">
-          <span class="i-hat-value">Column 1</span> is where
-          <span class="i-hat-value" data-math="\hat{\imath}"></span> lands and
-          <span class="j-hat-value">column 2</span> is where
-          <span class="j-hat-value" data-math="\hat{\jmath}"></span> lands.
+          <span class="i-hat-value" data-math="\hat{\imath}"></span> lands on
+          <span class="i-hat-value">column 1</span> and
+          <span class="j-hat-value" data-math="\hat{\jmath}"></span> on
+          <span class="j-hat-value">column 2</span>.
           Type a number or drag an arrow tip.
         </p>
         <div class="button-row">
@@ -63,6 +63,10 @@
       <section>
         <h2>Determinant</h2>
         <div id="determinant-formula" class="determinant-formula" role="math"></div>
+        <label class="checkbox-row">
+          <input id="area-checkbox" type="checkbox" checked>
+          <span>Shade the area <span data-math="|\det(A)|"></span></span>
+        </label>
       </section>
     </aside>
 
@@ -73,6 +77,14 @@
       <div class="zoom-buttons">
         <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
         <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+      </div>
+      <div class="playback">
+        <button id="play-button" type="button">Play</button>
+        <span data-math="I"></span>
+        <input id="progress-slider" type="range" min="0" max="1" step="0.01" value="1"
+          aria-label="Progress from the identity matrix to A">
+        <span data-math="A"></span>
+        <output id="progress-value" for="progress-slider"></output>
       </div>
     </main>
   </body>

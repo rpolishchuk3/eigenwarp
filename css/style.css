@@ -210,6 +210,15 @@ button:hover {
   font-size: 0.95rem;
 }
 
+.checkbox-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
 /* Take all the width the panel leaves free. */
 .canvas-area {
   position: relative;
@@ -255,6 +264,44 @@ button:hover {
   width: 40px;
   height: 40px;
   font-size: 1.25rem;
+}
+
+/* Float the animation controls over the bottom centre of the graph. */
+.playback {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 420px;
+  max-width: calc(100% - 24px);
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgb(31 36 48 / 12%);
+  transform: translateX(-50%);
+}
+
+/* Keep fixed widths so the slider does not move while the text changes. */
+.playback button {
+  width: 72px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}
+
+.playback input {
+  flex: 1;
+  min-width: 0;
+}
+
+.playback output {
+  width: 5em;
+  font-family: var(--number-font);
+  font-size: 0.85rem;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* On narrow screens, put the graph on top and the panel below it. */

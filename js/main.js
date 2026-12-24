@@ -3,6 +3,7 @@
 import { createDeterminantFormula, updateDeterminantFormula } from "./determinant-formula.js";
 import { calculateLabelPosition, drawScene } from "./drawing.js";
 import { describeMatrix } from "./explanation.js";
+import { interpolateFromIdentity } from "./interpolation.js";
 import { createMatrixLatex, formatNumber, renderStaticFormulas, renderTextWithMath } from "./math-text.js";
 import { createIdentityMatrix, createRotationMatrix, multiplyMatrices } from "./matrix.js";
 import { PRESETS } from "./presets.js";
@@ -18,6 +19,9 @@ const WHEEL_ZOOM_SPEED = 0.002;
 const PINCH_ZOOM_SPEED = 0.01;
 const BUTTON_ZOOM_FACTOR = 1.25;
 
+// How long the animation from I to A takes, in milliseconds.
+const ANIMATION_DURATION = 1500;
+
 // How long the copy button shows its result, in milliseconds.
 const COPY_MESSAGE_DURATION = 1500;
 
@@ -29,6 +33,10 @@ const explanationSummary = document.getElementById("explanation-summary");
 const explanationDetails = document.getElementById("explanation-details");
 const presetButtons = document.getElementById("preset-buttons");
 const copyLatexButton = document.getElementById("copy-latex-button");
+const areaCheckbox = document.getElementById("area-checkbox");
+const playButton = document.getElementById("play-button");
+const progressSlider = document.getElementById("progress-slider");
+const progressValue = document.getElementById("progress-value");
 const iHatLabel = document.getElementById("i-hat-label");
 const jHatLabel = document.getElementById("j-hat-label");
 
@@ -40,12 +48,22 @@ const matrixInputs = {
   d: document.getElementById("matrix-d"),
 };
 
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const view = createView(canvas.clientWidth, canvas.clientHeight);
 
-// The matrix on screen is the rotation times baseMatrix.
+// The matrix A in the panel is the rotation times baseMatrix.
 // Keeping them apart lets the slider turn any matrix and turn it back.
 let baseMatrix = createIdentityMatrix();
 let rotationAngle = 0;
+
+// The graph shows space part of the way from I to A.
+// A progress of 0 shows the identity I, and 1 shows the full matrix A.
+let progress = 1;
+let isPlaying = false;
+
+// When the last animation step ran, or null before the first step.
+let lastStepTime = null;
 
 // What the pointer is dragging: "none", "iHat", "jHat" or "view".
 let dragTarget = "none";
@@ -60,10 +78,17 @@ let isRenderScheduled = false;
 let shownExplanationText = "";
 
 /**
- * Returns the matrix currently shown, with the slider rotation applied last.
+ * Returns the matrix A in the panel, with the slider rotation applied last.
  */
 function getCurrentMatrix() {
   return multiplyMatrices(createRotationMatrix(rotationAngle), baseMatrix);
+}
+
+/**
+ * Returns the matrix drawn on the graph, which is on the way from I to A.
+ */
+function getDrawnMatrix() {
+  return interpolateFromIdentity(getCurrentMatrix(), progress);
 }
 
 /**
@@ -72,6 +97,46 @@ function getCurrentMatrix() {
 function setMatrix(newMatrix) {
   baseMatrix = newMatrix;
   rotationAngle = 0;
+  showFullMatrix();
+}
+
+/**
+ * Stops the animation and shows the full matrix A.
+ */
+function showFullMatrix() {
+  isPlaying = false;
+  progress = 1;
+}
+
+/**
+ * Plays the animation from the current progress to the full matrix A.
+ */
+function startAnimation() {
+  isPlaying = true;
+  lastStepTime = null;
+  requestAnimationFrame(advanceAnimation);
+}
+
+/**
+ * Moves the animation forward by the time that passed since the last step.
+ * The browser calls this once per screen refresh and passes the time.
+ */
+function advanceAnimation(currentTime) {
+  if (!isPlaying) {
+    return;
+  }
+
+  if (lastStepTime !== null) {
+    progress = progress + (currentTime - lastStepTime) / ANIMATION_DURATION;
+  }
+  lastStepTime = currentTime;
+
+  if (progress >= 1) {
+    showFullMatrix();
+  } else {
+    requestAnimationFrame(advanceAnimation);
+  }
+  requestRender();
 }
 
 /**
@@ -91,15 +156,33 @@ function requestRender() {
 function render() {
   isRenderScheduled = false;
 
+  // The graph moves during the animation, but the panel always describes A.
+  const drawnMatrix = getDrawnMatrix();
+  drawScene(context, view, drawnMatrix, areaCheckbox.checked);
+  updateArrowLabels(drawnMatrix);
+  updatePlaybackControls();
+
   const matrix = getCurrentMatrix();
-  drawScene(context, view, matrix);
-  updateArrowLabels(matrix);
   updateMatrixInputs(matrix);
   updateDeterminantFormula(matrix);
   updateExplanation(matrix);
 
   rotationSlider.value = rotationAngle;
   rotationValue.textContent = rotationAngle + "°";
+}
+
+/**
+ * Shows the progress of the animation in the bar under the graph.
+ */
+function updatePlaybackControls() {
+  progressSlider.value = progress;
+  progressValue.textContent = "t = " + progress.toFixed(2);
+
+  if (isPlaying) {
+    playButton.textContent = "Pause";
+  } else {
+    playButton.textContent = "Play";
+  }
 }
 
 /**
@@ -222,7 +305,7 @@ function calculateDistance(first, second) {
  * Returns what a drag starting at this pixel should move.
  */
 function findDragTarget(pixel) {
-  const matrix = getCurrentMatrix();
+  const matrix = getDrawnMatrix();
 
   // The columns of the matrix are the tips of the two arrows.
   const iHatTip = mathToScreen(view, { x: matrix.a, y: matrix.c });
@@ -342,8 +425,28 @@ function handleZoomOut() {
   zoomAtCenter(1 / BUTTON_ZOOM_FACTOR);
 }
 
+function handlePlayClick() {
+  if (isPlaying) {
+    isPlaying = false;
+  } else {
+    // Start over when the animation has already reached the end.
+    if (progress === 1) {
+      progress = 0;
+    }
+    startAnimation();
+  }
+  requestRender();
+}
+
+function handleProgressInput() {
+  isPlaying = false;
+  progress = Number(progressSlider.value);
+  requestRender();
+}
+
 function handleRotationInput() {
   rotationAngle = Number(rotationSlider.value);
+  showFullMatrix();
   requestRender();
 }
 
@@ -383,6 +486,20 @@ function connectMatrixInputs() {
 }
 
 /**
+ * Loads a preset matrix and plays how space gets there.
+ */
+function handlePresetClick(matrix) {
+  setMatrix(matrix);
+
+  // Skip the motion for people who asked their system to reduce it.
+  if (!reducedMotionQuery.matches) {
+    progress = 0;
+    startAnimation();
+  }
+  requestRender();
+}
+
+/**
  * Adds one button to the panel for every preset matrix.
  */
 function createPresetButtons() {
@@ -390,10 +507,7 @@ function createPresetButtons() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = preset.name;
-    button.addEventListener("click", () => {
-      setMatrix(preset.matrix);
-      requestRender();
-    });
+    button.addEventListener("click", () => handlePresetClick(preset.matrix));
     presetButtons.appendChild(button);
   }
 }
@@ -446,6 +560,9 @@ canvas.addEventListener("pointercancel", handlePointerUp);
 canvas.addEventListener("wheel", handleWheel, { passive: false });
 
 rotationSlider.addEventListener("input", handleRotationInput);
+progressSlider.addEventListener("input", handleProgressInput);
+playButton.addEventListener("click", handlePlayClick);
+areaCheckbox.addEventListener("change", requestRender);
 document.getElementById("zoom-in-button").addEventListener("click", handleZoomIn);
 document.getElementById("zoom-out-button").addEventListener("click", handleZoomOut);
 document.getElementById("reset-button").addEventListener("click", handleReset);
