@@ -1,0 +1,61 @@
+// The list of chapters.
+
+import { CHAPTERS, collectCourses } from "../chapters/index.js";
+import { createCourseTags, getTrackName, isInTrack } from "../course-track.js";
+import { addElement, addLink } from "./elements.js";
+
+const list = document.getElementById("chapter-list");
+const trackNote = document.getElementById("chapter-track-note");
+
+/**
+ * Returns the id of the first section with a lab, preferring the user's course.
+ */
+function findLabSection(chapter) {
+  const sectionsWithLab = chapter.sections.filter((section) => section.blocks.some((block) => block.type === "lab"));
+  const matchingSection = sectionsWithLab.find((section) => isInTrack(section.courses));
+  if (matchingSection) {
+    return matchingSection.id;
+  }
+  return sectionsWithLab[0].id;
+}
+
+function addChapterCard(chapter, number) {
+  const address = "#/chapters/" + chapter.slug;
+  const sectionsInTrack = chapter.sections.filter((section) => isInTrack(section.courses));
+
+  const card = addElement(list, "article", "chapter-card");
+  if (sectionsInTrack.length === 0) {
+    card.classList.add("is-outside-track");
+  }
+  addElement(card, "p", "chapter-number", "Chapter " + number);
+  const heading = addElement(card, "h2");
+  addLink(heading, "", chapter.title, address);
+  addElement(card, "p", "", chapter.hook);
+
+  const facts = addElement(card, "ul", "chapter-facts");
+  for (const fact of chapter.facts) {
+    addElement(facts, "li", "", fact);
+  }
+  card.append(createCourseTags(collectCourses(chapter)));
+
+  const total = chapter.sections.length;
+  let countText = total + " sections";
+  if (sectionsInTrack.length < total) {
+    countText = sectionsInTrack.length + " of " + total + " sections are in " + getTrackName();
+  }
+  addElement(card, "p", "hint", countText);
+
+  const actions = addElement(card, "div", "card-actions");
+  addLink(actions, "button primary-button", "Read chapter", address);
+  addLink(actions, "button", "Open a lab", address + "/" + findLabSection(chapter));
+}
+
+/**
+ * Rebuilds the list for the chosen course.
+ */
+export function showChaptersPage() {
+  list.replaceChildren();
+  CHAPTERS.forEach((chapter, index) => addChapterCard(chapter, index + 1));
+
+  trackNote.textContent = "Showing topics for: " + getTrackName();
+}

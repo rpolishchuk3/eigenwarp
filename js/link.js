@@ -1,8 +1,7 @@
-// Keeps the current state in the page address, so a link can share it.
-// Example: #a=1&b=1&c=0&d=1&x=2&y=1&layers=grid,area&tab=guide&lesson=basis
+// Saves the sandbox state in the page address, so a link can share it.
+// Example: #/sandbox?a=1&b=1&c=0&d=1&x=2&y=1&layers=grid,area&tab=guide
 
 import { LESSONS } from "./lessons.js";
-import { requestRender } from "./render-loop.js";
 import { getCurrentMatrix, LAYER_NAMES, setMatrix, showOnlyLayers, state } from "./state.js";
 
 // Safari limits how often a page may change its address, so wait until the
@@ -15,45 +14,70 @@ const MAX_LINK_NUMBER = 1000;
 let updateTimer = null;
 
 /**
- * Returns the current state as the part of the address after the # sign.
+ * Returns a number with at most six decimals, which keeps links short.
  */
-function createHash() {
-  const matrix = getCurrentMatrix();
-  const visibleLayers = LAYER_NAMES.filter((name) => state.layers[name]);
-
-  // Rounding to six decimals keeps the link short and the matrix accurate.
-  const parts = [
-    "a=" + Number(matrix.a.toFixed(6)),
-    "b=" + Number(matrix.b.toFixed(6)),
-    "c=" + Number(matrix.c.toFixed(6)),
-    "d=" + Number(matrix.d.toFixed(6)),
-    "x=" + state.testVector.x,
-    "y=" + state.testVector.y,
-    "layers=" + visibleLayers.join(","),
-    "tab=" + state.activeTab,
-    "lesson=" + LESSONS[state.lessonIndex].id,
-  ];
-  return "#" + parts.join("&");
+function shortenNumber(value) {
+  return Number(value.toFixed(6));
 }
 
 /**
- * Returns a full link that opens the app in the current state.
+ * Returns the address of the sandbox with the given matrix.
+ * The test vector is optional.
+ */
+export function createSandboxAddress({ matrix, layers, testVector }) {
+  const parts = [
+    "a=" + shortenNumber(matrix.a),
+    "b=" + shortenNumber(matrix.b),
+    "c=" + shortenNumber(matrix.c),
+    "d=" + shortenNumber(matrix.d),
+    "layers=" + layers.join(","),
+    "tab=inspector",
+  ];
+  if (testVector) {
+    parts.push("x=" + shortenNumber(testVector.x), "y=" + shortenNumber(testVector.y));
+  }
+  return "#/sandbox?" + parts.join("&");
+}
+
+/**
+ * Returns the address of the current sandbox state.
+ */
+function createCurrentAddress() {
+  const visibleLayers = LAYER_NAMES.filter((name) => state.layers[name]);
+  const address = createSandboxAddress({
+    matrix: getCurrentMatrix(),
+    layers: visibleLayers,
+    testVector: state.testVector,
+  });
+  const lesson = LESSONS[state.lessonIndex].id;
+  return address.replace("tab=inspector", "tab=" + state.activeTab + "&lesson=" + lesson);
+}
+
+/**
+ * Returns a full link that opens the sandbox in the current state.
  */
 export function createLink() {
-  return location.origin + location.pathname + createHash();
+  return location.origin + location.pathname + createCurrentAddress();
 }
 
 /**
  * Updates the page address once the state stops changing.
  */
 export function scheduleAddressUpdate() {
-  clearTimeout(updateTimer);
+  cancelAddressUpdate();
   updateTimer = setTimeout(() => {
-    const hash = createHash();
-    if (hash !== location.hash) {
-      history.replaceState(null, "", hash);
+    const address = createCurrentAddress();
+    if (address !== location.hash) {
+      history.replaceState(null, "", address);
     }
   }, ADDRESS_UPDATE_DELAY);
+}
+
+/**
+ * Drops a waiting update, so it cannot overwrite the address of another page.
+ */
+export function cancelAddressUpdate() {
+  clearTimeout(updateTimer);
 }
 
 /**
@@ -74,11 +98,9 @@ function readNumbers(parameters, names) {
 }
 
 /**
- * Loads the state from the page address. Unknown or broken parts are skipped.
+ * Loads the state from the address. Unknown or broken parts are skipped.
  */
-function loadStateFromAddress() {
-  const parameters = new URLSearchParams(location.hash.slice(1));
-
+export function loadSandboxState(parameters) {
   const matrix = readNumbers(parameters, ["a", "b", "c", "d"]);
   if (matrix !== null) {
     setMatrix(matrix);
@@ -102,15 +124,4 @@ function loadStateFromAddress() {
   if (lessonIndex !== -1) {
     state.lessonIndex = lessonIndex;
   }
-}
-
-/**
- * Loads the state from the address now and whenever the user changes it.
- */
-export function connectLink() {
-  loadStateFromAddress();
-  window.addEventListener("hashchange", () => {
-    loadStateFromAddress();
-    requestRender();
-  });
 }

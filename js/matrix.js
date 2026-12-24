@@ -60,6 +60,29 @@ export function transformPoint(matrix, point) {
 }
 
 /**
+ * Returns the matrix with its rows and columns swapped.
+ */
+export function transposeMatrix(matrix) {
+  return { a: matrix.a, b: matrix.c, c: matrix.b, d: matrix.d };
+}
+
+/**
+ * Returns the inverse matrix, or null when the determinant is zero.
+ */
+export function invertMatrix(matrix) {
+  const determinant = calculateDeterminant(matrix);
+  if (isClose(determinant, 0)) {
+    return null;
+  }
+  return {
+    a: matrix.d / determinant,
+    b: -matrix.b / determinant,
+    c: -matrix.c / determinant,
+    d: matrix.a / determinant,
+  };
+}
+
+/**
  * Returns the determinant, which is the signed area of the unit square
  * after the transformation.
  */

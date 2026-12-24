@@ -1,7 +1,8 @@
 // The four matrix boxes and the buttons under them.
 
+import { convertFractionToNumber, parseFraction } from "./fraction.js";
 import { createLink } from "./link.js";
-import { createMatrixLatex, formatNumber } from "./math-text.js";
+import { areFractionsChosen, createMatrixLatex, formatDecimal, formatNumber } from "./math-text.js";
 import { requestRender } from "./render-loop.js";
 import { getCurrentMatrix, setMatrix } from "./state.js";
 
@@ -24,7 +25,7 @@ let inputBeingEdited = null;
  */
 function hasOnlyWholeNumbers(matrix) {
   for (const entryName of MATRIX_ENTRY_NAMES) {
-    const roundedEntry = Number(formatNumber(matrix[entryName]));
+    const roundedEntry = Number(formatDecimal(matrix[entryName]));
     if (!Number.isInteger(roundedEntry)) {
       return false;
     }
@@ -46,7 +47,7 @@ export function updateMatrixInputs(matrix) {
       let text = formatNumber(matrix[entryName]);
 
       // Always show two decimals so the digits line up and do not jump.
-      if (!showWholeNumbers) {
+      if (!showWholeNumbers && !areFractionsChosen()) {
         text = Number(text).toFixed(2);
       }
       input.value = text;
@@ -61,14 +62,37 @@ function handleMatrixInput(entryName) {
   const input = matrixInputs[entryName];
   inputBeingEdited = input;
 
-  // An empty or unfinished number such as "-" gives NaN. Wait for more typing.
-  const newValue = input.valueAsNumber;
-  if (Number.isNaN(newValue)) {
+  // An empty or unfinished number such as "-" or "1/" gives null. Wait for
+  // more typing.
+  const fraction = parseFraction(input.value);
+  if (fraction === null) {
     return;
   }
 
   const newMatrix = getCurrentMatrix();
-  newMatrix[entryName] = newValue;
+  newMatrix[entryName] = convertFractionToNumber(fraction);
+  setMatrix(newMatrix);
+  requestRender();
+}
+
+/**
+ * Changes an entry by 0.1 with the up and down arrow keys.
+ */
+function handleMatrixKey(event, entryName) {
+  let change = 0;
+  if (event.key === "ArrowUp") {
+    change = 0.1;
+  } else if (event.key === "ArrowDown") {
+    change = -0.1;
+  } else {
+    return;
+  }
+
+  // Keep the cursor from jumping to the start or end of the text.
+  event.preventDefault();
+  inputBeingEdited = null;
+  const newMatrix = getCurrentMatrix();
+  newMatrix[entryName] = Math.round((newMatrix[entryName] + change) * 100) / 100;
   setMatrix(newMatrix);
   requestRender();
 }
@@ -104,6 +128,7 @@ export function connectMatrixEditor() {
   for (const entryName of MATRIX_ENTRY_NAMES) {
     const input = matrixInputs[entryName];
     input.addEventListener("input", () => handleMatrixInput(entryName));
+    input.addEventListener("keydown", (event) => handleMatrixKey(event, entryName));
     input.addEventListener("blur", handleMatrixInputBlur);
   }
 

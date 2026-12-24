@@ -1,5 +1,6 @@
 // The Guide tab: shows one lesson at a time and checks its challenge.
 
+import { createCourseTags } from "./course-track.js";
 import { LESSONS } from "./lessons.js";
 import { renderTextWithMath, showSentences } from "./math-text.js";
 import { playMatrix } from "./playback.js";
@@ -88,6 +89,7 @@ export function updateGuide(matrix) {
   nextButton.disabled = state.lessonIndex === LESSONS.length - 1;
 
   document.getElementById("lesson-title").textContent = lesson.title;
+  document.getElementById("lesson-courses").replaceChildren(createCourseTags(lesson.courses));
   renderTextWithMath(document.getElementById("lesson-hook"), lesson.hook);
   renderTextWithMath(document.getElementById("lesson-theorem"), lesson.theorem);
   renderTextWithMath(document.getElementById("challenge-prompt"), lesson.challenge.prompt);

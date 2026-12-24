@@ -2,6 +2,7 @@
 // needs no new interface code. Text between $ signs is LaTeX.
 //
 // id         short name used in links, so do not change it later
+// courses    the MATH courses that cover the topic
 // tier       heading of the group in the lesson list
 // hook       the idea in plain words
 // theorem    the exact statement
@@ -38,6 +39,7 @@ function isSymmetric(matrix) {
 export const LESSONS = [
   {
     id: "basis",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_1,
     title: "What the columns mean",
     hook: "A matrix is a set of instructions for two arrows. Once you know where $\\hat{\\imath}$ and $\\hat{\\jmath}$ land, every other point has to follow.",
@@ -58,6 +60,7 @@ export const LESSONS = [
   },
   {
     id: "combination",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_1,
     title: "What Ax means",
     hook: "Multiplying a matrix by a vector is a recipe. Take $x_1$ copies of column 1, add $x_2$ copies of column 2, and you arrive at $A\\mathbf{x}$.",
@@ -78,6 +81,7 @@ export const LESSONS = [
   },
   {
     id: "systems",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_1,
     title: "When Ax = b has a solution",
     hook: "Solving $A\\mathbf{x} = \\mathbf{b}$ asks if the columns can reach $\\mathbf{b}$. If both columns lie on one line, most points are out of reach.",
@@ -99,6 +103,7 @@ export const LESSONS = [
   },
   {
     id: "determinant",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_2,
     title: "The determinant is an area",
     hook: "The determinant tells you how much a matrix grows or shrinks area. A negative sign means space was flipped over.",
@@ -120,6 +125,7 @@ export const LESSONS = [
   },
   {
     id: "rank-nullity",
+    courses: ["125", "127", "225"],
     tier: TIER_2,
     title: "Rank and nullity",
     hook: "A matrix can flatten the plane onto a line. Every dimension the output loses is a dimension of points crushed to $\\mathbf{0}$.",
@@ -140,6 +146,7 @@ export const LESSONS = [
   },
   {
     id: "invertible",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_2,
     title: "When a matrix can be undone",
     hook: "A matrix can be undone only if it never sends two points to the same place. Once space is flat, there is no way back.",
@@ -165,6 +172,7 @@ export const LESSONS = [
   },
   {
     id: "orthogonal",
+    courses: ["126", "225", "227"],
     tier: TIER_3,
     title: "Matrices that keep lengths",
     hook: "Some matrices move space without stretching it. The unit circle stays a circle, and right angles stay right angles.",
@@ -185,6 +193,7 @@ export const LESSONS = [
   },
   {
     id: "eigenvectors",
+    courses: ["102", "125", "126", "127"],
     tier: TIER_4,
     title: "Lines that stay in place",
     hook: "Most vectors get turned when a matrix acts. An eigenvector stays on its own line and is only stretched, by its eigenvalue.",
@@ -212,6 +221,7 @@ export const LESSONS = [
   },
   {
     id: "complex",
+    courses: ["102", "125", "127"],
     tier: TIER_4,
     title: "When no line stays in place",
     hook: "If a matrix turns every direction, no real line can stay in place. The eigenvalues are then complex numbers.",
@@ -232,6 +242,7 @@ export const LESSONS = [
   },
   {
     id: "defective",
+    courses: ["225", "227"],
     tier: TIER_4,
     title: "Too few eigenvectors",
     hook: "Two matrices can share the same eigenvalues and still act differently. One of these only stretches, and the other also shears.",
@@ -255,6 +266,7 @@ export const LESSONS = [
   },
   {
     id: "symmetric",
+    courses: ["126", "225", "227"],
     tier: TIER_4,
     title: "Symmetric matrices",
     hook: "When a matrix equals its own transpose, its eigenvector lines always meet at a right angle.",

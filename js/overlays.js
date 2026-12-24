@@ -98,7 +98,7 @@ export function drawUnitCircle(context, view, matrix) {
 /**
  * Draws a line through the origin that runs off both sides of the graph.
  */
-function drawLongLine(context, view, direction, color, lineWidth) {
+export function drawLongLine(context, view, direction, color, lineWidth) {
   const length = Math.sqrt(direction.x * direction.x + direction.y * direction.y);
   const end = {
     x: (direction.x / length) * LONG_LINE_LENGTH,

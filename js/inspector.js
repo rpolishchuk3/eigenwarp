@@ -1,20 +1,24 @@
 // The Inspector tab: presets, rotation, explanation and the live cards.
 
+import { isInTrack } from "./course-track.js";
 import { updateDeterminantFormula } from "./determinant-formula.js";
 import { calculateEigen } from "./eigen.js";
 import { describeMatrix } from "./explanation.js";
 import {
+  areFractionsChosen,
   createEqualityLatex,
   createMatrixLatex,
+  createNumberLatex,
   formatNumber,
   isShownExactly,
+  setFractionsShown,
   showSentences,
 } from "./math-text.js";
 import { calculateDeterminant, isClose, keepsShapes, transformPoint } from "./matrix.js";
 import { playMatrix } from "./playback.js";
-import { PRESETS } from "./presets.js";
+import { PRESET_BANK, PRESETS } from "./presets.js";
 import { requestRender } from "./render-loop.js";
-import { showFullMatrix, state } from "./state.js";
+import { resetTestVector, showFullMatrix, showOnlyLayers, state } from "./state.js";
 import {
   calculateRank,
   calculateReducedForm,
@@ -44,20 +48,20 @@ function createDirectionLatex(direction) {
 function describeTestVector(matrix) {
   const x = state.testVector;
   const image = transformPoint(matrix, x);
-  const firstColumn = "\\begin{bmatrix} " + formatNumber(matrix.a) + " \\\\ " + formatNumber(matrix.c) + " \\end{bmatrix}";
-  const secondColumn = "\\begin{bmatrix} " + formatNumber(matrix.b) + " \\\\ " + formatNumber(matrix.d) + " \\end{bmatrix}";
+  const firstColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.a) + " \\\\ " + createNumberLatex(matrix.c) + " \\end{bmatrix}";
+  const secondColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.b) + " \\\\ " + createNumberLatex(matrix.d) + " \\end{bmatrix}";
 
   // Put a negative second factor in brackets, as in 2u + (-3)v.
-  let secondFactor = formatNumber(x.y);
+  let secondFactor = createNumberLatex(x.y);
   if (x.y < 0) {
     secondFactor = "(" + secondFactor + ")";
   }
 
   return [
-    "$\\mathbf{x} = (" + formatNumber(x.x) + ", " + formatNumber(x.y) + ")$",
-    "$A\\mathbf{x} = " + formatNumber(x.x) + "\\,\\htmlClass{i-hat-value}{" + firstColumn + "} + " +
+    "$\\mathbf{x} = (" + createNumberLatex(x.x) + ", " + createNumberLatex(x.y) + ")$",
+    "$A\\mathbf{x} = " + createNumberLatex(x.x) + "\\,\\htmlClass{i-hat-value}{" + firstColumn + "} + " +
       secondFactor + "\\,\\htmlClass{j-hat-value}{" + secondColumn + "}$",
-    "$A\\mathbf{x}$ lands on $(" + formatNumber(image.x) + ", " + formatNumber(image.y) + ")$.",
+    "$A\\mathbf{x}$ lands on $(" + createNumberLatex(image.x) + ", " + createNumberLatex(image.y) + ")$.",
   ];
 }
 
@@ -91,7 +95,7 @@ function describeSubspaces(matrix) {
  * A term with factor 0 is left out, and a factor of 1 is not written.
  */
 function createPolynomialTerm(factor, symbol) {
-  const size = formatNumber(Math.abs(factor));
+  const size = createNumberLatex(Math.abs(factor));
   if (size === "0") {
     return "";
   }
@@ -115,11 +119,11 @@ function createComplexPairLatex(realPart, imaginaryPart) {
     relation = "= ";
   }
 
-  let realText = formatNumber(realPart) + " ";
+  let realText = createNumberLatex(realPart) + " ";
   if (realText === "0 ") {
     realText = "";
   }
-  let imaginaryText = formatNumber(imaginaryPart);
+  let imaginaryText = createNumberLatex(imaginaryPart);
   if (imaginaryText === "1") {
     imaginaryText = "";
   }
@@ -134,6 +138,15 @@ function describeEigen(matrix) {
   const polynomial =
     "\\lambda^2" + createPolynomialTerm(-eigen.trace, "\\lambda") + createPolynomialTerm(eigen.determinant, "");
   const sentences = ["$" + polynomial + " = 0$"];
+
+
+  // The quadratic formula is exact even when the eigenvalues are irrational.
+  const discriminant = eigen.trace * eigen.trace - 4 * eigen.determinant;
+  if (areFractionsChosen() && isShownExactly(eigen.trace) && isShownExactly(discriminant)) {
+    sentences.push(
+      "$\\lambda = \\dfrac{" + createNumberLatex(eigen.trace) + " \\pm \\sqrt{" + createNumberLatex(discriminant) + "}}{2}$"
+    );
+  }
 
   if (eigen.type === "distinct") {
     const firstValue = createEqualityLatex(eigen.values[0]);
@@ -238,8 +251,49 @@ function createPresetButtons() {
   }
 }
 
+/**
+ * Fills the preset bank with the presets of the chosen course.
+ */
+export function updatePresetBank() {
+  const select = document.getElementById("preset-bank");
+  select.replaceChildren(new Option("Choose a matrix…", ""));
+
+  for (const group of PRESET_BANK) {
+    const presets = group.presets.filter((preset) => isInTrack(preset.courses));
+    if (presets.length > 0) {
+      const groupElement = document.createElement("optgroup");
+      groupElement.label = group.topic;
+      for (const preset of presets) {
+        const option = new Option(preset.name + " (" + preset.courses.join(", ") + ")", preset.name);
+        groupElement.append(option);
+      }
+      select.append(groupElement);
+    }
+  }
+}
+
+function handlePresetBankChange(event) {
+  for (const group of PRESET_BANK) {
+    for (const preset of group.presets) {
+      if (preset.name === event.target.value) {
+        showOnlyLayers(preset.layers);
+        resetTestVector();
+        playMatrix(preset.matrix);
+      }
+    }
+  }
+}
+
+function handleFractionsChange(event) {
+  setFractionsShown(event.target.checked);
+  requestRender();
+}
+
 export function connectInspector() {
   createPresetButtons();
+  updatePresetBank();
+  document.getElementById("preset-bank").addEventListener("change", handlePresetBankChange);
+  document.getElementById("fractions-checkbox").addEventListener("change", handleFractionsChange);
   rotationSlider.addEventListener("input", handleRotationInput);
 
   for (const card of CARDS) {

@@ -66,7 +66,7 @@ export function drawScene(context, view, scene) {
  * Vertical and horizontal lines use separate paths, because a path whose
  * lines cross each other is slower to draw.
  */
-function drawOriginalGrid(context, view) {
+export function drawOriginalGrid(context, view) {
   const topLeft = screenToMath(view, { x: 0, y: 0 });
   const bottomRight = screenToMath(view, { x: view.width, y: view.height });
 
@@ -111,7 +111,7 @@ function addTransformedHorizontalLine(context, view, matrix, y) {
 /**
  * Draws the same grid after the matrix has moved every point.
  */
-function drawTransformedGrid(context, view, matrix) {
+export function drawTransformedGrid(context, view, matrix) {
   context.beginPath();
   for (let x = -TRANSFORMED_GRID_SIZE; x <= TRANSFORMED_GRID_SIZE; x++) {
     addTransformedVerticalLine(context, view, matrix, x);
@@ -134,7 +134,7 @@ function drawTransformedGrid(context, view, matrix) {
 /**
  * Writes the numbers along the x and y axes.
  */
-function drawAxisLabels(context, view) {
+export function drawAxisLabels(context, view) {
   const topLeft = screenToMath(view, { x: 0, y: 0 });
   const bottomRight = screenToMath(view, { x: view.width, y: view.height });
 

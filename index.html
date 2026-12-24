@@ -3,172 +3,220 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="An interactive tool that shows how matrices transform space.">
-    <title>Eigenwarp: See what a matrix does to space</title>
+    <meta name="description" content="Interactive linear algebra chapters, labs and a matrix sandbox.">
+    <title>Eigenwarp: Interactive linear algebra</title>
     <link rel="stylesheet" href="vendor/katex/katex.min.css">
     <link rel="stylesheet" href="css/style.css">
     <script defer src="vendor/katex/katex.min.js"></script>
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <aside class="panel">
-      <div class="pinned">
-        <header>
-          <h1>Eigenwarp</h1>
-          <p class="tagline">See what a matrix does to space.</p>
-        </header>
+    <nav class="top-bar" aria-label="Main">
+      <a class="brand" href="#/chapters">Eigenwarp</a>
+      <a href="#/chapters" data-page="chapters">Chapters</a>
+      <a href="#/sandbox" data-page="sandbox">Sandbox</a>
+      <a href="#/references" data-page="references">References</a>
+      <label class="track-choice">
+        <span>Course</span>
+        <select id="track-select">
+          <option value="all">All courses</option>
+          <option value="102">MATH 102</option>
+          <option value="125">MATH 125</option>
+          <option value="126">MATH 126</option>
+          <option value="127">MATH 127</option>
+          <option value="225">MATH 225</option>
+          <option value="227">MATH 227</option>
+        </select>
+      </label>
+    </nav>
 
-        <div class="matrix-row">
-          <span data-math="A ="></span>
-          <div class="matrix">
-            <input id="matrix-a" class="i-hat-value" type="number" step="0.1" aria-label="Row 1, column 1">
-            <input id="matrix-b" class="j-hat-value" type="number" step="0.1" aria-label="Row 1, column 2">
-            <input id="matrix-c" class="i-hat-value" type="number" step="0.1" aria-label="Row 2, column 1">
-            <input id="matrix-d" class="j-hat-value" type="number" step="0.1" aria-label="Row 2, column 2">
-          </div>
-        </div>
-        <p class="hint">Type a number or drag an arrow tip.</p>
-        <div class="button-row">
-          <button id="copy-latex-button" type="button" data-text="Copy LaTeX">Copy LaTeX</button>
-          <button id="copy-link-button" type="button" data-text="Copy link">Copy link</button>
-          <button id="reset-button" type="button">Reset</button>
-        </div>
-
-        <div class="tabs" role="tablist">
-          <button id="guide-tab" type="button" role="tab" aria-controls="guide-content">Guide</button>
-          <button id="inspector-tab" type="button" role="tab" aria-controls="inspector-content">Inspector</button>
-        </div>
-      </div>
-
-      <div id="guide-content" class="tab-content" role="tabpanel" aria-labelledby="guide-tab">
-        <div class="lesson-row">
-          <button id="previous-lesson-button" type="button" aria-label="Previous lesson">←</button>
-          <select id="lesson-select" aria-label="Lesson"></select>
-          <button id="next-lesson-button" type="button" aria-label="Next lesson">→</button>
-        </div>
-
-        <div>
-          <h2 id="lesson-title"></h2>
-          <p id="lesson-hook"></p>
-        </div>
-        <div class="button-row">
-          <button id="example-button" type="button"></button>
-          <button id="variation-button" type="button"></button>
-        </div>
-
-        <section class="theorem">
-          <h2>Key fact</h2>
-          <p id="lesson-theorem"></p>
-          <details id="proof">
-            <summary>Why it is true</summary>
-            <ol id="proof-steps"></ol>
-          </details>
-        </section>
-
-        <section id="challenge" class="challenge">
-          <h2 id="challenge-status" aria-live="polite"></h2>
-          <p id="challenge-prompt"></p>
-          <p id="challenge-success" class="challenge-success" hidden></p>
-        </section>
-      </div>
-
-      <div id="inspector-content" class="tab-content" role="tabpanel" aria-labelledby="inspector-tab" hidden>
-        <section>
-          <h2>Try a matrix</h2>
-          <div id="preset-buttons" class="button-row"></div>
-        </section>
-
-        <section>
-          <h2><label for="rotation-slider">Rotate</label></h2>
-          <div class="slider-row">
-            <input id="rotation-slider" type="range" min="0" max="360" step="1" value="0">
-            <output id="rotation-value" for="rotation-slider"></output>
-          </div>
-        </section>
-
-        <section>
-          <h2>What it does</h2>
-          <p id="explanation-summary" class="summary"></p>
-          <ul id="explanation-details" class="details"></ul>
-        </section>
-
-        <details class="card" open>
-          <summary>Determinant</summary>
-          <div id="determinant-formula" class="determinant-formula" role="math"></div>
-          <label class="checkbox-row">
-            <input type="checkbox" data-layer="area">
-            <span>Shade the area <span data-math="|\det(A)|"></span></span>
-          </label>
-        </details>
-
-        <details id="test-vector-card" class="card">
-          <summary>Test vector</summary>
-          <ul class="facts"></ul>
-          <label class="checkbox-row">
-            <input type="checkbox" data-layer="testVector">
-            <span>Show <span data-math="\mathbf{x}"></span> and <span data-math="A\mathbf{x}"></span></span>
-          </label>
-        </details>
-
-        <details id="subspaces-card" class="card">
-          <summary>Rank and subspaces</summary>
-          <ul class="facts"></ul>
-          <label class="checkbox-row">
-            <input type="checkbox" data-layer="subspaces">
-            <span>Show <span data-math="\mathrm{Col}(A)"></span> and <span data-math="\mathrm{Null}(A)"></span></span>
-          </label>
-        </details>
-
-        <details id="eigen-card" class="card">
-          <summary>Eigenvalues</summary>
-          <ul class="facts"></ul>
-          <label class="checkbox-row">
-            <input type="checkbox" data-layer="eigenvectors">
-            <span>Show eigenvector lines</span>
-          </label>
-        </details>
-
-        <details id="properties-card" class="card">
-          <summary>Properties</summary>
-          <ul class="facts"></ul>
-        </details>
-
-        <p class="hint">Numbers are rounded to two decimals.</p>
-      </div>
-    </aside>
-
-    <main class="canvas-area">
-      <canvas id="grid-canvas">Your browser does not support the canvas element.</canvas>
-      <span id="column-space-label" class="graph-label column-space-value" data-math="\mathrm{Col}(A)" hidden></span>
-      <span id="null-space-label" class="graph-label null-space-value" data-math="\mathrm{Null}(A)" hidden></span>
-      <span id="eigenvector-label-1" class="graph-label eigenvector-value" data-math="\lambda_1" hidden></span>
-      <span id="eigenvector-label-2" class="graph-label eigenvector-value" data-math="\lambda_2" hidden></span>
-      <span id="i-hat-label" class="graph-label i-hat-value" data-math="\hat{\imath}"></span>
-      <span id="j-hat-label" class="graph-label j-hat-value" data-math="\hat{\jmath}"></span>
-      <span id="input-vector-label" class="graph-label input-vector-value" data-math="\mathbf{x}" hidden></span>
-      <span id="output-vector-label" class="graph-label output-vector-value" data-math="A\mathbf{x}" hidden></span>
-
-      <details class="layers">
-        <summary>Layers</summary>
-        <label class="checkbox-row"><input type="checkbox" data-layer="grid"><span>Moved grid</span></label>
-        <label class="checkbox-row"><input type="checkbox" data-layer="area"><span>Determinant area</span></label>
-        <label class="checkbox-row"><input type="checkbox" data-layer="testVector"><span>Test vector</span></label>
-        <label class="checkbox-row"><input type="checkbox" data-layer="circle"><span>Unit circle</span></label>
-        <label class="checkbox-row"><input type="checkbox" data-layer="eigenvectors"><span>Eigenvector lines</span></label>
-        <label class="checkbox-row"><input type="checkbox" data-layer="subspaces"><span>Column and null space</span></label>
-      </details>
-      <div class="zoom-buttons">
-        <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
-        <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
-      </div>
-      <div class="playback">
-        <button id="play-button" type="button">Play</button>
-        <span data-math="I"></span>
-        <input id="progress-slider" type="range" min="0" max="1" step="0.01" value="1"
-          aria-label="Progress from the identity matrix to A">
-        <span data-math="A"></span>
-        <output id="progress-value" for="progress-slider"></output>
-      </div>
+    <main id="chapters-page" class="reading-page" hidden>
+      <header class="hub-header">
+        <h1>See what a matrix does to space</h1>
+        <p>Five interactive chapters on Linear Algebra I and II. Read an idea, move it with your own hands, and then prove it.</p>
+        <p id="chapter-track-note" class="hint"></p>
+      </header>
+      <div id="chapter-list" class="chapter-list"></div>
     </main>
+
+    <div id="chapter-page" class="chapter-page" hidden>
+      <nav id="chapter-outline" class="chapter-outline" aria-label="Sections"></nav>
+      <main id="chapter-article" class="chapter-article"></main>
+    </div>
+
+    <main id="references-page" class="reading-page" hidden>
+      <h1>References</h1>
+      <div id="references-content"></div>
+    </main>
+
+    <div id="sandbox-page" class="sandbox" hidden>
+      <aside class="panel">
+        <div class="pinned">
+          <header>
+            <h1>Sandbox</h1>
+          </header>
+
+          <div class="matrix-row">
+            <span data-math="A ="></span>
+            <div class="matrix">
+              <input id="matrix-a" class="i-hat-value" type="text" inputmode="text" autocomplete="off" aria-label="Row 1, column 1">
+              <input id="matrix-b" class="j-hat-value" type="text" inputmode="text" autocomplete="off" aria-label="Row 1, column 2">
+              <input id="matrix-c" class="i-hat-value" type="text" inputmode="text" autocomplete="off" aria-label="Row 2, column 1">
+              <input id="matrix-d" class="j-hat-value" type="text" inputmode="text" autocomplete="off" aria-label="Row 2, column 2">
+            </div>
+          </div>
+          <p class="hint">Type 2, -0.5 or 1/3, or drag an arrow.</p>
+          <div class="button-row">
+            <button id="copy-latex-button" type="button" data-text="Copy LaTeX">Copy LaTeX</button>
+            <button id="copy-link-button" type="button" data-text="Copy link">Copy link</button>
+            <button id="reset-button" type="button">Reset</button>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button id="guide-tab" type="button" role="tab" aria-controls="guide-content">Guide</button>
+            <button id="inspector-tab" type="button" role="tab" aria-controls="inspector-content">Inspector</button>
+          </div>
+        </div>
+
+        <div id="guide-content" class="tab-content" role="tabpanel" aria-labelledby="guide-tab">
+          <div class="lesson-row">
+            <button id="previous-lesson-button" type="button" aria-label="Previous lesson">←</button>
+            <select id="lesson-select" aria-label="Lesson"></select>
+            <button id="next-lesson-button" type="button" aria-label="Next lesson">→</button>
+          </div>
+
+          <div>
+            <h2 id="lesson-title"></h2>
+            <div id="lesson-courses"></div>
+            <p id="lesson-hook"></p>
+          </div>
+          <div class="button-row">
+            <button id="example-button" type="button"></button>
+            <button id="variation-button" type="button"></button>
+          </div>
+
+          <section class="theorem">
+            <h2>Key fact</h2>
+            <p id="lesson-theorem"></p>
+            <details id="proof">
+              <summary>Why it is true</summary>
+              <ol id="proof-steps"></ol>
+            </details>
+          </section>
+
+          <section id="challenge" class="challenge">
+            <h2 id="challenge-status" aria-live="polite"></h2>
+            <p id="challenge-prompt"></p>
+            <p id="challenge-success" class="challenge-success" hidden></p>
+          </section>
+        </div>
+
+        <div id="inspector-content" class="tab-content" role="tabpanel" aria-labelledby="inspector-tab" hidden>
+          <section>
+            <h2>Try a matrix</h2>
+            <div id="preset-buttons" class="button-row"></div>
+            <label class="preset-bank">
+              <span>Course preset bank</span>
+              <select id="preset-bank"></select>
+            </label>
+            <label class="checkbox-row">
+              <input id="fractions-checkbox" type="checkbox">
+              <span>Show exact fractions</span>
+            </label>
+          </section>
+
+          <section>
+            <h2><label for="rotation-slider">Rotate</label></h2>
+            <div class="slider-row">
+              <input id="rotation-slider" type="range" min="0" max="360" step="1" value="0">
+              <output id="rotation-value" for="rotation-slider"></output>
+            </div>
+          </section>
+
+          <section>
+            <h2>What it does</h2>
+            <p id="explanation-summary" class="summary"></p>
+            <ul id="explanation-details" class="details"></ul>
+          </section>
+
+          <details class="card" open>
+            <summary>Determinant</summary>
+            <div id="determinant-formula" class="determinant-formula" role="math"></div>
+            <label class="checkbox-row">
+              <input type="checkbox" data-layer="area">
+              <span>Shade the area <span data-math="|\det(A)|"></span></span>
+            </label>
+          </details>
+
+          <details id="test-vector-card" class="card">
+            <summary>Test vector</summary>
+            <ul class="facts"></ul>
+            <label class="checkbox-row">
+              <input type="checkbox" data-layer="testVector">
+              <span>Show <span data-math="\mathbf{x}"></span> and <span data-math="A\mathbf{x}"></span></span>
+            </label>
+          </details>
+
+          <details id="subspaces-card" class="card">
+            <summary>Rank and subspaces</summary>
+            <ul class="facts"></ul>
+            <label class="checkbox-row">
+              <input type="checkbox" data-layer="subspaces">
+              <span>Show <span data-math="\mathrm{Col}(A)"></span> and <span data-math="\mathrm{Null}(A)"></span></span>
+            </label>
+          </details>
+
+          <details id="eigen-card" class="card">
+            <summary>Eigenvalues</summary>
+            <ul class="facts"></ul>
+            <label class="checkbox-row">
+              <input type="checkbox" data-layer="eigenvectors">
+              <span>Show eigenvector lines</span>
+            </label>
+          </details>
+
+          <details id="properties-card" class="card">
+            <summary>Properties</summary>
+            <ul class="facts"></ul>
+          </details>
+
+          <p class="hint">Decimals are rounded to two places. Numbers without a simple fraction always stay decimals.</p>
+        </div>
+      </aside>
+
+      <main class="canvas-area">
+        <canvas id="grid-canvas">Your browser does not support the canvas element.</canvas>
+        <span id="column-space-label" class="graph-label column-space-value" data-math="\mathrm{Col}(A)" hidden></span>
+        <span id="null-space-label" class="graph-label null-space-value" data-math="\mathrm{Null}(A)" hidden></span>
+        <span id="eigenvector-label-1" class="graph-label eigenvector-value" data-math="\lambda_1" hidden></span>
+        <span id="eigenvector-label-2" class="graph-label eigenvector-value" data-math="\lambda_2" hidden></span>
+        <span id="i-hat-label" class="graph-label i-hat-value" data-math="\hat{\imath}"></span>
+        <span id="j-hat-label" class="graph-label j-hat-value" data-math="\hat{\jmath}"></span>
+        <span id="input-vector-label" class="graph-label input-vector-value" data-math="\mathbf{x}" hidden></span>
+        <span id="output-vector-label" class="graph-label output-vector-value" data-math="A\mathbf{x}" hidden></span>
+
+        <details class="layers">
+          <summary>Layers</summary>
+          <label class="checkbox-row"><input type="checkbox" data-layer="grid"><span>Moved grid</span></label>
+          <label class="checkbox-row"><input type="checkbox" data-layer="area"><span>Determinant area</span></label>
+          <label class="checkbox-row"><input type="checkbox" data-layer="testVector"><span>Test vector</span></label>
+          <label class="checkbox-row"><input type="checkbox" data-layer="circle"><span>Unit circle</span></label>
+          <label class="checkbox-row"><input type="checkbox" data-layer="eigenvectors"><span>Eigenvector lines</span></label>
+          <label class="checkbox-row"><input type="checkbox" data-layer="subspaces"><span>Column and null space</span></label>
+        </details>
+        <div class="zoom-buttons">
+          <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+        </div>
+        <div class="playback">
+          <button id="play-button" type="button">Play</button>
+          <span data-math="I"></span>
+          <input id="progress-slider" type="range" min="0" max="1" step="0.01" value="1"
+            aria-label="Progress from the identity matrix to A">
+          <span data-math="A"></span>
+          <output id="progress-value" for="progress-slider"></output>
+        </div>
+      </main>
+    </div>
   </body>
 </html>
