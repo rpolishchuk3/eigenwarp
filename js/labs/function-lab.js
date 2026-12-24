@@ -67,7 +67,7 @@ function createOrthogonalPolynomials() {
 export function createFunctionLab() {
   const frame = createLabFrame(
     "Functions behave like arrows",
-    "Choose a function and raise the degree. The violet curve is the closest polynomial of that degree on $[-1, 1]$."
+    "Choose a function and raise the degree. The solid curve is the closest polynomial of that degree on $[-1, 1]$."
   );
   const basis = createOrthogonalPolynomials();
   let target = FUNCTIONS[0].value;
@@ -97,7 +97,7 @@ export function createFunctionLab() {
 
   let projection = calculateProjection();
   const redraw = addLabCanvas(frame.graphs, {
-    caption: "The function (dashed) and its projection (violet)",
+    caption: "The function (dashed) and its projection (solid)",
     description: "A function on the interval from -1 to 1 and its best polynomial approximation.",
     visibleUnits: 2.7,
     draw: (context, view) => {

@@ -3,7 +3,9 @@
 //   #/chapters                    list of chapters
 //   #/chapters/systems            one chapter
 //   #/chapters/systems/two-views  one chapter, scrolled to a section
-//   #/sandbox?a=2&b=1             sandbox with a saved state
+//   #/practice                    list of practice topics
+//   #/practice/null-space         one topic
+//   #/sandbox?mode=map&a=2&b=1    sandbox with a saved state
 //   #/references                  sources
 //
 // The part after # never reaches the server, so this works on GitHub Pages.

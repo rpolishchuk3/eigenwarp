@@ -3,12 +3,12 @@
 import { clipPolygon } from "./clipping.js";
 import { COLORS } from "./colors.js";
 import { calculateEigen } from "./eigen.js";
-import { getVisibleCorners } from "./grid.js";
+import { addEndlessLine, getVisibleCorners } from "./grid.js";
 import { formatNumber } from "./math-text.js";
 import { calculateDeterminant, invertMatrix, transformPoint } from "./matrix.js";
-import { addLineToPath, drawArrow, drawHandle, drawOutlinedText, strokePath } from "./shapes.js";
+import { addLineToPath, drawArrow, drawOutlinedText, strokePath } from "./shapes.js";
 import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "./subspaces.js";
-import { calculateLength, subtractVectors } from "./vector.js";
+import { addVectors, calculateLength, scaleVector, subtractVectors } from "./vector.js";
 import { mathToScreen } from "./view.js";
 
 const AREA_OPACITY = 0.22;
@@ -174,22 +174,37 @@ export function drawSubspaces(context, view, matrix) {
 }
 
 /**
- * Splits Ax into the part along the first column and the full sum.
- * This is the rule Ax = x1 * (first column) + x2 * (second column).
+ * Draws a dashed path that adds up copies of two columns. It goes along the
+ * first column, and then along the second one.
  */
-function splitImage(matrix, testVector) {
-  const alongIHat = {
-    x: testVector.x * matrix.a,
-    y: testVector.x * matrix.c,
-  };
-  const alongJHat = {
-    x: testVector.y * matrix.b,
-    y: testVector.y * matrix.d,
-  };
-  return {
-    alongIHat: alongIHat,
-    sum: { x: alongIHat.x + alongJHat.x, y: alongIHat.y + alongJHat.y },
-  };
+export function drawCombination(context, view, matrix, factors) {
+  const origin = { x: 0, y: 0 };
+  const alongFirst = scaleVector({ x: matrix.a, y: matrix.c }, factors.x);
+  const alongSecond = scaleVector({ x: matrix.b, y: matrix.d }, factors.y);
+  const sum = addVectors(alongFirst, alongSecond);
+
+  context.setLineDash([7, 5]);
+  context.beginPath();
+  addLineToPath(context, view, origin, alongFirst);
+  addLineToPath(context, view, alongSecond, sum);
+  strokePath(context, COLORS.iHat, 2.5);
+  context.beginPath();
+  addLineToPath(context, view, origin, alongSecond);
+  addLineToPath(context, view, alongFirst, sum);
+  strokePath(context, COLORS.jHat, 2.5);
+  context.setLineDash([]);
+}
+
+/**
+ * Draws the dotted line of all points that a rank 1 matrix sends to the same
+ * place as the given point.
+ */
+export function drawSolutionLine(context, view, matrix, point) {
+  context.setLineDash([2, 6]);
+  context.beginPath();
+  addEndlessLine(context, view, point, findNullSpaceDirection(matrix));
+  strokePath(context, COLORS.nullSpace, 2.5);
+  context.setLineDash([]);
 }
 
 /**
@@ -197,27 +212,15 @@ function splitImage(matrix, testVector) {
  * The dashed lines show Ax as x1 copies of i-hat plus x2 copies of j-hat.
  */
 export function drawTestVector(context, view, matrix, testVector) {
-  const origin = { x: 0, y: 0 };
-  const parts = splitImage(matrix, testVector);
-
-  context.setLineDash([7, 5]);
-  context.beginPath();
-  addLineToPath(context, view, origin, parts.alongIHat);
-  strokePath(context, COLORS.iHat, 2.5);
-  context.beginPath();
-  addLineToPath(context, view, parts.alongIHat, parts.sum);
-  strokePath(context, COLORS.jHat, 2.5);
-  context.setLineDash([]);
+  const image = transformPoint(matrix, testVector);
+  drawCombination(context, view, matrix, testVector);
 
   // Draw the shorter arrow last, so it stays visible when both line up.
-  const inputLengthSquared = testVector.x * testVector.x + testVector.y * testVector.y;
-  const outputLengthSquared = parts.sum.x * parts.sum.x + parts.sum.y * parts.sum.y;
-  if (inputLengthSquared > outputLengthSquared) {
+  if (calculateLength(testVector) > calculateLength(image)) {
     drawArrow(context, view, testVector, COLORS.inputVector);
-    drawArrow(context, view, parts.sum, COLORS.outputVector);
+    drawArrow(context, view, image, COLORS.outputVector);
   } else {
-    drawArrow(context, view, parts.sum, COLORS.outputVector);
+    drawArrow(context, view, image, COLORS.outputVector);
     drawArrow(context, view, testVector, COLORS.inputVector);
   }
-  drawHandle(context, view, testVector, COLORS.inputVector);
 }

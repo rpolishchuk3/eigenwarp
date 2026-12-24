@@ -3,14 +3,14 @@
 // The topics of each course come from the University of Alberta catalogue.
 // The References page links to every course description.
 
+import { createMenu } from "./menu.js";
 import { requestRender } from "./render-loop.js";
 
-export const COURSES = ["102", "125", "126", "127", "225", "227"];
+const COURSES = ["102", "125", "126", "127", "225", "227"];
 const ALL_COURSES = "all";
 const STORAGE_KEY = "eigenwarp-course-track";
 
-const select = document.getElementById("track-select");
-let changeListener = null;
+let track = ALL_COURSES;
 
 /**
  * Reads the remembered choice. Some browsers block storage, so a failure
@@ -18,9 +18,9 @@ let changeListener = null;
  */
 function readStoredTrack() {
   try {
-    const track = localStorage.getItem(STORAGE_KEY);
-    if (COURSES.includes(track)) {
-      return track;
+    const storedTrack = localStorage.getItem(STORAGE_KEY);
+    if (COURSES.includes(storedTrack)) {
+      return storedTrack;
     }
   } catch (error) {
     console.warn("Could not read the course track:", error);
@@ -28,7 +28,7 @@ function readStoredTrack() {
   return ALL_COURSES;
 }
 
-function storeTrack(track) {
+function storeTrack() {
   try {
     localStorage.setItem(STORAGE_KEY, track);
   } catch (error) {
@@ -40,17 +40,17 @@ function storeTrack(track) {
  * Returns true when something tagged with these courses fits the choice.
  */
 export function isInTrack(courses) {
-  return select.value === ALL_COURSES || courses.includes(select.value);
+  return track === ALL_COURSES || courses.includes(track);
 }
 
 /**
  * Returns the chosen course as text, such as "MATH 125".
  */
 export function getTrackName() {
-  if (select.value === ALL_COURSES) {
+  if (track === ALL_COURSES) {
     return "All courses";
   }
-  return "MATH " + select.value;
+  return "MATH " + track;
 }
 
 /**
@@ -73,14 +73,31 @@ export function createCourseTags(courses) {
 }
 
 /**
+ * Returns text such as "Covered in MATH 225 / 227", for topics outside the
+ * chosen course.
+ */
+export function describeOtherCourses(courses) {
+  if (courses.length === 0) {
+    return "Extra topic";
+  }
+  return "Covered in MATH " + courses.join(" / ");
+}
+
+/**
  * Starts the filter. onChange runs whenever the user picks another course.
  */
 export function connectCourseTrack(onChange) {
-  changeListener = onChange;
-  select.value = readStoredTrack();
-  select.addEventListener("change", () => {
-    storeTrack(select.value);
-    changeListener();
-    requestRender();
+  track = readStoredTrack();
+  const choices = COURSES.map((course) => ({ value: course, name: "MATH " + course, shortName: course }));
+  createMenu(document.getElementById("track-menu"), {
+    label: "Course",
+    groups: [{ choices: [{ value: ALL_COURSES, name: "All courses", shortName: "All" }, ...choices] }],
+    value: track,
+    onChoose: (newTrack) => {
+      track = newTrack;
+      storeTrack();
+      onChange();
+      requestRender();
+    },
   });
 }

@@ -1,13 +1,16 @@
 // Dragging and zooming on the graph with a mouse, trackpad or finger.
 
-import { calculateGridStep } from "./grid.js";
-import { transformPoint } from "./matrix.js";
-import { requestRender } from "./render-loop.js";
-import { getCurrentMatrix, getDrawnMatrix, setMatrix, setTestVector, state } from "./state.js";
-import { mathToScreen, panView, screenToMath, zoomView } from "./view.js";
+import { calculateGridStep } from "../grid.js";
+import { requestRender } from "../render-loop.js";
+import { mathToScreen, panView, screenToMath, zoomView } from "../view.js";
+import { getHandles } from "./handles.js";
+import { state } from "./state.js";
 
 // How close in pixels the pointer must be to an arrow tip to grab it.
 const GRAB_DISTANCE = 24;
+
+// Tips closer together than this count as being on the same spot, in pixels.
+const TIE_DISTANCE = 2;
 
 // Dragged tips move in tenths of a grid square, so the numbers stay tidy.
 const SNAP_STEPS_PER_SQUARE = 10;
@@ -55,35 +58,22 @@ function calculateMiddle(first, second) {
 }
 
 /**
- * Returns every arrow tip that can be dragged right now.
+ * Returns the handle that a drag starting at this pixel should move, or null.
  */
-function getDraggableTips() {
-  const matrix = getDrawnMatrix();
-  const tips = [
-    { name: "iHat", point: transformPoint(matrix, { x: 1, y: 0 }) },
-    { name: "jHat", point: transformPoint(matrix, { x: 0, y: 1 }) },
-  ];
-  if (state.layers.testVector) {
-    tips.push({ name: "testVector", point: state.testVector });
-  }
-  return tips;
-}
-
-/**
- * Returns the name of what a drag starting at this pixel should move.
- */
-function findDragTarget(pixel) {
-  let closestName = "view";
+function findHandle(pixel) {
+  let closestHandle = null;
   let closestDistance = GRAB_DISTANCE;
 
-  for (const tip of getDraggableTips()) {
-    const distance = calculateDistance(pixel, mathToScreen(view, tip.point));
-    if (distance < closestDistance) {
-      closestName = tip.name;
+  for (const handle of getHandles()) {
+    const distance = calculateDistance(pixel, mathToScreen(view, handle.point));
+
+    // The margin lets the first handle win when two tips are on one spot.
+    if (distance < closestDistance - TIE_DISTANCE) {
+      closestHandle = handle;
       closestDistance = distance;
     }
   }
-  return closestName;
+  return closestHandle;
 }
 
 /**
@@ -99,37 +89,46 @@ function snapToStep(value) {
 /**
  * Moves the tip of the dragged arrow to the pointer.
  */
-function moveArrowTip(arrowName, pixel) {
-  const point = screenToMath(view, pixel);
-  const newTip = { x: snapToStep(point.x), y: snapToStep(point.y) };
-
-  if (arrowName === "testVector") {
-    setTestVector(newTip);
-    return;
+function moveDraggedTip(pixel, isShiftHeld) {
+  const handle = getHandles().find((candidate) => candidate.name === state.dragTarget);
+  if (handle) {
+    const point = screenToMath(view, pixel);
+    handle.move({ x: snapToStep(point.x), y: snapToStep(point.y) }, isShiftHeld);
   }
-
-  // The tips of i-hat and j-hat are the two columns of the matrix.
-  const newMatrix = getCurrentMatrix();
-  if (arrowName === "iHat") {
-    newMatrix.a = newTip.x;
-    newMatrix.c = newTip.y;
-  } else {
-    newMatrix.b = newTip.x;
-    newMatrix.d = newTip.y;
-  }
-  setMatrix(newMatrix);
 }
 
 /**
- * Shows a hand cursor when the pointer is over something that can be dragged.
+ * Marks the tip under the pointer and shows a hand cursor over it.
  */
-function updateCursor(pixel) {
+function updateHover(pixel) {
+  const handle = findHandle(pixel);
+  let newTarget = "none";
+  if (handle !== null) {
+    newTarget = handle.name;
+  }
+
   if (state.dragTarget !== "none") {
     canvas.style.cursor = "grabbing";
-  } else if (findDragTarget(pixel) !== "view") {
+    newTarget = state.dragTarget;
+  } else if (handle !== null) {
     canvas.style.cursor = "grab";
   } else {
     canvas.style.cursor = "default";
+  }
+
+  if (newTarget !== state.hoverTarget) {
+    state.hoverTarget = newTarget;
+    requestRender();
+  }
+}
+
+/**
+ * Removes the mark when the pointer leaves the graph.
+ */
+function handlePointerLeave() {
+  if (state.dragTarget === "none" && state.hoverTarget !== "none") {
+    state.hoverTarget = "none";
+    requestRender();
   }
 }
 
@@ -160,13 +159,17 @@ function handlePointerDown(event) {
   canvas.setPointerCapture(event.pointerId);
 
   if (pressedPointers.size === 1) {
-    state.dragTarget = findDragTarget(pixel);
+    const handle = findHandle(pixel);
+    state.dragTarget = "view";
+    if (handle !== null) {
+      state.dragTarget = handle.name;
+    }
   } else {
     // A second finger turns the drag into a pinch.
     state.dragTarget = "view";
   }
   lastPointerPixel = pixel;
-  updateCursor(pixel);
+  updateHover(pixel);
 }
 
 function handlePointerMove(event) {
@@ -187,7 +190,7 @@ function handlePointerMove(event) {
     panView(view, pixel.x - lastPointerPixel.x, pixel.y - lastPointerPixel.y);
     requestRender();
   } else if (state.dragTarget !== "none") {
-    moveArrowTip(state.dragTarget, pixel);
+    moveDraggedTip(pixel, event.shiftKey);
     requestRender();
   }
 
@@ -195,7 +198,7 @@ function handlePointerMove(event) {
     pressedPointers.set(event.pointerId, pixel);
   }
   lastPointerPixel = pixel;
-  updateCursor(pixel);
+  updateHover(pixel);
 }
 
 function handlePointerUp(event) {
@@ -208,10 +211,7 @@ function handlePointerUp(event) {
   }
 
   state.dragTarget = "none";
-  updateCursor(getPointerPixel(event));
-
-  // Draw again, because lesson challenges are only checked after a drag.
-  requestRender();
+  updateHover(getPointerPixel(event));
 }
 
 function handleWheel(event) {
@@ -270,6 +270,7 @@ export function connectPointer(newCanvas, newView) {
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerup", handlePointerUp);
   canvas.addEventListener("pointercancel", handlePointerUp);
+  canvas.addEventListener("pointerleave", handlePointerLeave);
 
   // Mark the listener as not passive so it is allowed to block page scrolling.
   canvas.addEventListener("wheel", handleWheel, { passive: false });

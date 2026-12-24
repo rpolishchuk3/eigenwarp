@@ -4,8 +4,8 @@
 import { addLineToPath } from "./shapes.js";
 import { screenToMath } from "./view.js";
 
-// Neighbouring grid lines are between 60 and 150 pixels apart.
-const MIN_GRID_SPACING = 60;
+// Neighbouring grid lines are between 80 and 200 pixels apart.
+const MIN_GRID_SPACING = 80;
 
 // When a matrix squashes the grid, keep at least this many pixels between
 // lines. Closer lines would blur into a solid area.
@@ -95,20 +95,20 @@ export function addEndlessLine(context, view, point, direction) {
  *
  * Line number s goes through s * offset and runs along direction. For the
  * vertical grid lines, offset is the first column of the matrix and direction
- * is the second column.
+ * is the second column. Returns the distance between the lines in pixels.
  */
 export function addParallelLines(context, view, offset, direction, gridStep) {
   const lengthSquared = direction.x * direction.x + direction.y * direction.y;
   const determinant = offset.x * direction.y - offset.y * direction.x;
   if (lengthSquared === 0) {
-    return;
+    return 0;
   }
 
   // The determinant is the area of a parallelogram. Dividing it by the base
   // gives the height, which is the distance between two lines.
   const pixelsPerStep = (Math.abs(determinant) / Math.sqrt(lengthSquared)) * view.pixelsPerUnit;
   if (pixelsPerStep * gridStep < COLLAPSED_SPACING) {
-    return;
+    return 0;
   }
 
   // Skip every second line until the rest are far enough apart.
@@ -131,6 +131,7 @@ export function addParallelLines(context, view, offset, direction, gridStep) {
     };
     addEndlessLine(context, view, closestPoint, direction);
   }
+  return pixelsPerStep * step;
 }
 
 /**

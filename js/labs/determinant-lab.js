@@ -1,8 +1,8 @@
-// The determinant as an area, and what column operations do to it.
+// The determinant as a signed area, and what row operations do to it.
 
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
-import { formatNumber } from "../math-text.js";
+import { createMatrixLatex, formatNumber, renderTextWithMath } from "../math-text.js";
 import { calculateDeterminant, isClose } from "../matrix.js";
 import { drawUnitSquare } from "../overlays.js";
 import { drawArrow, drawHandle } from "../shapes.js";
@@ -11,17 +11,30 @@ import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } 
 
 const START_MATRIX = { a: 2, b: 0.5, c: 0.5, d: 1.5 };
 
+// Older steps are dropped, so the list stays short.
+const MAX_LISTED_STEPS = 6;
+
 export function createDeterminantLab() {
   const frame = createLabFrame(
-    "Area under column operations",
-    "Drag the two columns, or press a button to see how each operation changes the area."
+    "Signed area and row operations",
+    "Drag the two columns, or press a button. A dashed border means that the matrix flips space over."
   );
   let matrix = START_MATRIX;
-  let lastOperation = "";
+  let steps = [];
 
-  function setMatrix(newMatrix, operation) {
+  function dragTo(newMatrix) {
     matrix = newMatrix;
-    lastOperation = operation;
+    steps = [];
+    update();
+  }
+
+  /**
+   * Does a row operation and writes down its effect on the determinant.
+   */
+  function applyOperation(operation, effect, newMatrix) {
+    matrix = newMatrix;
+    steps.push("$" + operation + "$ gives $" + createMatrixLatex(matrix) + "$ with $\\det = " + formatNumber(calculateDeterminant(matrix)) + "$. " + effect);
+    steps = steps.slice(-MAX_LISTED_STEPS);
     update();
   }
 
@@ -30,8 +43,8 @@ export function createDeterminantLab() {
     description: "Two columns and the parallelogram between them, with its area.",
     visibleUnits: 8,
     getHandles: () => [
-      { point: { x: matrix.a, y: matrix.c }, move: (point) => setMatrix({ ...matrix, a: point.x, c: point.y }, "") },
-      { point: { x: matrix.b, y: matrix.d }, move: (point) => setMatrix({ ...matrix, b: point.x, d: point.y }, "") },
+      { point: { x: matrix.a, y: matrix.c }, move: (point) => dragTo({ ...matrix, a: point.x, c: point.y }) },
+      { point: { x: matrix.b, y: matrix.d }, move: (point) => dragTo({ ...matrix, b: point.x, d: point.y }) },
     ],
     getLabels: () => [
       { latex: "\\mathbf{a}_1", className: "i-hat-value", point: { x: matrix.a, y: matrix.c } },
@@ -49,6 +62,20 @@ export function createDeterminantLab() {
     },
   });
 
+  const stepList = document.createElement("ol");
+  stepList.className = "reduction-steps";
+  frame.element.append(stepList);
+
+  function showSteps() {
+    stepList.replaceChildren();
+    for (const step of steps) {
+      const item = document.createElement("li");
+      renderTextWithMath(item, step);
+      stepList.append(item);
+    }
+    stepList.hidden = steps.length === 0;
+  }
+
   const checkChallenge = addChallenge(frame, {
     prompt: "Make the determinant 0 without making either column zero.",
     isComplete: () => {
@@ -65,26 +92,28 @@ export function createDeterminantLab() {
       "$\\det(A) = (" + formatNumber(matrix.a) + ")(" + formatNumber(matrix.d) + ") - (" + formatNumber(matrix.b) + ")(" +
         formatNumber(matrix.c) + ") = " + formatNumber(calculateDeterminant(matrix)) + "$",
     ];
-    if (lastOperation !== "") {
-      facts.push(lastOperation);
+    if (calculateDeterminant(matrix) < 0) {
+      facts.push("The determinant is negative, so space is flipped over.");
     }
     showFacts(frame, facts);
+    showSteps();
     checkChallenge();
   }
 
-  addButton(frame, "Swap the columns", () =>
-    setMatrix({ a: matrix.b, b: matrix.a, c: matrix.d, d: matrix.c }, "Swapping two columns changes the sign.")
+  addButton(frame, "Swap the rows", () =>
+    applyOperation("R_1 \\leftrightarrow R_2", "A swap changes the sign.", { a: matrix.c, b: matrix.d, c: matrix.a, d: matrix.b })
   );
-  addButton(frame, "Double column 1", () =>
-    setMatrix({ ...matrix, a: 2 * matrix.a, c: 2 * matrix.c }, "Doubling one column doubles the determinant.")
+  addButton(frame, "Double row 1", () =>
+    applyOperation("R_1 \\to 2R_1", "Doubling a row doubles it.", { ...matrix, a: 2 * matrix.a, b: 2 * matrix.b })
   );
-  addButton(frame, "Add column 1 to column 2", () =>
-    setMatrix(
-      { ...matrix, b: matrix.b + matrix.a, d: matrix.d + matrix.c },
-      "Adding one column to another only slides the shape, so the determinant stays the same."
-    )
+  addButton(frame, "Add row 1 to row 2", () =>
+    applyOperation("R_2 \\to R_2 + R_1", "Adding a row to another changes nothing. The picture only slides.", {
+      ...matrix,
+      c: matrix.c + matrix.a,
+      d: matrix.d + matrix.b,
+    })
   );
-  addButton(frame, "Start over", () => setMatrix(START_MATRIX, ""));
+  addButton(frame, "Start over", () => dragTo(START_MATRIX));
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "area"] }));
   update();
   return frame.element;

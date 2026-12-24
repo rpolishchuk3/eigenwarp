@@ -1,30 +1,19 @@
 // Describes in plain words what a matrix does to space.
 // Formulas inside the sentences are LaTeX between $ signs.
 
-import { formatNumber } from "./math-text.js";
+import { formatNumber } from "../math-text.js";
 import {
+  areMatricesClose,
   calculateDeterminant,
   calculateFirstColumnAngle,
   calculateFirstColumnLength,
   isClose,
   keepsShapes,
   multiplyMatrices,
-} from "./matrix.js";
+} from "../matrix.js";
 
 const I_HAT = "$\\hat{\\imath}$";
 const J_HAT = "$\\hat{\\jmath}$";
-
-/**
- * Returns true when all four entries of two matrices are equal.
- */
-function areMatricesClose(first, second) {
-  return (
-    isClose(first.a, second.a) &&
-    isClose(first.b, second.b) &&
-    isClose(first.c, second.c) &&
-    isClose(first.d, second.d)
-  );
-}
 
 /**
  * Returns the sentence that explains the determinant as a change in area.

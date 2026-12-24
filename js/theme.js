@@ -47,22 +47,19 @@ function applyTheme() {
   } else {
     document.documentElement.dataset.theme = "light";
   }
+  document.documentElement.dataset.themeChoice = themeChoice;
   window.dispatchEvent(new Event("themechange"));
 }
 
 /**
- * Connects the menu in the top bar once the page has it.
+ * Remembers and applies the choice from the menu in js/theme-menu.js.
  */
-function connectThemeMenu() {
-  const themeMenu = document.getElementById("theme-select");
-  themeMenu.value = themeChoice;
-  themeMenu.addEventListener("change", () => {
-    themeChoice = themeMenu.value;
-    storeTheme();
-    applyTheme();
-  });
+function handleThemeChoice(event) {
+  themeChoice = event.detail;
+  storeTheme();
+  applyTheme();
 }
 
 applyTheme();
 darkModeQuery.addEventListener("change", applyTheme);
-document.addEventListener("DOMContentLoaded", connectThemeMenu);
+window.addEventListener("themechoice", handleThemeChoice);

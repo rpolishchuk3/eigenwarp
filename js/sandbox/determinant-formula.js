@@ -3,8 +3,8 @@
 // KaTeX renders the formula once. After that only the numbers inside it
 // change, which is fast enough to do on every frame of a drag.
 
-import { formatNumber, isCommandTrusted, isShownExactly } from "./math-text.js";
-import { calculateDeterminant } from "./matrix.js";
+import { formatNumber, isCommandTrusted, isShownExactly } from "../math-text.js";
+import { calculateDeterminant } from "../matrix.js";
 
 // \htmlId gives a number an id, and \htmlClass gives it an arrow colour.
 const DETERMINANT_LATEX = String.raw`

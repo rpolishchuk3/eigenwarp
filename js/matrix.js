@@ -16,6 +16,18 @@ export function isClose(first, second) {
 }
 
 /**
+ * Returns true when all entries of two matrices are equal up to rounding.
+ */
+export function areMatricesClose(first, second) {
+  return (
+    isClose(first.a, second.a) &&
+    isClose(first.b, second.b) &&
+    isClose(first.c, second.c) &&
+    isClose(first.d, second.d)
+  );
+}
+
+/**
  * Returns the matrix that leaves every point where it is.
  */
 export function createIdentityMatrix() {

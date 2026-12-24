@@ -1,7 +1,7 @@
 // The checkboxes that turn the layers on the graph on and off.
 // One layer can have several checkboxes, and they always agree.
 
-import { requestRender } from "./render-loop.js";
+import { requestRender } from "../render-loop.js";
 import { state } from "./state.js";
 
 const checkboxes = document.querySelectorAll("input[data-layer]");

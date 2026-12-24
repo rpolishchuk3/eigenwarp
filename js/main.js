@@ -2,26 +2,25 @@
 
 import { updateColors } from "./colors.js";
 import { connectCourseTrack } from "./course-track.js";
-import { createDeterminantFormula } from "./determinant-formula.js";
-import { drawScene } from "./drawing.js";
-import { connectGuide, updateGuide } from "./guide.js";
-import { connectInspector, updateInspector, updatePresetBank } from "./inspector.js";
 import { redrawLabGraphs } from "./labs/lab-canvas.js";
-import { updateLabels } from "./labels.js";
-import { connectLayerCheckboxes, updateLayerCheckboxes } from "./layers.js";
-import { cancelAddressUpdate, loadSandboxState, scheduleAddressUpdate } from "./link.js";
 import { renderStaticFormulas } from "./math-text.js";
-import { createIdentityMatrix } from "./matrix.js";
-import { connectMatrixEditor, updateMatrixInputs } from "./matrix-editor.js";
 import { getChapterTitle, resetChapterPage, showChapterPage } from "./pages/chapter-page.js";
 import { showChaptersPage } from "./pages/chapters-page.js";
+import { getPracticeScrollTarget, resetPracticePage, showPracticePage } from "./pages/practice-page.js";
 import { showReferencesPage } from "./pages/references-page.js";
-import { connectPlayback, updatePlaybackControls } from "./playback.js";
-import { connectPointer } from "./pointer.js";
 import { requestRender, setRenderFunction } from "./render-loop.js";
 import { readRoute, startRouter } from "./router.js";
-import { getCurrentMatrix, getDrawnMatrix, resetTestVector, setMatrix, state } from "./state.js";
-import { connectTabs, updateTabs } from "./tabs.js";
+import { createDeterminantFormula } from "./sandbox/determinant-formula.js";
+import { connectInspector, updateInspector } from "./sandbox/inspector.js";
+import { updateLabels } from "./sandbox/labels.js";
+import { connectLayerCheckboxes, updateLayerCheckboxes } from "./sandbox/layers.js";
+import { cancelAddressUpdate, loadSandboxState, scheduleAddressUpdate } from "./sandbox/link.js";
+import { connectPlayback, updatePlaybackControls } from "./sandbox/playback.js";
+import { connectPointer } from "./sandbox/pointer.js";
+import { drawScene } from "./sandbox/scene.js";
+import { getCurrentMatrix, state } from "./sandbox/state.js";
+import { connectWorkbench, forgetPreset, updatePresets, updateWorkbench } from "./sandbox/workbench.js";
+import { connectThemeMenu } from "./theme-menu.js";
 import { createView, resetView, zoomView } from "./view.js";
 
 const BUTTON_ZOOM_FACTOR = 1.25;
@@ -31,13 +30,14 @@ const context = canvas.getContext("2d");
 const view = createView(canvas.clientWidth, canvas.clientHeight);
 
 // Keep the axis numbers clear of the zoom buttons and the Play bar.
+const PLAY_BAR_HEIGHT = 68;
 view.coveredWidth = 56;
-view.coveredHeight = 68;
 
-// The four pages. Only one is visible at a time.
+// The five pages. Only one is visible at a time.
 const PAGES = {
   chapters: document.getElementById("chapters-page"),
   chapter: document.getElementById("chapter-page"),
+  practice: document.getElementById("practice-page"),
   sandbox: document.getElementById("sandbox-page"),
   references: document.getElementById("references-page"),
 };
@@ -51,26 +51,18 @@ function render() {
     return;
   }
 
-  // The graph moves during the animation, but the panel always describes A.
-  const matrix = getCurrentMatrix();
-  drawScene(context, view, {
-    matrix: matrix,
-    drawnMatrix: getDrawnMatrix(),
-    testVector: state.testVector,
-    layers: state.layers,
-  });
+  // The Play bar is hidden in the modes without an animation.
+  view.coveredHeight = 0;
+  if (state.mode === "map" || state.mode === "compose") {
+    view.coveredHeight = PLAY_BAR_HEIGHT;
+  }
+
+  drawScene(context, view);
   updateLabels(view);
   updatePlaybackControls();
   updateLayerCheckboxes();
-
-  updateMatrixInputs(matrix);
-  updateTabs();
-  if (state.activeTab === "guide") {
-    updateGuide(matrix);
-  } else {
-    updateInspector(matrix);
-  }
-
+  updateWorkbench();
+  updateInspector(getCurrentMatrix());
   scheduleAddressUpdate();
 }
 
@@ -107,15 +99,6 @@ function handleResize() {
 function zoomAtCenter(zoomFactor) {
   zoomView(view, zoomFactor, { x: view.width / 2, y: view.height / 2 });
   requestRender();
-}
-
-/**
- * Goes back to the identity matrix and the starting view.
- */
-function handleReset() {
-  setMatrix(createIdentityMatrix());
-  resetTestVector();
-  handleViewReset();
 }
 
 /**
@@ -166,10 +149,23 @@ function showRoute({ names, parameters }) {
 
   if (pageName === "sandbox") {
     loadSandboxState(parameters);
+    if (parameters.has("a")) {
+      forgetPreset();
+    }
     showPage("sandbox", "Sandbox");
 
     // The canvas has no size while its page is hidden, so measure it now.
     handleResize();
+    return;
+  }
+  if (pageName === "practice") {
+    showPracticePage(names.slice(1));
+    showPage("practice", "Practice");
+    window.scrollTo(0, 0);
+    const targetId = getPracticeScrollTarget(names.slice(1));
+    if (targetId !== null) {
+      document.getElementById(targetId).scrollIntoView();
+    }
     return;
   }
   if (pageName === "references") {
@@ -197,9 +193,15 @@ function showRoute({ names, parameters }) {
  * Updates every page after the user picks another course.
  */
 function handleTrackChange() {
-  updatePresetBank();
   resetChapterPage();
-  showRoute(readRoute());
+  resetPracticePage();
+
+  // The address of the sandbox still holds the old matrix, so do not load it.
+  const isSandboxOpen = !PAGES.sandbox.hidden;
+  updatePresets(isSandboxOpen);
+  if (!isSandboxOpen) {
+    showRoute(readRoute());
+  }
 }
 
 setRenderFunction(render);
@@ -207,18 +209,16 @@ renderStaticFormulas();
 createDeterminantFormula();
 
 connectCourseTrack(handleTrackChange);
-connectGuide();
+connectThemeMenu();
+connectWorkbench(handleViewReset);
 connectInspector();
 connectLayerCheckboxes();
-connectMatrixEditor();
 connectPlayback();
 connectPointer(canvas, view);
-connectTabs();
 
 document.getElementById("zoom-in-button").addEventListener("click", () => zoomAtCenter(BUTTON_ZOOM_FACTOR));
 document.getElementById("zoom-out-button").addEventListener("click", () => zoomAtCenter(1 / BUTTON_ZOOM_FACTOR));
 document.getElementById("reset-view-button").addEventListener("click", handleViewReset);
-document.getElementById("reset-button").addEventListener("click", handleReset);
 window.addEventListener("resize", handleResize);
 window.addEventListener("themechange", handleThemeChange);
 

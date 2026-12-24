@@ -4,14 +4,14 @@ const r = String.raw;
 
 export const ORTHOGONALITY = {
   slug: "orthogonality",
-  tier: "Orthogonality and least squares",
-  title: "Orthogonality and least squares",
-  hook: r`Right angles make every calculation easier, and they give the best answer when no exact answer exists.`,
-  facts: ["Projection onto a line", "Gram-Schmidt and QR", "Normal equations", "Inner products of functions"],
+  part: 2,
+  title: "Inner products, orthogonality and least squares",
+  hook: r`Right angles turn messy projections into clean formulas, for vectors in space and for best-fit curves alike.`,
+  facts: ["Orthogonal complements", "Gram-Schmidt and QR", "Projection onto a subspace", "Normal equations", "Inner products of functions"],
   sections: [
     {
-      id: "projections",
-      title: "Dot products and projections",
+      id: "dot-products",
+      title: "Dot products and orthogonal complements",
       courses: ["102", "125", "126", "225", "227"],
       blocks: [
         paragraph(r`The dot product $\mathbf{u} \cdot \mathbf{v} = u_1v_1 + \cdots + u_nv_n$ measures lengths and angles: $|\mathbf{u}|^2 = \mathbf{u} \cdot \mathbf{u}$ and $\mathbf{u} \cdot \mathbf{v} = |\mathbf{u}||\mathbf{v}|\cos\theta$. Two vectors are orthogonal when their dot product is 0.`),
@@ -23,6 +23,8 @@ export const ORTHOGONALITY = {
           r`Suppose $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}$. Take the dot product of both sides with $\mathbf{v}_i$.`,
           r`Every term vanishes except $c_i(\mathbf{v}_i \cdot \mathbf{v}_i)$. Since $\mathbf{v}_i \cdot \mathbf{v}_i \neq 0$, we get $c_i = 0$.`,
         ]),
+        paragraph(r`The orthogonal complement $W^\perp$ of a subspace $W$ is the set of all vectors that are perpendicular to every vector in $W$. In $\mathbb{R}^3$, the complement of a plane through the origin is its normal line.`),
+        question(r`Find $W^\perp$ when $W$ is the span of $(1, 1, 0)$ and $(0, 1, 1)$.`, r`Solve $x + y = 0$ and $y + z = 0$. This gives the line through $(1, -1, 1)$.`),
         question(r`Project $(3, 4)$ onto the line through $(1, 0)$.`, r`$(3, 0)$. The error $(0, 4)$ is perpendicular to the line.`),
       ],
     },
@@ -43,11 +45,19 @@ export const ORTHOGONALITY = {
       ],
     },
     {
-      id: "orthogonal-matrices",
-      title: "Orthogonal matrices",
+      id: "projections",
+      title: "Projections onto subspaces",
       courses: ["126", "225", "227"],
       blocks: [
-        paragraph(r`A square matrix $Q$ is orthogonal when $Q^TQ = I$. This says that its columns are orthonormal, and it makes the inverse free: $Q^{-1} = Q^T$.`),
+        paragraph(r`With an orthogonal basis $\mathbf{u}_1, \dots, \mathbf{u}_k$ of $W$, you can project onto each basis vector and add the results. No system has to be solved.`),
+        formula(r`\mathrm{proj}_W(\mathbf{v}) = \frac{\mathbf{v} \cdot \mathbf{u}_1}{\mathbf{u}_1 \cdot \mathbf{u}_1}\mathbf{u}_1 + \cdots + \frac{\mathbf{v} \cdot \mathbf{u}_k}{\mathbf{u}_k \cdot \mathbf{u}_k}\mathbf{u}_k`),
+        theorem("The projection is the closest point", r`$\mathbf{p} = \mathrm{proj}_W(\mathbf{v})$ is the only point of $W$ with $\mathbf{v} - \mathbf{p}$ perpendicular to $W$, and no other point of $W$ is as close to $\mathbf{v}$.`, [
+          r`Take the dot product of $\mathbf{v} - \mathbf{p}$ with $\mathbf{u}_i$. Since the $\mathbf{u}_j$ are orthogonal, only one term of $\mathbf{p}$ is left, and the result is $\mathbf{v} \cdot \mathbf{u}_i - \mathbf{v} \cdot \mathbf{u}_i = 0$.`,
+          r`Any other point of $W$ is $\mathbf{p} + \mathbf{w}$ with $\mathbf{w} \neq \mathbf{0}$ in $W$. By the Pythagorean theorem, $|\mathbf{v} - \mathbf{p} - \mathbf{w}|^2 = |\mathbf{v} - \mathbf{p}|^2 + |\mathbf{w}|^2$, which is larger.`,
+          r`If $\mathbf{p} + \mathbf{w}$ also had a perpendicular error, then $\mathbf{w}$ would be perpendicular to itself, so $\mathbf{w} = \mathbf{0}$.`,
+        ]),
+        mistake(r`The formula needs an orthogonal basis. With a slanted basis the separate projections overlap, and their sum is wrong. Use Gram-Schmidt first.`),
+        paragraph(r`If the columns of $Q$ are an orthonormal basis of $W$, the projection matrix is $QQ^T$. If $Q$ is square, $W$ is the whole space and $QQ^T = I$. Such a $Q$ is called an orthogonal matrix, and $Q^{-1} = Q^T$.`),
         theorem("Orthogonal matrices keep lengths and angles", r`If $Q^TQ = I$, then $(Q\mathbf{x}) \cdot (Q\mathbf{y}) = \mathbf{x} \cdot \mathbf{y}$ for all $\mathbf{x}$ and $\mathbf{y}$.`, [
           r`Write the dot product as a matrix product: $(Q\mathbf{x})^T(Q\mathbf{y}) = \mathbf{x}^TQ^TQ\mathbf{y} = \mathbf{x}^T\mathbf{y}$.`,
           r`With $\mathbf{y} = \mathbf{x}$ this says that lengths stay the same. Lengths and dot products together determine angles.`,
@@ -59,7 +69,7 @@ export const ORTHOGONALITY = {
     },
     {
       id: "least-squares",
-      title: "Least squares",
+      title: "Least squares and the normal equations",
       courses: ["225"],
       blocks: [
         paragraph(r`Real data rarely fits a model exactly. Five measurements and a line with two unknowns give five equations, and usually no solution. Least squares asks for the $\hat{\mathbf{x}}$ that makes the error $|\mathbf{b} - A\mathbf{x}|$ as small as possible.`),
@@ -79,7 +89,7 @@ export const ORTHOGONALITY = {
     },
     {
       id: "inner-products",
-      title: "Inner product spaces and functions",
+      title: "Inner products and function spaces",
       courses: ["126", "225", "227"],
       blocks: [
         paragraph(r`An inner product $\langle \mathbf{u}, \mathbf{v} \rangle$ is any rule that behaves like the dot product. On a real vector space it is symmetric, linear in each part, and $\langle \mathbf{v}, \mathbf{v} \rangle > 0$ unless $\mathbf{v} = \mathbf{0}$. Everything in this chapter works for any inner product.`),

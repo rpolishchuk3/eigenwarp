@@ -35,10 +35,16 @@
   --transformed-axis-color: #475569;
   --axis-color: #71717a;
 
+  /* The arrows are brighter than the text in the same colour family. */
   --i-hat-color: #e05a47;
   --j-hat-color: #2563eb;
-  --input-vector-color: #18181b;
-  --output-vector-color: #4c1d95;
+  --i-hat-text-color: #c2410c;
+  --j-hat-text-color: #1d4ed8;
+  --i-hat-tint-color: #fff7ed;
+  --j-hat-tint-color: #eff6ff;
+  --input-vector-color: #6d28d9;
+  --output-vector-color: #18181b;
+  --target-color: #b45309;
   --eigenvector-color: #059669;
   --column-space-color: #134e4a;
   --null-space-color: #a21caf;
@@ -70,8 +76,13 @@
 
   --i-hat-color: #f87171;
   --j-hat-color: #60a5fa;
-  --input-vector-color: #f4f4f5;
-  --output-vector-color: #c4b5fd;
+  --i-hat-text-color: #fca5a5;
+  --j-hat-text-color: #93c5fd;
+  --i-hat-tint-color: #2b2227;
+  --j-hat-tint-color: #1f2937;
+  --input-vector-color: #c4b5fd;
+  --output-vector-color: #f4f4f5;
+  --target-color: #fde68a;
   --eigenvector-color: #34d399;
   --column-space-color: #99f6e4;
   --null-space-color: #e879f9;
@@ -109,16 +120,6 @@ h3 {
 
 a {
   color: inherit;
-}
-
-select {
-  padding: 8px;
-  border: 1px solid var(--control-border-color);
-  border-radius: 6px;
-  background-color: var(--page-color);
-  color: var(--text-color);
-  font: inherit;
-  font-size: 0.9rem;
 }
 
 h1 {
@@ -163,17 +164,17 @@ input {
 .panel {
   display: flex;
   flex-direction: column;
-  width: 340px;
+  width: 384px;
   border-right: 1px solid var(--border-color);
 }
 
 /* This part stays in place while the open tab scrolls under it. */
 .pinned {
-  padding: 16px 20px 0;
+  padding: 14px 20px 0;
   border-bottom: 1px solid var(--border-color);
 }
 
-.tab-content {
+.inspector {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -183,39 +184,84 @@ input {
   overflow-y: auto;
 }
 
-.tabs {
-  display: flex;
-  gap: 4px;
-  margin-top: 14px;
+/* Hide text on the screen but keep it for screen readers. */
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
-.tabs button {
+/* A row of buttons of which one is pressed. */
+.segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: var(--soft-background-color);
+}
+
+.segments button {
   flex: 1;
+  padding: 5px 10px;
   border-color: transparent;
-  border-bottom: 3px solid transparent;
-  border-radius: 6px 6px 0 0;
+  background-color: transparent;
   color: var(--muted-text-color);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
-.tabs button[aria-selected="true"] {
-  border-bottom-color: var(--text-color);
+.segments button[aria-pressed="true"] {
+  border-color: var(--control-border-color);
+  background-color: var(--page-color);
   color: var(--text-color);
-  font-weight: 600;
 }
 
-.lesson-row {
+#mode-bar .segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.mode-option {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
 }
 
-.lesson-row button {
-  width: 36px;
+.mode-option > button {
+  margin-left: auto;
+  padding: 5px 10px;
 }
 
-.lesson-row select {
-  flex: 1;
-  min-width: 0;
+button[aria-pressed="true"]:not(.segments button) {
+  border-color: var(--text-color);
+  background-color: var(--soft-background-color);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.badges li {
+  padding: 2px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--muted-text-color);
+  font-size: 0.8rem;
+}
+
+.badges li.is-true {
+  border-color: var(--solved-color);
+  color: var(--solved-color);
 }
 
 .theorem,
@@ -292,19 +338,18 @@ input {
   font-size: 1.05em;
 }
 
-.tagline,
 .hint {
   color: var(--muted-text-color);
   font-size: 0.9rem;
 }
 
 .i-hat-value {
-  color: var(--i-hat-color);
+  color: var(--i-hat-text-color);
   font-weight: 600;
 }
 
 .j-hat-value {
-  color: var(--j-hat-color);
+  color: var(--j-hat-text-color);
   font-weight: 600;
 }
 
@@ -314,6 +359,10 @@ input {
 
 .output-vector-value {
   color: var(--output-vector-color);
+}
+
+.target-value {
+  color: var(--target-color);
 }
 
 .eigenvector-value {
@@ -328,38 +377,66 @@ input {
   color: var(--null-space-color);
 }
 
-.matrix-row {
+.editors {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0 8px;
-  font-size: 1.15rem;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 12px 0;
 }
 
-/* Lay the four numbers out in two rows and two columns. */
+.editor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+}
+
+/* The numbers of a matrix or vector, in as many columns as it has. */
 .matrix {
+  --entry-width: 62px;
   position: relative;
   display: grid;
-  grid-template-columns: 88px 88px;
-  gap: 4px;
-  padding: 6px 12px;
+  gap: 2px 4px;
+  padding: 4px 8px;
+}
+
+/* The arrow name above a column, with a bar in the colour of the arrow. */
+.column-header {
+  min-height: 1.6em;
+  border-bottom: 2px solid currentcolor;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .matrix input {
   width: 100%;
-  padding: 4px 10px 4px 4px;
+  padding: 3px 6px 3px 2px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 5px;
   background-color: transparent;
+  color: var(--text-color);
   font-family: var(--number-font);
-  /* At this size and weight the coral and blue numbers are easy to read. */
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
   text-align: right;
 }
 
 .matrix input:hover {
-  border-color: var(--border-color);
+  border-color: var(--control-border-color);
+}
+
+/* Tint the box in the colour of its column. */
+.editor .matrix input:focus {
+  border-color: var(--i-hat-text-color);
+  outline: 1px solid var(--i-hat-text-color);
+  background-color: var(--i-hat-tint-color);
+}
+
+.editor .matrix:has(.j-hat-value) input:nth-of-type(even):focus {
+  border-color: var(--j-hat-text-color);
+  outline-color: var(--j-hat-text-color);
+  background-color: var(--j-hat-tint-color);
 }
 
 /* Draw the left and right matrix brackets with three borders each. */
@@ -384,14 +461,26 @@ input {
 }
 
 .button-row {
-  display: grid;
-  /* Fit as many equal columns as there are buttons, up to three. */
-  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  display: flex;
   gap: 8px;
 }
 
-.pinned .button-row {
-  margin-top: 10px;
+.button-row button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.pinned {
+  display: grid;
+  gap: 10px;
+}
+
+.pinned .editors {
+  margin: 2px 0;
+}
+
+.pinned #chapter-link {
+  margin: -2px 0 12px;
 }
 
 .slider-row {
@@ -552,15 +641,84 @@ input {
   height: calc(100vh - var(--top-bar-height));
 }
 
-.preset-bank {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
+/* The dropdown menus from js/menu.js. */
+.menu-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.panel .menu-button {
+  padding: 7px 10px;
   font-size: 0.9rem;
 }
 
-.preset-bank select {
-  width: 100%;
+/* Cut long names with three dots instead of in the middle of a letter. */
+.menu-text {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-short-text {
+  display: none;
+}
+
+.menu-arrow {
+  color: var(--muted-text-color);
+  font-size: 0.8em;
+}
+
+.menu-list {
+  position: fixed;
+  z-index: 20;
+  overflow-y: auto;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 10px;
+  outline: none;
+  background-color: var(--page-color);
+  box-shadow: var(--panel-shadow);
+  font-size: 0.9rem;
+}
+
+.menu-group {
+  padding: 8px 10px 4px;
+  color: var(--muted-text-color);
+  font-size: 0.8rem;
+}
+
+.menu-item {
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.menu-item.is-active {
+  background-color: var(--soft-background-color);
+}
+
+.menu-item[aria-selected="true"] {
+  font-weight: 600;
+}
+
+/* Says on the graph why an arrow cannot follow the pointer. */
+.canvas-status {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: calc(100% - 220px);
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background-color: var(--page-color);
+  font-size: 0.85rem;
 }
 
 /* The bar at the top of every page. */
@@ -601,7 +759,7 @@ input {
   font-weight: 700;
 }
 
-.track-choice {
+.top-bar-menus {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -609,12 +767,8 @@ input {
   color: var(--muted-text-color);
 }
 
-.top-bar select {
-  padding: 4px 6px;
-}
-
-#theme-select {
-  margin-left: 8px;
+.top-bar .menu-button {
+  padding: 4px 10px;
 }
 
 .course-tags {
@@ -657,10 +811,27 @@ input {
   font-size: 1.1rem;
 }
 
-.chapter-list {
+.chapter-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
+}
+
+/* The title above the chapters of one part. */
+.part-header {
+  margin: 40px 0 16px;
+}
+
+.reading-page .part-header h2 {
+  margin: 0 0 4px;
+}
+
+.track-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--soft-background-color);
+  font-size: 0.85rem;
 }
 
 .chapter-card {
@@ -711,7 +882,8 @@ input {
 }
 
 .primary-button,
-.primary-button:hover {
+.primary-button:hover,
+.primary-button:hover:enabled {
   border-color: var(--text-color);
   background-color: var(--text-color);
   color: var(--page-color);
@@ -818,6 +990,178 @@ input {
 
 .mistake {
   border-color: var(--i-hat-color);
+}
+
+.practice-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+/* The practice questions. */
+.practice-column {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.practice-column h1 {
+  margin: 4px 0 20px;
+}
+
+.practice-column .outline-back {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--muted-text-color);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.topic-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+
+.problem-card,
+.exam-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background-color: var(--graph-background-color);
+}
+
+.problem-card h2 {
+  margin: 0;
+}
+
+.problem-card button,
+.exam-summary button,
+.hand-in-button {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.problem-text {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.answer-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.answer-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.answer-field:has(.order-list) {
+  width: 100%;
+}
+
+.answer-field .matrix {
+  --entry-width: 76px;
+}
+
+.answer-field .answer-input {
+  width: 100%;
+  min-width: 76px;
+  max-width: 120px;
+  padding: 7px 8px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 6px;
+  background-color: var(--page-color);
+  color: var(--text-color);
+  font-family: var(--number-font);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: center;
+}
+
+.answer-field > .answer-input {
+  width: 100px;
+}
+
+.answer-field .answer-input.is-invalid {
+  border-color: var(--i-hat-text-color);
+}
+
+.answer-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.answer-choices button[aria-pressed="true"] {
+  border-color: var(--text-color);
+  background-color: var(--text-color);
+  color: var(--page-color);
+}
+
+.order-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--page-color);
+}
+
+.order-list button {
+  padding: 4px 10px;
+}
+
+.feedback {
+  font-weight: 600;
+}
+
+.feedback:empty {
+  display: none;
+}
+
+.feedback.is-correct {
+  color: var(--solved-color);
+}
+
+.feedback.is-wrong {
+  color: var(--i-hat-text-color);
+}
+
+.problem-extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.problem-extras:empty {
+  display: none;
+}
+
+.exam-summary ul {
+  padding-left: 20px;
+}
+
+.exam-score {
+  font-size: 1.8rem;
+  font-weight: 700;
 }
 
 .question summary,
@@ -972,6 +1316,10 @@ td {
   font-size: 0.9rem;
 }
 
+.lab-choice > span {
+  white-space: nowrap;
+}
+
 .lab-slider {
   flex: 1 1 220px;
 }
@@ -1033,6 +1381,18 @@ td {
   overflow: auto;
 }
 
+/* On low windows the whole panel scrolls, so the inspector keeps its room. */
+@media (max-height: 760px) and (min-width: 701px) {
+  .panel {
+    overflow-y: auto;
+  }
+
+  .inspector {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
 /* Tablets: the outline moves above the text. */
 @media (max-width: 1000px) {
   .chapter-page {
@@ -1062,23 +1422,25 @@ td {
     font-size: 0.95rem;
   }
 
-  .top-bar select {
-    padding: 4px 0;
+  .top-bar-menus {
+    gap: 4px;
+  }
+
+  .top-bar .menu-button {
+    gap: 4px;
+    padding: 4px 6px;
     font-size: 0.8rem;
   }
 
-  #track-select {
-    width: 86px;
-  }
-
-  /* Leave room for the sun or moon only. */
-  #theme-select {
-    width: 36px;
-    margin-left: 4px;
-  }
-
-  .track-choice span {
+  /* Leave room for the short names only, such as 125 or the moon. */
+  .top-bar .menu-text,
+  .top-bar .menu-arrow,
+  .track-label {
     display: none;
+  }
+
+  .top-bar .menu-short-text {
+    display: inline;
   }
 
   /* The name already links to the chapters, so save the space on phones. */
@@ -1101,8 +1463,13 @@ td {
     height: auto;
   }
 
-  .tab-content {
+  .inspector {
     overflow-y: visible;
+  }
+
+  .problem-card,
+  .exam-summary {
+    padding: 16px;
   }
 
   .panel {

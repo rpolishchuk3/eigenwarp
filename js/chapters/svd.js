@@ -4,10 +4,10 @@ const r = String.raw;
 
 export const SVD = {
   slug: "svd",
-  tier: "Symmetric matrices, quadratic forms and the SVD",
-  title: "Symmetric matrices, quadratic forms and the SVD",
-  hook: r`Symmetric matrices have perpendicular eigenvectors, and that idea reaches every matrix through the SVD.`,
-  facts: ["Spectral theorem", "Principal axes", "Hermitian and unitary matrices", "A = UΣVᵀ"],
+  part: 2,
+  title: "Symmetric operators, quadratic forms and the SVD",
+  hook: r`Symmetry guarantees perpendicular eigenvectors, and the SVD carries that clean geometry to every rectangular matrix.`,
+  facts: ["Spectral theorem", "Principal axes and definiteness", "Hermitian and unitary operators", "A = UΣVᵀ"],
   sections: [
     {
       id: "spectral-theorem",
@@ -15,6 +15,7 @@ export const SVD = {
       courses: ["126", "225", "227"],
       blocks: [
         paragraph(r`Symmetric matrices, with $A = A^T$, are the best behaved matrices there are. All their eigenvalues are real, and there is always a full set of perpendicular eigenvectors.`),
+        lab("spectral"),
         theorem("Spectral theorem", r`A real matrix $A$ is symmetric exactly when $A = QDQ^T$ with $Q$ orthogonal and $D$ diagonal.`, [
           r`One direction is short: $(QDQ^T)^T = QD^TQ^T = QDQ^T$, so such a matrix is symmetric.`,
           r`For the other direction, first note that the eigenvalues are real. If $A\mathbf{v} = \lambda\mathbf{v}$ with $\mathbf{v}$ complex, then $\overline{\mathbf{v}}^TA\mathbf{v} = \lambda\overline{\mathbf{v}}^T\mathbf{v}$. The left side equals its own conjugate, because $A$ is real and symmetric. Since $\overline{\mathbf{v}}^T\mathbf{v} > 0$, $\lambda$ is real.`,
@@ -31,7 +32,7 @@ export const SVD = {
     },
     {
       id: "quadratic-forms",
-      title: "Quadratic forms",
+      title: "Quadratic forms and definiteness",
       courses: ["225"],
       blocks: [
         paragraph(r`A quadratic form is a function such as $2x^2 + xy + y^2$, where every term has degree 2. Each one can be written as $q(\mathbf{x}) = \mathbf{x}^TA\mathbf{x}$ with a symmetric $A$. The mixed term is shared equally between the two entries off the diagonal.`),
@@ -46,7 +47,7 @@ export const SVD = {
     },
     {
       id: "complex-inner-products",
-      title: "Hermitian and unitary matrices",
+      title: "Hermitian and unitary operators",
       courses: ["227"],
       blocks: [
         paragraph(r`In $\mathbb{C}^n$ the usual dot product fails: $(1, i) \cdot (1, i) = 1 - 1 = 0$, although the vector is not zero. The fix is to conjugate one side: $\langle \mathbf{u}, \mathbf{v} \rangle = \overline{u_1}v_1 + \cdots + \overline{u_n}v_n$. Some books conjugate the second vector instead.`),
@@ -73,14 +74,7 @@ export const SVD = {
         paragraph(r`For a $3 \times 2$ matrix, $V$ acts in the plane and $U$ acts in space. The unit circle becomes an ellipse that floats in $\mathbb{R}^3$. An eigenvector would make no sense here, because $\mathbf{v}$ and $A\mathbf{v}$ live in different spaces.`),
         paragraph(r`The number of nonzero singular values is the rank. Keeping only the largest ones gives the best approximation of a given rank, which is used to compress images and clean up data.`),
         mistake(r`Singular values are not the absolute values of the eigenvalues, except for special matrices such as symmetric ones. The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ has only the eigenvalue 1, but its singular values are about 1.62 and 0.62.`),
-      ],
-    },
-    {
-      id: "conditioning",
-      title: "When small errors become large",
-      courses: [],
-      blocks: [
-        paragraph(r`Computers round numbers. For some matrices this hardly matters. For others, a tiny change in $\mathbf{b}$ causes a huge change in the solution of $A\mathbf{x} = \mathbf{b}$. The condition number $\sigma_1 / \sigma_n$ of an invertible matrix measures the danger.`),
+        paragraph(r`Singular values also tell you when rounding is dangerous. For some matrices this hardly matters. For others, a tiny change in $\mathbf{b}$ causes a huge change in the solution of $A\mathbf{x} = \mathbf{b}$. The condition number $\sigma_1 / \sigma_n$ of an invertible matrix measures the danger.`),
         example("A nearly singular system", [
           r`Take $x + y = 2$ and $x + 1.001y = 2$. The solution is $x = 2$, $y = 0$.`,
           r`Change the last 2 to 2.001. Now the solution is $x = 1$, $y = 1$.`,

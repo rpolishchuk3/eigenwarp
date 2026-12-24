@@ -1,7 +1,7 @@
 // Level curves of a quadratic form and its principal axes.
 
 import { COLORS } from "../colors.js";
-import { createLinearExpression, createMatrixLatex, formatNumber } from "../math-text.js";
+import { createLinearExpression, createMatrixLatex } from "../math-text.js";
 import { isClose } from "../matrix.js";
 import { drawLongLine } from "../overlays.js";
 import { strokePath } from "../shapes.js";

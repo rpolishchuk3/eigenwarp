@@ -1,11 +1,14 @@
-// The animation from the identity I to the matrix A, and its controls.
+// The animation from the identity I to A, or through A and B, and its controls.
 
-import { requestRender } from "./render-loop.js";
-import { setMatrix, showFullMatrix, state } from "./state.js";
+import { renderTextWithMath } from "../math-text.js";
+import { requestRender } from "../render-loop.js";
+import { getFullProgress, showFullMatrix, state } from "./state.js";
 
-// How long the whole animation takes, in milliseconds.
+// How long one matrix takes, in milliseconds.
 const ANIMATION_DURATION = 1500;
 
+const playbackBar = document.getElementById("playback");
+const progressEnd = document.getElementById("progress-end");
 const playButton = document.getElementById("play-button");
 const progressSlider = document.getElementById("progress-slider");
 const progressValue = document.getElementById("progress-value");
@@ -14,13 +17,21 @@ const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
 // When the last animation step ran, or null before the first step.
 let lastStepTime = null;
 
+// True while the browser is going to call advanceAnimation again.
+let isAnimationRunning = false;
+
 /**
- * Plays the animation from the current progress to the full matrix A.
+ * Plays the animation from the current progress to the end.
  */
 function startAnimation() {
   state.isPlaying = true;
   lastStepTime = null;
-  requestAnimationFrame(advanceAnimation);
+
+  // A running animation continues, so starting another would double it.
+  if (!isAnimationRunning) {
+    isAnimationRunning = true;
+    requestAnimationFrame(advanceAnimation);
+  }
 }
 
 /**
@@ -28,6 +39,7 @@ function startAnimation() {
  * The browser calls this once per screen refresh and passes the time.
  */
 function advanceAnimation(currentTime) {
+  isAnimationRunning = false;
   if (!state.isPlaying) {
     return;
   }
@@ -37,30 +49,25 @@ function advanceAnimation(currentTime) {
   }
   lastStepTime = currentTime;
 
-  if (state.progress >= 1) {
+  if (state.progress >= getFullProgress()) {
     showFullMatrix();
   } else {
+    isAnimationRunning = true;
     requestAnimationFrame(advanceAnimation);
   }
   requestRender();
 }
 
 /**
- * Loads a matrix and plays how space gets there.
+ * Plays from the identity, after new matrices were loaded.
  */
-export function playMatrix(matrix) {
-  const wasPlaying = state.isPlaying;
-  setMatrix(matrix);
-
+export function playFromStart() {
   // Skip the motion for people who asked their system to reduce it.
-  if (!reducedMotionQuery.matches) {
+  if (reducedMotionQuery.matches) {
+    showFullMatrix();
+  } else {
     state.progress = 0;
-    if (wasPlaying) {
-      // The running animation continues, so starting another would double it.
-      state.isPlaying = true;
-    } else {
-      startAnimation();
-    }
+    startAnimation();
   }
   requestRender();
 }
@@ -69,6 +76,13 @@ export function playMatrix(matrix) {
  * Shows the progress of the animation in the bar under the graph.
  */
 export function updatePlaybackControls() {
+  playbackBar.hidden = state.mode === "system" || state.mode === "basis";
+  progressSlider.max = getFullProgress();
+  if (state.mode === "compose") {
+    renderTextWithMath(progressEnd, "$" + state.order + "$");
+  } else {
+    renderTextWithMath(progressEnd, "$A$");
+  }
   progressSlider.value = state.progress;
   progressValue.textContent = "t = " + state.progress.toFixed(2);
 
@@ -84,7 +98,7 @@ function handlePlayClick() {
     state.isPlaying = false;
   } else {
     // Start over when the animation has already reached the end.
-    if (state.progress === 1) {
+    if (state.progress === getFullProgress()) {
       state.progress = 0;
     }
     startAnimation();

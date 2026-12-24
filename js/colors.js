@@ -13,6 +13,7 @@ const COLOR_VARIABLES = {
   jHat: "--j-hat-color",
   inputVector: "--input-vector-color",
   outputVector: "--output-vector-color",
+  target: "--target-color",
   eigenvector: "--eigenvector-color",
   columnSpace: "--column-space-color",
   nullSpace: "--null-space-color",

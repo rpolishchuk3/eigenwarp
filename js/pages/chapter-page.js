@@ -1,7 +1,7 @@
 // One chapter as a readable page, with an outline, labs and proofs.
 
-import { CHAPTERS, collectCourses } from "../chapters/index.js";
-import { createCourseTags, getTrackName, isInTrack } from "../course-track.js";
+import { CHAPTERS, collectCourses, findChapter, PARTS } from "../chapters/index.js";
+import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { LABS } from "../labs/index.js";
 import { renderFormula } from "../math-text.js";
 import { addElement, addLink } from "./elements.js";
@@ -81,7 +81,7 @@ function addSection(section) {
     return;
   }
   element.classList.add("is-outside-track");
-  const button = addElement(element, "button", "", "Not in " + getTrackName() + ". Show it anyway");
+  const button = addElement(element, "button", "", "Not in " + getTrackName() + ". " + describeOtherCourses(section.courses) + ". Show it anyway");
   button.type = "button";
   button.addEventListener("click", () => {
     button.remove();
@@ -141,10 +141,11 @@ function buildChapter(chapter) {
   article.replaceChildren();
 
   const header = addElement(article, "header", "chapter-header");
-  addElement(header, "p", "chapter-number", "Chapter " + (index + 1) + ". " + chapter.tier);
+  addElement(header, "p", "chapter-number", PARTS[chapter.part - 1].title + ". Chapter " + (index + 1));
   addElement(header, "h1", "", chapter.title);
   addElement(header, "p", "chapter-hook", chapter.hook);
   header.append(createCourseTags(collectCourses(chapter)));
+  addLink(header, "button practice-link", "Practice this chapter →", "#/practice/chapter/" + chapter.slug);
 
   for (const section of chapter.sections) {
     addSection(section);
@@ -166,7 +167,7 @@ export function resetChapterPage() {
  * does not exist.
  */
 export function showChapterPage(slug, sectionId) {
-  const chapter = CHAPTERS.find((candidate) => candidate.slug === slug);
+  const chapter = findChapter(slug);
   if (!chapter) {
     return false;
   }

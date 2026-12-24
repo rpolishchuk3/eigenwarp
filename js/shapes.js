@@ -43,15 +43,49 @@ export function drawOutlinedText(context, text, x, y, color) {
 }
 
 /**
- * Draws a pale circle around an arrow tip to show that it can be dragged.
+ * Draws text on a rounded box in the background colour, so that grid lines
+ * never run through it. The box is almost opaque.
  */
-export function drawHandle(context, view, tipPoint, color) {
-  const tip = mathToScreen(view, tipPoint);
-  context.globalAlpha = 0.2;
+export function drawTextOnPill(context, text, x, y, color) {
+  const PADDING = 4;
+  const TEXT_HEIGHT = 14;
+  const width = context.measureText(text).width;
+
+  // Find the top left corner of the text from its alignment.
+  let left = x - width / 2;
+  if (context.textAlign === "right") {
+    left = x - width;
+  }
+  let top = y - 1;
+  if (context.textBaseline === "middle") {
+    top = y - TEXT_HEIGHT / 2;
+  }
+
+  context.globalAlpha = 0.85;
+  context.fillStyle = COLORS.graphBackground;
+  context.beginPath();
+  context.roundRect(left - PADDING, top - 1, width + 2 * PADDING, TEXT_HEIGHT + 2, PADDING);
+  context.fill();
+  context.globalAlpha = 1;
   context.fillStyle = color;
+  context.fillText(text, x, y);
+}
+
+/**
+ * Draws a pale circle around an arrow tip to show that it can be dragged.
+ * The tip under the pointer also gets a ring.
+ */
+export function drawHandle(context, view, tipPoint, color, isHovered = false) {
+  const tip = mathToScreen(view, tipPoint);
   context.beginPath();
   context.arc(tip.x, tip.y, ARROW_HANDLE_RADIUS, 0, 2 * Math.PI);
+  context.globalAlpha = 0.2;
+  context.fillStyle = color;
   context.fill();
+  if (isHovered) {
+    context.globalAlpha = 0.7;
+    strokePath(context, color, 2);
+  }
   context.globalAlpha = 1;
 }
 

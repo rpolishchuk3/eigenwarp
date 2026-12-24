@@ -1,6 +1,7 @@
 // The box around every lab: title, graphs, controls, live facts and a challenge.
 
-import { createSandboxAddress } from "../link.js";
+import { createSandboxAddress } from "../sandbox/link.js";
+import { createMenu } from "../menu.js";
 import { renderTextWithMath, showSentences } from "../math-text.js";
 
 function addElement(parent, tagName, className) {
@@ -68,13 +69,14 @@ export function addSlider(frame, options) {
  * Adds a list of choices, each with a name and any value.
  */
 export function addChoice(frame, labelText, choices, onChoose) {
-  const label = addElement(frame.controls, "label", "lab-choice");
-  renderTextWithMath(addElement(label, "span", ""), labelText);
-  const select = addElement(label, "select", "");
-  for (const choice of choices) {
-    addElement(select, "option", "").textContent = choice.name;
-  }
-  select.addEventListener("change", () => onChoose(choices[select.selectedIndex].value));
+  const box = addElement(frame.controls, "div", "lab-choice");
+  renderTextWithMath(addElement(box, "span", ""), labelText);
+  createMenu(box, {
+    label: labelText.replaceAll("$", ""),
+    groups: [{ choices: choices.map((choice, index) => ({ value: index, name: choice.name })) }],
+    value: 0,
+    onChoose: (index) => onChoose(choices[index].value),
+  });
 }
 
 /**

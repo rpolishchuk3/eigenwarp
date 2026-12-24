@@ -5,14 +5,14 @@ const FIRST_YEAR = ["102", "125", "126", "127"];
 
 export const SYSTEMS = {
   slug: "systems",
-  tier: "Vectors and systems",
-  title: "Systems and linear combinations",
-  hook: r`Solving $A\mathbf{x} = \mathbf{b}$ means finding the right mix of the columns of $A$.`,
+  part: 1,
+  title: "Vectors, linear combinations and systems",
+  hook: r`Solving $A\mathbf{x} = \mathbf{b}$ means finding the exact mix of the columns of $A$ that reaches $\mathbf{b}$.`,
   facts: ["Row and column pictures", "Row reduction", "General = particular + homogeneous", "Lines, planes and the cross product"],
   sections: [
     {
       id: "vectors",
-      title: "Vectors and their combinations",
+      title: "Vectors and linear combinations",
       courses: FIRST_YEAR,
       blocks: [
         paragraph(r`A vector in $\mathbb{R}^n$ is a list of $n$ numbers. In the plane you can picture it as an arrow. You can do two things with vectors: add them, and multiply them by a number.`),
@@ -61,7 +61,7 @@ export const SYSTEMS = {
     },
     {
       id: "solution-sets",
-      title: "The shape of a solution set",
+      title: "General = particular + homogeneous",
       courses: FIRST_YEAR,
       blocks: [
         paragraph(r`If a system has more than one solution, the solutions are never scattered. They form a line, a plane or a larger flat set, and that set is a shifted copy of the solutions of $A\mathbf{x} = \mathbf{0}$.`),

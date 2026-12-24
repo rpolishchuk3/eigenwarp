@@ -2,18 +2,18 @@
 
 See what a matrix does to space.
 
-Eigenwarp is an interactive guide to linear algebra. It has five chapters with labs and proofs, and a sandbox where you can move a matrix and see what it does. The topics follow the University of Alberta courses MATH 102, 125, 126, 127, 225 and 227.
+Eigenwarp is an interactive guide to linear algebra. It has seven chapters with labs and proofs, practice questions, and a sandbox where you can move matrices and vectors and see what happens. The topics follow the University of Alberta courses MATH 102, 125, 126, 127, 225 and 227.
 
 It is a student project and not an official course resource.
 
 ## What works now
 
-- **Chapters:** 29 sections with explanations, theorems, proofs, examples, common mistakes and questions
-- **Labs:** 12 interactive labs inside the chapters, for example row reduction with exact fractions, the four subspaces, Gram-Schmidt, least squares, change of basis and the SVD
-- **Course filter:** pick a course to highlight its topics
-- **Sandbox:** drag, type, rotate or load a matrix, watch the change from the identity, and inspect its determinant, subspaces, eigenvalues and properties
-- **Sandbox guide:** 11 short lessons with challenges that check themselves
-- **Share:** copy a matrix as LaTeX, or copy a link that opens the same state
+- **Chapters:** 7 chapters in two parts, with 33 sections of explanations, theorems, proofs, examples, common mistakes and questions
+- **Labs:** 15 interactive labs inside the chapters, for example row reduction with exact fractions, the four subspaces, Gram-Schmidt, least squares, eigenvectors and the SVD
+- **Practice:** 59 topics that make new questions with clean numbers, check the answer and show the solution. An exam simulation mixes six of them
+- **Sandbox:** four modes for a map, a system, two composed matrices and a change of basis. Drag any arrow, type numbers or fractions, and read the live inspector
+- **Course filter:** pick a course to see only its topics
+- **Share:** copy the current objects as LaTeX, or copy a link that opens the same state
 - **Zoom:** scroll or pinch from millionths of a unit to hundreds of millions, with a grid that adapts
 - **Themes:** light, dark, or the same as the system
 
@@ -32,39 +32,44 @@ Then open http://localhost:8000 in a browser.
 ## Project structure
 
 ```
-index.html                      the four pages: chapters, chapter, sandbox, references
-css/style.css                   all styles and colours
-js/main.js                      starts the app and shows the right page
-js/router.js                    turns the address into a page
-js/course-track.js              the course filter
-js/theme.js                     the light and dark themes
+index.html                        the five pages: chapters, chapter, practice, sandbox, references
+css/style.css                     all styles and colours
+js/main.js                        starts the app and shows the right page
+js/router.js                      turns the address into a page
+js/course-track.js                the course filter
+js/menu.js                        the dropdown menus
+js/theme.js, theme-menu.js        the light and dark themes
 
-js/chapters/                    the text of every chapter, as plain data
-js/labs/                        the interactive labs inside the chapters
-js/pages/                       builds the chapter list, chapters and references
+js/chapters/                      the text of every chapter, as plain data
+js/labs/                          the interactive labs inside the chapters
+js/pages/                         builds the pages except the sandbox
 
-js/matrix.js                    matrix math
-js/vector.js                    vector math
-js/eigen.js                     eigenvalues and eigenvectors
-js/svd.js                       symmetric eigenvectors and the SVD
-js/subspaces.js                 rank, column space and null space
-js/fraction.js                  exact fractions
-js/row-reduction.js             Gauss-Jordan elimination with every step
-js/interpolation.js             matrices between the identity and A
+js/practice/topics.js             the list of practice topics, and what a problem looks like
+js/practice/part-one.js           problem generators for chapters 1 to 3
+js/practice/part-two.js           problem generators for chapters 4 to 7
+js/practice/concepts.js           true or false questions and proofs to put in order
 
-js/view.js, shapes.js           coordinates, lines, arrows and text
-js/grid.js, clipping.js         which grid lines to draw, and cutting them at the edge
-js/drawing.js, overlays.js      the whole graph and its optional layers
-js/colors.js                    reads the graph colours from the stylesheet
-js/math-text.js                 LaTeX rendering and number formatting
+js/sandbox/state.js               everything the sandbox remembers
+js/sandbox/workbench.js           the modes, number boxes, buttons and presets
+js/sandbox/inspector.js           the live properties and calculations
+js/sandbox/scene.js               what each mode draws
+js/sandbox/handles.js, pointer.js which arrows can be dragged, and dragging and zooming
+js/sandbox/link.js                sharing the sandbox state in the address
+js/sandbox/ (other files)         labels, layers, animation and descriptions
 
-js/state.js                     everything the sandbox remembers
-js/guide.js, lessons.js         the short lessons in the sandbox
-js/inspector.js, presets.js     the Inspector tab and the preset bank
-js/link.js                      sharing the sandbox state in the address
-js/ (other files)               sandbox controls, labels, animation and dragging
+js/matrix.js, vector.js           matrix and vector math
+js/system.js                      solving Ax = b, and what dragging Ax changes
+js/eigen.js, svd.js               eigenvalues and singular values
+js/subspaces.js                   rank, column space and null space
+js/fraction.js, row-reduction.js  exact fractions and Gauss-Jordan elimination
+js/interpolation.js               matrices between the identity and A
 
-vendor/                         KaTeX and the fonts, copied in unchanged
+js/view.js, grid.js, clipping.js  coordinates, grid lines, and cutting at the edge
+js/drawing.js, overlays.js        the grids and the optional layers
+js/shapes.js, colors.js           arrows and text, and the colours from the stylesheet
+js/math-text.js                   LaTeX rendering and number formatting
+
+vendor/                           KaTeX and the fonts, copied in unchanged
 ```
 
 ## Built with

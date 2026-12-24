@@ -31,13 +31,14 @@ function addSectionTable() {
   const body = addElement(table, "tbody");
   for (const chapter of CHAPTERS) {
     const row = addElement(body, "tr");
-    addLink(addElement(row, "th"), "", chapter.title, "#/chapters/" + chapter.slug);
-    for (const name of Object.keys(BOOKS)) {
+    const name = "Chapter " + (CHAPTERS.indexOf(chapter) + 1) + ". " + chapter.title;
+    addLink(addElement(row, "th"), "", name, "#/chapters/" + chapter.slug);
+    for (const book of Object.keys(BOOKS)) {
       const cell = addElement(row, "td");
-      if (chapter.references[name].length === 0) {
+      if (chapter.references[book].length === 0) {
         cell.textContent = "Not covered";
       }
-      for (const place of chapter.references[name]) {
+      for (const place of chapter.references[book]) {
         addElement(cell, "div", "", place);
       }
     }

@@ -1,0 +1,188 @@
+// Everything the sandbox needs to remember, in one shared object.
+
+import { interpolateFromIdentity } from "../interpolation.js";
+import { createIdentityMatrix, createRotationMatrix, multiplyMatrices } from "../matrix.js";
+
+export const LAYER_NAMES = ["grid", "area", "testVector", "circle", "eigenvectors", "subspaces"];
+export const MODE_NAMES = ["map", "system", "compose", "basis"];
+
+// Larger numbers would not fit in the panel. This also limits what a shared
+// link can load.
+const MAX_NUMBER_SIZE = 10000;
+
+/**
+ * Returns the values the sandbox starts with, except the open mode.
+ */
+function createStartValues() {
+  return {
+    // The matrix A in the panel is the rotation times baseMatrix. Keeping them
+    // apart lets the slider turn any matrix and turn it back.
+    baseMatrix: createIdentityMatrix(),
+    rotationAngle: 0,
+
+    // The input vector x, and the target b of the system Ax = b.
+    testVector: { x: 2, y: 1 },
+    target: { x: 3, y: 2 },
+
+    // The second matrix B. The order "BA" does A first, and "AB" does B first.
+    secondMatrix: { a: 1, b: 1, c: 0, d: 1 },
+    order: "BA",
+
+    // The matrix P, whose columns are the basis vectors.
+    basis: { a: 1, b: -1, c: 1, d: 1 },
+
+    // Shows a system as "column" or "row" picture.
+    systemView: "column",
+
+    // What dragging Ax changes: "x" or "A".
+    outputDragMode: "x",
+
+    layers: {
+      grid: true,
+      area: true,
+      testVector: true,
+      circle: false,
+      eigenvectors: false,
+      subspaces: false,
+    },
+  };
+}
+
+export const state = {
+  mode: "map",
+
+  // The graph shows space on the way from I to A. 0 is I and 1 is A. When two
+  // matrices are composed, 2 is the product.
+  progress: 1,
+  isPlaying: false,
+
+  // The names of the arrow tips under the pointer and in a drag. "view" means
+  // that the drag moves the whole graph.
+  dragTarget: "none",
+  hoverTarget: "none",
+
+  ...createStartValues(),
+};
+
+/**
+ * Returns the number, or the closest limit when it is too large.
+ */
+function limitNumber(value) {
+  return Math.min(Math.max(value, -MAX_NUMBER_SIZE), MAX_NUMBER_SIZE);
+}
+
+function limitMatrix(matrix) {
+  return {
+    a: limitNumber(matrix.a),
+    b: limitNumber(matrix.b),
+    c: limitNumber(matrix.c),
+    d: limitNumber(matrix.d),
+  };
+}
+
+function limitVector(vector) {
+  return { x: limitNumber(vector.x), y: limitNumber(vector.y) };
+}
+
+/**
+ * Returns the matrix A in the panel, with the slider rotation applied last.
+ */
+export function getCurrentMatrix() {
+  return multiplyMatrices(createRotationMatrix(state.rotationAngle), state.baseMatrix);
+}
+
+/**
+ * Returns A and B in the order in which they act.
+ */
+export function getStages() {
+  if (state.order === "BA") {
+    return [getCurrentMatrix(), state.secondMatrix];
+  }
+  return [state.secondMatrix, getCurrentMatrix()];
+}
+
+/**
+ * Returns the matrix drawn on the graph at the current point of the animation.
+ */
+export function getDrawnMatrix() {
+  if (state.mode === "basis") {
+    return state.basis;
+  }
+  if (state.mode === "system") {
+    return getCurrentMatrix();
+  }
+  if (state.mode === "compose") {
+    const [first, second] = getStages();
+    const firstMove = interpolateFromIdentity(first, Math.min(state.progress, 1));
+    const secondMove = interpolateFromIdentity(second, Math.max(state.progress - 1, 0));
+    return multiplyMatrices(secondMove, firstMove);
+  }
+  return interpolateFromIdentity(getCurrentMatrix(), state.progress);
+}
+
+/**
+ * Returns the progress at the end of the animation.
+ */
+export function getFullProgress() {
+  if (state.mode === "compose") {
+    return 2;
+  }
+  return 1;
+}
+
+/**
+ * Stops the animation and shows its end.
+ */
+export function showFullMatrix() {
+  state.isPlaying = false;
+  state.progress = getFullProgress();
+}
+
+export function setMode(mode) {
+  state.mode = mode;
+  state.hoverTarget = "none";
+  showFullMatrix();
+}
+
+/**
+ * Replaces A and turns the rotation slider back to zero.
+ */
+export function setMatrix(newMatrix) {
+  state.baseMatrix = limitMatrix(newMatrix);
+  state.rotationAngle = 0;
+  showFullMatrix();
+}
+
+export function setSecondMatrix(newMatrix) {
+  state.secondMatrix = limitMatrix(newMatrix);
+  showFullMatrix();
+}
+
+export function setBasis(newMatrix) {
+  state.basis = limitMatrix(newMatrix);
+}
+
+export function setTestVector(point) {
+  state.testVector = limitVector(point);
+}
+
+export function setTarget(point) {
+  state.target = limitVector(point);
+}
+
+/**
+ * Turns on the named layers and turns off all others.
+ */
+export function showOnlyLayers(names) {
+  for (const name of LAYER_NAMES) {
+    state.layers[name] = names.includes(name);
+  }
+}
+
+/**
+ * Goes back to the starting values and keeps the mode.
+ */
+export function resetState() {
+  Object.assign(state, createStartValues());
+  showFullMatrix();
+}

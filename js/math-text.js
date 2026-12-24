@@ -129,6 +129,18 @@ export function createNumberLatex(value) {
 }
 
 /**
+ * Returns a number as LaTeX and always writes simple fractions as fractions.
+ * The practice problems use it, because their answers are exact.
+ */
+export function createNumberLatexExact(value) {
+  const fraction = findSimpleFraction(value);
+  if (fraction !== null) {
+    return createFractionLatex(fraction);
+  }
+  return formatDecimal(value);
+}
+
+/**
  * Rounds a number to two decimals and returns it as text.
  */
 export function formatDecimal(value) {

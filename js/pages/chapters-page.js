@@ -1,7 +1,7 @@
 // The list of chapters.
 
-import { CHAPTERS, collectCourses } from "../chapters/index.js";
-import { createCourseTags, getTrackName, isInTrack } from "../course-track.js";
+import { CHAPTERS, collectCourses, PARTS } from "../chapters/index.js";
+import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { addElement, addLink } from "./elements.js";
 
 const list = document.getElementById("chapter-list");
@@ -19,11 +19,12 @@ function findLabSection(chapter) {
   return sectionsWithLab[0].id;
 }
 
-function addChapterCard(chapter, number) {
+function addChapterCard(parent, chapter) {
+  const number = CHAPTERS.indexOf(chapter) + 1;
   const address = "#/chapters/" + chapter.slug;
   const sectionsInTrack = chapter.sections.filter((section) => isInTrack(section.courses));
 
-  const card = addElement(list, "article", "chapter-card");
+  const card = addElement(parent, "article", "chapter-card");
   if (sectionsInTrack.length === 0) {
     card.classList.add("is-outside-track");
   }
@@ -43,7 +44,11 @@ function addChapterCard(chapter, number) {
   if (sectionsInTrack.length < total) {
     countText = sectionsInTrack.length + " of " + total + " sections are in " + getTrackName();
   }
-  addElement(card, "p", "hint", countText);
+  if (sectionsInTrack.length === 0) {
+    addElement(card, "p", "track-badge", describeOtherCourses(collectCourses(chapter)));
+  } else {
+    addElement(card, "p", "hint", countText);
+  }
 
   const actions = addElement(card, "div", "card-actions");
   addLink(actions, "button primary-button", "Read chapter", address);
@@ -55,7 +60,18 @@ function addChapterCard(chapter, number) {
  */
 export function showChaptersPage() {
   list.replaceChildren();
-  CHAPTERS.forEach((chapter, index) => addChapterCard(chapter, index + 1));
+  for (const part of PARTS) {
+    const header = addElement(list, "div", "part-header");
+    addElement(header, "h2", "", part.title);
+    addElement(header, "p", "hint", part.note);
+
+    const cards = addElement(list, "div", "chapter-cards");
+    for (const chapter of CHAPTERS) {
+      if (chapter.part === part.number) {
+        addChapterCard(cards, chapter);
+      }
+    }
+  }
 
   trackNote.textContent = "Showing topics for: " + getTrackName();
 }

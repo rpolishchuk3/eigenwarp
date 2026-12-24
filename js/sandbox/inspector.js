@@ -1,9 +1,6 @@
-// The Inspector tab: presets, rotation, explanation and the live cards.
+// The live inspector: what A does, its properties, and the calculations.
 
-import { isInTrack } from "./course-track.js";
-import { updateDeterminantFormula } from "./determinant-formula.js";
-import { calculateEigen } from "./eigen.js";
-import { describeMatrix } from "./explanation.js";
+import { calculateEigen } from "../eigen.js";
 import {
   areFractionsChosen,
   createEqualityLatex,
@@ -11,25 +8,28 @@ import {
   createNumberLatex,
   formatNumber,
   isShownExactly,
-  setFractionsShown,
+  renderTextWithMath,
   showSentences,
-} from "./math-text.js";
-import { calculateDeterminant, isClose, keepsShapes, transformPoint } from "./matrix.js";
-import { playMatrix } from "./playback.js";
-import { PRESET_BANK, PRESETS } from "./presets.js";
-import { requestRender } from "./render-loop.js";
-import { resetTestVector, showFullMatrix, showOnlyLayers, state } from "./state.js";
+} from "../math-text.js";
+import { calculateDeterminant, isClose, keepsShapes } from "../matrix.js";
+import { requestRender } from "../render-loop.js";
 import {
   calculateRank,
   calculateReducedForm,
   findColumnSpaceDirection,
   findNullSpaceDirection,
-} from "./subspaces.js";
+} from "../subspaces.js";
+import { calculateSvd } from "../svd.js";
+import { updateDeterminantFormula } from "./determinant-formula.js";
+import { describeMatrix } from "./explanation.js";
+import { showFullMatrix, state } from "./state.js";
 
+const rotationSection = document.getElementById("rotation-section");
 const rotationSlider = document.getElementById("rotation-slider");
 const rotationValue = document.getElementById("rotation-value");
 const explanationSummary = document.getElementById("explanation-summary");
 const explanationDetails = document.getElementById("explanation-details");
+const badgeList = document.getElementById("badges");
 
 /**
  * Returns a direction as LaTeX, scaled so that its longer side is 1.
@@ -40,29 +40,6 @@ function createDirectionLatex(direction) {
     longerSide = direction.y;
   }
   return "(" + formatNumber(direction.x / longerSide) + ", " + formatNumber(direction.y / longerSide) + ")";
-}
-
-/**
- * Describes Ax as a combination of the columns.
- */
-function describeTestVector(matrix) {
-  const x = state.testVector;
-  const image = transformPoint(matrix, x);
-  const firstColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.a) + " \\\\ " + createNumberLatex(matrix.c) + " \\end{bmatrix}";
-  const secondColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.b) + " \\\\ " + createNumberLatex(matrix.d) + " \\end{bmatrix}";
-
-  // Put a negative second factor in brackets, as in 2u + (-3)v.
-  let secondFactor = createNumberLatex(x.y);
-  if (x.y < 0) {
-    secondFactor = "(" + secondFactor + ")";
-  }
-
-  return [
-    "$\\mathbf{x} = (" + createNumberLatex(x.x) + ", " + createNumberLatex(x.y) + ")$",
-    "$A\\mathbf{x} = " + createNumberLatex(x.x) + "\\,\\htmlClass{i-hat-value}{" + firstColumn + "} + " +
-      secondFactor + "\\,\\htmlClass{j-hat-value}{" + secondColumn + "}$",
-    "$A\\mathbf{x}$ lands on $(" + createNumberLatex(image.x) + ", " + createNumberLatex(image.y) + ")$.",
-  ];
 }
 
 /**
@@ -139,7 +116,6 @@ function describeEigen(matrix) {
     "\\lambda^2" + createPolynomialTerm(-eigen.trace, "\\lambda") + createPolynomialTerm(eigen.determinant, "");
   const sentences = ["$" + polynomial + " = 0$"];
 
-
   // The quadratic formula is exact even when the eigenvalues are irrational.
   const discriminant = eigen.trace * eigen.trace - 4 * eigen.determinant;
   if (areFractionsChosen() && isShownExactly(eigen.trace) && isShownExactly(discriminant)) {
@@ -176,50 +152,80 @@ function describeEigen(matrix) {
 }
 
 /**
- * Returns a sentence such as "Symmetric: yes".
+ * Describes the singular values and what they mean for the unit circle.
  */
-function createPropertySentence(name, isTrue) {
-  if (isTrue) {
-    return name + ": yes";
+function describeSingularValues(matrix) {
+  const [largest, smallest] = calculateSvd(matrix).singularValues;
+  const sentences = [
+    "$\\sigma_1 " + createEqualityLatex(largest) + "$ and $\\sigma_2 " + createEqualityLatex(smallest) + "$",
+    "The unit circle becomes an ellipse. These are half the lengths of its axes.",
+    "$\\sigma_1\\sigma_2 = |\\det(A)|$",
+  ];
+  if (!isClose(smallest, 0)) {
+    sentences.push("Condition number: $\\sigma_1 / \\sigma_2 " + createEqualityLatex(largest / smallest) + "$");
   }
-  return name + ": no";
+  return sentences;
 }
 
 /**
  * Lists the properties that students are most often asked to check.
  */
-function describeProperties(matrix) {
+function listProperties(matrix) {
   const determinant = calculateDeterminant(matrix);
   const eigenType = calculateEigen(matrix).type;
-  const isOrthogonal = keepsShapes(matrix) && isClose(Math.abs(determinant), 1);
-
   return [
-    createPropertySentence("Invertible, $\\det(A) \\neq 0$", !isClose(determinant, 0)),
-    createPropertySentence("Symmetric, $A = A^T$", isClose(matrix.b, matrix.c)),
-    createPropertySentence("Orthogonal, $A^T A = I$", isOrthogonal),
-    createPropertySentence("Diagonalizable over $\\mathbb{R}$", eigenType === "distinct" || eigenType === "scalar"),
+    { name: "Invertible", isTrue: !isClose(determinant, 0) },
+    { name: "Symmetric", isTrue: isClose(matrix.b, matrix.c) },
+    { name: "Orthogonal", isTrue: keepsShapes(matrix) && isClose(Math.abs(determinant), 1) },
+    { name: "Diagonalizable over $\\mathbb{R}$", isTrue: eigenType === "distinct" || eigenType === "scalar" },
   ];
+}
+
+/**
+ * Shows each property with a check mark or a cross, and then rank and nullity.
+ */
+function updateBadges(matrix) {
+  const rank = calculateRank(matrix);
+  const badges = [];
+  for (const property of listProperties(matrix)) {
+    let mark = "✕ Not ";
+    let name = property.name.charAt(0).toLowerCase() + property.name.slice(1);
+    if (property.isTrue) {
+      mark = "✓ ";
+      name = property.name;
+    }
+    badges.push({ text: mark + name, isTrue: property.isTrue });
+  }
+  badges.push({ text: "Rank " + rank, isTrue: false }, { text: "Nullity " + (2 - rank), isTrue: false });
+
+  while (badgeList.children.length < badges.length) {
+    badgeList.append(document.createElement("li"));
+  }
+  badges.forEach((badge, index) => {
+    renderTextWithMath(badgeList.children[index], badge.text);
+    badgeList.children[index].classList.toggle("is-true", badge.isTrue);
+  });
 }
 
 // Each card has a <details> element and a function that writes its sentences.
 const CARDS = [
-  { id: "test-vector-card", describe: describeTestVector },
   { id: "subspaces-card", describe: describeSubspaces },
   { id: "eigen-card", describe: describeEigen },
-  { id: "properties-card", describe: describeProperties },
+  { id: "svd-card", describe: describeSingularValues },
 ];
 
 /**
- * Updates everything in the Inspector tab for the current matrix.
+ * Updates the whole inspector for the current matrix A.
  */
 export function updateInspector(matrix) {
+  rotationSection.hidden = state.mode !== "map";
   rotationSlider.value = state.rotationAngle;
   rotationValue.textContent = state.rotationAngle + "°";
 
   const explanation = describeMatrix(matrix);
   explanationSummary.textContent = explanation.summary;
   showSentences(explanationDetails, explanation.details);
-
+  updateBadges(matrix);
   updateDeterminantFormula(matrix);
 
   for (const card of CARDS) {
@@ -231,70 +237,12 @@ export function updateInspector(matrix) {
   }
 }
 
-function handleRotationInput() {
-  state.rotationAngle = Number(rotationSlider.value);
-  showFullMatrix();
-  requestRender();
-}
-
-/**
- * Adds one button to the panel for every preset matrix.
- */
-function createPresetButtons() {
-  const container = document.getElementById("preset-buttons");
-  for (const preset of PRESETS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = preset.name;
-    button.addEventListener("click", () => playMatrix(preset.matrix));
-    container.appendChild(button);
-  }
-}
-
-/**
- * Fills the preset bank with the presets of the chosen course.
- */
-export function updatePresetBank() {
-  const select = document.getElementById("preset-bank");
-  select.replaceChildren(new Option("Choose a matrix…", ""));
-
-  for (const group of PRESET_BANK) {
-    const presets = group.presets.filter((preset) => isInTrack(preset.courses));
-    if (presets.length > 0) {
-      const groupElement = document.createElement("optgroup");
-      groupElement.label = group.topic;
-      for (const preset of presets) {
-        const option = new Option(preset.name + " (" + preset.courses.join(", ") + ")", preset.name);
-        groupElement.append(option);
-      }
-      select.append(groupElement);
-    }
-  }
-}
-
-function handlePresetBankChange(event) {
-  for (const group of PRESET_BANK) {
-    for (const preset of group.presets) {
-      if (preset.name === event.target.value) {
-        showOnlyLayers(preset.layers);
-        resetTestVector();
-        playMatrix(preset.matrix);
-      }
-    }
-  }
-}
-
-function handleFractionsChange(event) {
-  setFractionsShown(event.target.checked);
-  requestRender();
-}
-
 export function connectInspector() {
-  createPresetButtons();
-  updatePresetBank();
-  document.getElementById("preset-bank").addEventListener("change", handlePresetBankChange);
-  document.getElementById("fractions-checkbox").addEventListener("change", handleFractionsChange);
-  rotationSlider.addEventListener("input", handleRotationInput);
+  rotationSlider.addEventListener("input", () => {
+    state.rotationAngle = Number(rotationSlider.value);
+    showFullMatrix();
+    requestRender();
+  });
 
   for (const card of CARDS) {
     // A card is empty until it is opened, so draw again when that happens.
