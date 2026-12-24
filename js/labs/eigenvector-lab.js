@@ -1,13 +1,13 @@
 // Turning a vector until the matrix no longer turns it.
 
 import { COLORS } from "../colors.js";
-import { calculateEigen } from "../eigen.js";
+import { calculateEigen } from "../math/eigen.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { transformPoint } from "../matrix.js";
+import { transformPoint } from "../math/matrix.js";
 import { drawEigenvectorLines } from "../overlays.js";
 import { drawArrow, drawHandle } from "../shapes.js";
-import { calculateCrossProduct, calculateDotProduct, calculateLength } from "../vector.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { calculateCrossProduct, calculateDotProduct, calculateLength } from "../math/vector.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addChoice, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const CHOICES = [
@@ -72,7 +72,7 @@ function createLab(title, instructions, choices, challenge) {
       }
       drawArrow(context, view, transformPoint(matrix, vector), COLORS.outputVector);
       drawHandle(context, view, vector, COLORS.inputVector);
-      drawArrow(context, view, vector, COLORS.inputVector);
+      drawArrow(context, view, vector, COLORS.inputVector, true);
     },
   });
 
@@ -105,13 +105,17 @@ function createLab(title, instructions, choices, challenge) {
     return "There are two eigenvector lines, so $A$ is diagonalizable.";
   }
 
+  function glideTo(newMatrix) {
+    glideMatrix(matrix, newMatrix, (step) => { matrix = step; redraw(); }, update);
+  }
+
   function update() {
     redraw();
     showFacts(frame, ["$A = " + createMatrixLatex(matrix) + "$", describeVector(), describeType()]);
     checkChallenge();
   }
 
-  addChoice(frame, "$A$", choices, (newMatrix) => { matrix = newMatrix; update(); });
+  addChoice(frame, "$A$", choices, glideTo);
   addButton(frame, "Show or hide the lines", () => { areLinesVisible = !areLinesVisible; update(); });
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "eigenvectors", "testVector"], testVector: vector }));
   update();

@@ -1,6 +1,6 @@
 // The live inspector: what A does, its properties, and the calculations.
 
-import { calculateEigen } from "../eigen.js";
+import { calculateEigen } from "../math/eigen.js";
 import {
   areFractionsChosen,
   createEqualityLatex,
@@ -11,15 +11,15 @@ import {
   renderTextWithMath,
   showSentences,
 } from "../math-text.js";
-import { calculateDeterminant, isClose, keepsShapes } from "../matrix.js";
+import { calculateDeterminant, isClose, keepsShapes } from "../math/matrix.js";
 import { requestRender } from "../render-loop.js";
 import {
   calculateRank,
   calculateReducedForm,
   findColumnSpaceDirection,
   findNullSpaceDirection,
-} from "../subspaces.js";
-import { calculateSvd } from "../svd.js";
+} from "../math/subspaces.js";
+import { calculateSvd } from "../math/svd.js";
 import { updateDeterminantFormula } from "./determinant-formula.js";
 import { describeMatrix } from "./explanation.js";
 import { showFullMatrix, state } from "./state.js";

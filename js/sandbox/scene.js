@@ -3,7 +3,8 @@
 import { COLORS } from "../colors.js";
 import { drawAxisLabels, drawOriginalGrid, drawTransformedGrid } from "../drawing.js";
 import { addEndlessLine } from "../grid.js";
-import { isClose, multiplyMatrices, transformPoint } from "../matrix.js";
+import { calculateEigen } from "../math/eigen.js";
+import { isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import {
   drawCombination,
   drawEigenvectorLines,
@@ -14,12 +15,20 @@ import {
   drawUnitCircle,
   drawUnitSquare,
 } from "../overlays.js";
+import { animate } from "../motion.js";
+import { requestRender } from "../render-loop.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { calculateRank, findColumnSpaceDirection } from "../subspaces.js";
-import { solveSystem } from "../system.js";
-import { calculateLength, scaleVector } from "../vector.js";
+import { calculateRank, findColumnSpaceDirection } from "../math/subspaces.js";
+import { solveSystem } from "../math/system.js";
+import { calculateLength, scaleVector } from "../math/vector.js";
 import { getHandles } from "./handles.js";
 import { getCurrentMatrix, getDrawnMatrix, getStages, state } from "./state.js";
+
+// How long the eigenvector lines take to appear, in milliseconds.
+const FADE_DURATION = 250;
+
+let wereEigenvectorsVisible = false;
+let eigenvectorOpacity = 1;
 
 /**
  * Draws the images of i-hat and j-hat under a matrix.
@@ -27,6 +36,25 @@ import { getCurrentMatrix, getDrawnMatrix, getStages, state } from "./state.js";
 function drawColumns(context, view, matrix) {
   drawArrow(context, view, transformPoint(matrix, { x: 1, y: 0 }), COLORS.iHat);
   drawArrow(context, view, transformPoint(matrix, { x: 0, y: 1 }), COLORS.jHat);
+}
+
+/**
+ * Draws the eigenvector lines. They fade in when they are turned on, and when
+ * a drag reaches a matrix with real eigenvalues.
+ */
+function fadeInEigenvectorLines(context, view, matrix) {
+  const areVisible = state.layers.eigenvectors && calculateEigen(matrix).vectors.length > 0;
+  if (areVisible && !wereEigenvectorsVisible) {
+    eigenvectorOpacity = 0;
+    animate(FADE_DURATION, (share) => {
+      eigenvectorOpacity = share;
+      requestRender();
+    });
+  }
+  wereEigenvectorsVisible = areVisible;
+  if (areVisible) {
+    drawEigenvectorLines(context, view, matrix, eigenvectorOpacity);
+  }
 }
 
 /**
@@ -44,9 +72,7 @@ function drawLayers(context, view, drawnMatrix, lineMatrix) {
   if (state.layers.subspaces) {
     drawSubspaces(context, view, lineMatrix);
   }
-  if (state.layers.eigenvectors) {
-    drawEigenvectorLines(context, view, lineMatrix);
-  }
+  fadeInEigenvectorLines(context, view, lineMatrix);
   if (state.layers.circle) {
     drawUnitCircle(context, view, drawnMatrix);
   }
@@ -123,15 +149,15 @@ function drawRowLine(context, view, row, value, color, dash) {
 
 function drawRowPicture(context, view, matrix, system) {
   drawAxisLabels(context, view);
-  drawRowLine(context, view, { x: matrix.a, y: matrix.b }, state.target.x, COLORS.eigenvector, []);
-  drawRowLine(context, view, { x: matrix.c, y: matrix.d }, state.target.y, COLORS.area, [12, 7]);
+  drawRowLine(context, view, { x: matrix.a, y: matrix.b }, state.target.x, COLORS.mutedText, []);
+  drawRowLine(context, view, { x: matrix.c, y: matrix.d }, state.target.y, COLORS.mutedText, [12, 7]);
   if (system.type !== "none") {
-    drawArrow(context, view, system.solution, COLORS.inputVector);
+    drawArrow(context, view, system.solution, COLORS.inputVector, true);
   }
 }
 
 function drawSystemScene(context, view) {
-  const matrix = getCurrentMatrix();
+  const matrix = getDrawnMatrix();
   const system = solveSystem(matrix, state.target);
   if (state.systemView === "column") {
     drawColumnPicture(context, view, matrix, system);
@@ -144,20 +170,19 @@ function drawSystemScene(context, view) {
  * Draws x as a mix of the basis vectors, on the slanted grid of the basis.
  */
 function drawBasisScene(context, view) {
+  const basis = getDrawnMatrix();
   if (state.layers.grid) {
-    drawTransformedGrid(context, view, state.basis);
+    drawTransformedGrid(context, view, basis);
   }
   drawAxisLabels(context, view);
-  if (state.layers.eigenvectors) {
-    drawEigenvectorLines(context, view, getCurrentMatrix());
-  }
+  fadeInEigenvectorLines(context, view, getCurrentMatrix());
 
-  const coordinates = solveSystem(state.basis, state.testVector);
+  const coordinates = solveSystem(basis, state.testVector);
   if (coordinates.type === "unique") {
-    drawCombination(context, view, state.basis, coordinates.solution);
+    drawCombination(context, view, basis, coordinates.solution);
   }
-  drawColumns(context, view, state.basis);
-  drawArrow(context, view, state.testVector, COLORS.inputVector);
+  drawColumns(context, view, basis);
+  drawArrow(context, view, state.testVector, COLORS.inputVector, true);
 }
 
 const SCENES = {

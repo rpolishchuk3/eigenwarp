@@ -2,9 +2,10 @@
 
 import { COLORS } from "../colors.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { isClose } from "../matrix.js";
+import { isClose } from "../math/matrix.js";
+import { animate, GLIDE_DURATION } from "../motion.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { calculateCrossProduct, calculateDotProduct, calculateLength, scaleVector, subtractVectors } from "../vector.js";
+import { calculateCrossProduct, calculateDotProduct, calculateLength, interpolateVectors, scaleVector, subtractVectors } from "../math/vector.js";
 import { addLabCanvas } from "./lab-canvas.js";
 import { addButton, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
 
@@ -18,6 +19,9 @@ export function createGramSchmidtLab() {
   let first = { x: 3, y: 1 };
   let second = { x: 1.5, y: 3 };
   let step = 0;
+
+  // How much of the newest step is visible, from 0 to 1.
+  let reveal = 1;
 
   /**
    * Computes every vector of the process. The vectors must be independent.
@@ -76,21 +80,30 @@ export function createGramSchmidtLab() {
 
       const parts = calculateSteps();
       if (step === 2 || step === 3) {
-        drawArrow(context, view, parts.projection, COLORS.outputVector);
+        // In step 2 the dashed line drops from the tip, and p grows with it.
+        let dropEnd = parts.projection;
+        let projection = parts.projection;
+        if (step === 2) {
+          dropEnd = interpolateVectors(second, parts.projection, reveal);
+          projection = scaleVector(parts.projection, reveal);
+        }
+        drawArrow(context, view, projection, COLORS.outputVector);
         context.setLineDash([7, 5]);
         context.beginPath();
-        addLineToPath(context, view, parts.projection, second);
+        addLineToPath(context, view, dropEnd, second);
         strokePath(context, COLORS.inputVector, 2);
         context.setLineDash([]);
       }
       if (step === 3) {
-        drawArrow(context, view, parts.remainder, COLORS.inputVector);
+        drawArrow(context, view, scaleVector(parts.remainder, reveal), COLORS.inputVector, true);
       }
-      if (step >= 1) {
+      if (step === 1) {
+        drawArrow(context, view, interpolateVectors(first, parts.firstUnit, reveal), COLORS.eigenvector);
+      } else if (step > 1) {
         drawArrow(context, view, parts.firstUnit, COLORS.eigenvector);
       }
       if (step === LAST_STEP) {
-        drawArrow(context, view, parts.secondUnit, COLORS.eigenvector);
+        drawArrow(context, view, interpolateVectors(parts.remainder, parts.secondUnit, reveal), COLORS.eigenvector);
       }
     },
   });
@@ -133,8 +146,13 @@ export function createGramSchmidtLab() {
   }
 
   function goToStep(newStep) {
+    const oldStep = step;
     step = Math.min(Math.max(newStep, 0), LAST_STEP);
     setSlider(step);
+    if (step > oldStep) {
+      reveal = 0;
+      animate(GLIDE_DURATION, (share) => { reveal = share; redraw(); });
+    }
     update();
   }
 

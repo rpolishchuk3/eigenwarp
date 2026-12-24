@@ -1,6 +1,7 @@
 // The books, the course pages, and where each topic can be found.
 
-import { CHAPTERS } from "../chapters/index.js";
+import { CHAPTERS, collectCourses } from "../chapters/index.js";
+import { createCourseTags } from "../course-track.js";
 import { addElement, addLink } from "./elements.js";
 import { BOOKS, COURSE_PAGES, createCatalogueLink } from "./sources.js";
 
@@ -20,8 +21,7 @@ function addBooks() {
 
 function addSectionTable() {
   addElement(content, "h2", "", "Sections by chapter");
-  const wrapper = addElement(content, "div", "table-wrapper");
-  const table = addElement(wrapper, "table");
+  const table = addElement(content, "table");
   const headRow = addElement(addElement(table, "thead"), "tr");
   addElement(headRow, "th", "", "Eigenwarp chapter");
   for (const book of Object.values(BOOKS)) {
@@ -32,9 +32,14 @@ function addSectionTable() {
   for (const chapter of CHAPTERS) {
     const row = addElement(body, "tr");
     const name = "Chapter " + (CHAPTERS.indexOf(chapter) + 1) + ". " + chapter.title;
-    addLink(addElement(row, "th"), "", name, "#/chapters/" + chapter.slug);
-    for (const book of Object.keys(BOOKS)) {
+    const titleCell = addElement(row, "th");
+    addLink(titleCell, "", name, "#/chapters/" + chapter.slug);
+    titleCell.append(createCourseTags(collectCourses(chapter)));
+    for (const [book, { shortName }] of Object.entries(BOOKS)) {
       const cell = addElement(row, "td");
+
+      // On phones the cells are stacked, and each one shows its book.
+      cell.dataset.book = shortName;
       if (chapter.references[book].length === 0) {
         cell.textContent = "Not covered";
       }

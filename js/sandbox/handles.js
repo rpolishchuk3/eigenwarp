@@ -1,9 +1,9 @@
 // The arrow tips that can be dragged in each mode, and what a drag changes.
 
-import { transformPoint } from "../matrix.js";
-import { calculateRank } from "../subspaces.js";
-import { findClosestImage, findPreimage, solveSystem, steerMatrix } from "../system.js";
-import { calculateLength } from "../vector.js";
+import { transformPoint } from "../math/matrix.js";
+import { calculateRank } from "../math/subspaces.js";
+import { findClosestImage, findPreimage, solveSystem, steerMatrix } from "../math/system.js";
+import { calculateLength } from "../math/vector.js";
 import {
   getCurrentMatrix,
   getDrawnMatrix,

@@ -63,7 +63,7 @@ function createCoefficientLatex(factor) {
  * Returns the steps, the final rows, and the pivot columns.
  */
 export function reduceRows(startingRows, variableColumns) {
-  let rows = copyRows(startingRows);
+  const rows = copyRows(startingRows);
   const steps = [];
   const pivotColumns = [];
   let pivotRow = 0;

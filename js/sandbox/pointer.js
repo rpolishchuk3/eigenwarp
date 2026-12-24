@@ -1,6 +1,7 @@
 // Dragging and zooming on the graph with a mouse, trackpad or finger.
 
 import { calculateGridStep } from "../grid.js";
+import { finishAnimations } from "../motion.js";
 import { requestRender } from "../render-loop.js";
 import { mathToScreen, panView, screenToMath, zoomView } from "../view.js";
 import { getHandles } from "./handles.js";
@@ -152,6 +153,7 @@ function handlePinch(pointerId, pixel) {
 }
 
 function handlePointerDown(event) {
+  finishAnimations();
   const pixel = getPointerPixel(event);
   pressedPointers.set(event.pointerId, pixel);
 

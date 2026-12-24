@@ -2,16 +2,16 @@
 
 import { clipPolygon } from "./clipping.js";
 import { COLORS } from "./colors.js";
-import { calculateEigen } from "./eigen.js";
+import { calculateEigen } from "./math/eigen.js";
 import { addEndlessLine, getVisibleCorners } from "./grid.js";
 import { formatNumber } from "./math-text.js";
-import { calculateDeterminant, invertMatrix, transformPoint } from "./matrix.js";
+import { calculateDeterminant, invertMatrix, transformPoint } from "./math/matrix.js";
 import { addLineToPath, drawArrow, drawOutlinedText, strokePath } from "./shapes.js";
-import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "./subspaces.js";
-import { addVectors, calculateLength, scaleVector, subtractVectors } from "./vector.js";
+import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "./math/subspaces.js";
+import { addVectors, calculateLength, scaleVector, subtractVectors } from "./math/vector.js";
 import { mathToScreen } from "./view.js";
 
-const AREA_OPACITY = 0.22;
+const AREA_OPACITY = 0.12;
 
 // Do not write the area inside shapes smaller than this many square pixels.
 const MIN_LABELED_AREA_IN_PIXELS = 3000;
@@ -149,11 +149,13 @@ export function drawLongLine(context, view, direction, color, lineWidth) {
 /**
  * Draws the lines that the matrix keeps in place.
  */
-export function drawEigenvectorLines(context, view, matrix) {
+export function drawEigenvectorLines(context, view, matrix, opacity = 1) {
   const eigen = calculateEigen(matrix);
+  context.globalAlpha = opacity;
   for (const vector of eigen.vectors) {
     drawLongLine(context, view, vector, COLORS.eigenvector, 3);
   }
+  context.globalAlpha = 1;
 }
 
 /**
@@ -217,10 +219,10 @@ export function drawTestVector(context, view, matrix, testVector) {
 
   // Draw the shorter arrow last, so it stays visible when both line up.
   if (calculateLength(testVector) > calculateLength(image)) {
-    drawArrow(context, view, testVector, COLORS.inputVector);
+    drawArrow(context, view, testVector, COLORS.inputVector, true);
     drawArrow(context, view, image, COLORS.outputVector);
   } else {
     drawArrow(context, view, image, COLORS.outputVector);
-    drawArrow(context, view, testVector, COLORS.inputVector);
+    drawArrow(context, view, testVector, COLORS.inputVector, true);
   }
 }

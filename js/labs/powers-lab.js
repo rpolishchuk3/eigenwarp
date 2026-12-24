@@ -1,13 +1,13 @@
 // What happens when the same matrix acts again and again.
 
 import { COLORS } from "../colors.js";
-import { calculateEigen } from "../eigen.js";
+import { calculateEigen } from "../math/eigen.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { createIdentityMatrix, multiplyMatrices, transformPoint } from "../matrix.js";
+import { createIdentityMatrix, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { drawEigenvectorLines } from "../overlays.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
 import { mathToScreen } from "../view.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addChoice, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
 
 const MAX_POWER = 12;
@@ -40,7 +40,7 @@ export function createPowersLab() {
   }
 
   const redraw = addLabCanvas(frame.graphs, {
-    caption: "The path of $\\mathbf{x}$ and the eigenvector lines (green)",
+    caption: "The path of $\\mathbf{x}$ and the eigenvector lines",
     description: "The points x, Ax, A squared x and so on, with the eigenvector lines of A.",
     visibleUnits: 8.5,
     getHandles: () => [{ point: start, move: (point) => { start = point; update(); } }],
@@ -61,7 +61,7 @@ export function createPowersLab() {
         strokePath(context, COLORS.transformedGrid, 2);
       }
       drawHandle(context, view, start, COLORS.inputVector);
-      drawArrow(context, view, start, COLORS.inputVector);
+      drawArrow(context, view, start, COLORS.inputVector, true);
       drawArrow(context, view, path[power], COLORS.outputVector);
       for (const point of path) {
         const pixel = mathToScreen(view, point);
@@ -88,6 +88,10 @@ export function createPowersLab() {
     );
   }
 
+  function glideTo(newMatrix) {
+    glideMatrix(matrix, newMatrix, (step) => { matrix = step; redraw(); }, update);
+  }
+
   function update() {
     redraw();
     let product = createIdentityMatrix();
@@ -97,7 +101,7 @@ export function createPowersLab() {
     showFacts(frame, ["$A = " + createMatrixLatex(matrix) + "$ and $A^{" + power + "} \\approx " + createMatrixLatex(product) + "$", describeLongRun()]);
   }
 
-  addChoice(frame, "$A$", CHOICES, (newMatrix) => { matrix = newMatrix; update(); });
+  addChoice(frame, "$A$", CHOICES, glideTo);
   addSlider(frame, { label: "$k$", min: 0, max: MAX_POWER, step: 1, value: 3, onInput: (value) => { power = value; update(); } });
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "eigenvectors", "testVector"], testVector: start }));
   update();

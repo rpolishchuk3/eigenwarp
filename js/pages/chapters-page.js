@@ -1,11 +1,11 @@
 // The list of chapters.
 
 import { CHAPTERS, collectCourses, PARTS } from "../chapters/index.js";
-import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
+import { createCourseMenu, createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { addElement, addLink } from "./elements.js";
 
 const list = document.getElementById("chapter-list");
-const trackNote = document.getElementById("chapter-track-note");
+const courseMenuParent = document.getElementById("chapters-course-menu");
 
 /**
  * Returns the id of the first section with a lab, preferring the user's course.
@@ -73,5 +73,7 @@ export function showChaptersPage() {
     }
   }
 
-  trackNote.textContent = "Showing topics for: " + getTrackName();
+  if (courseMenuParent.children.length === 0) {
+    createCourseMenu(courseMenuParent);
+  }
 }

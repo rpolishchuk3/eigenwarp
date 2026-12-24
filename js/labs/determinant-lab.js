@@ -3,10 +3,10 @@
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
 import { createMatrixLatex, formatNumber, renderTextWithMath } from "../math-text.js";
-import { calculateDeterminant, isClose } from "../matrix.js";
+import { calculateDeterminant, isClose } from "../math/matrix.js";
 import { drawUnitSquare } from "../overlays.js";
 import { drawArrow, drawHandle } from "../shapes.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const START_MATRIX = { a: 2, b: 0.5, c: 0.5, d: 1.5 };
@@ -22,6 +22,13 @@ export function createDeterminantLab() {
   let matrix = START_MATRIX;
   let steps = [];
 
+  /**
+   * Moves the picture to a new matrix, and updates the texts at the end.
+   */
+  function glideTo(newMatrix) {
+    glideMatrix(matrix, newMatrix, (step) => { matrix = step; redraw(); }, update);
+  }
+
   function dragTo(newMatrix) {
     matrix = newMatrix;
     steps = [];
@@ -32,10 +39,10 @@ export function createDeterminantLab() {
    * Does a row operation and writes down its effect on the determinant.
    */
   function applyOperation(operation, effect, newMatrix) {
-    matrix = newMatrix;
-    steps.push("$" + operation + "$ gives $" + createMatrixLatex(matrix) + "$ with $\\det = " + formatNumber(calculateDeterminant(matrix)) + "$. " + effect);
+    const determinant = formatNumber(calculateDeterminant(newMatrix));
+    steps.push("$" + operation + "$ gives $" + createMatrixLatex(newMatrix) + "$ with $\\det = " + determinant + "$. " + effect);
     steps = steps.slice(-MAX_LISTED_STEPS);
-    update();
+    glideTo(newMatrix);
   }
 
   const redraw = addLabCanvas(frame.graphs, {
@@ -113,7 +120,10 @@ export function createDeterminantLab() {
       d: matrix.d + matrix.b,
     })
   );
-  addButton(frame, "Start over", () => dragTo(START_MATRIX));
+  addButton(frame, "Start over", () => {
+    steps = [];
+    glideTo(START_MATRIX);
+  });
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "area"] }));
   update();
   return frame.element;

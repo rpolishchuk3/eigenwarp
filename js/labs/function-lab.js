@@ -103,7 +103,7 @@ export function createFunctionLab() {
     draw: (context, view) => {
       drawCurve(context, view, (x) => evaluatePolynomial(projection, x), COLORS.outputVector, 4);
       context.setLineDash([8, 6]);
-      drawCurve(context, view, target, COLORS.inputVector, 2.5);
+      drawCurve(context, view, target, COLORS.text, 2.5);
       context.setLineDash([]);
     },
   });

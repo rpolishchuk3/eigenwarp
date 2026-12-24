@@ -4,7 +4,7 @@
 // change, which is fast enough to do on every frame of a drag.
 
 import { formatNumber, isCommandTrusted, isShownExactly } from "../math-text.js";
-import { calculateDeterminant } from "../matrix.js";
+import { calculateDeterminant } from "../math/matrix.js";
 
 // \htmlId gives a number an id, and \htmlClass gives it an arrow colour.
 const DETERMINANT_LATEX = String.raw`

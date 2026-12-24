@@ -1,10 +1,10 @@
 // Puts the KaTeX labels next to the arrows and lines on the graph.
 
-import { calculateEigen } from "../eigen.js";
+import { calculateEigen } from "../math/eigen.js";
 import { renderTextWithMath } from "../math-text.js";
-import { multiplyMatrices } from "../matrix.js";
+import { multiplyMatrices } from "../math/matrix.js";
 import { calculateLabelPosition } from "../shapes.js";
-import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../subspaces.js";
+import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../math/subspaces.js";
 import { mathToScreen } from "../view.js";
 import { describeLimits } from "./handles.js";
 import { listTipLabels } from "./scene.js";

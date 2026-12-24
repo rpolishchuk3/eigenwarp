@@ -2,7 +2,7 @@
 
 import { COLORS } from "./colors.js";
 import { addEndlessLine, addParallelLines, calculateGridStep, formatAxisNumber, listMultiples } from "./grid.js";
-import { transformPoint } from "./matrix.js";
+import { transformPoint } from "./math/matrix.js";
 import { drawTextOnPill, strokePath } from "./shapes.js";
 import { mathToScreen, screenToMath } from "./view.js";
 

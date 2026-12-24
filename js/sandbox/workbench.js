@@ -1,24 +1,22 @@
-// The top of the panel: the mode, the number boxes, the buttons and presets.
+// The top of the panel: the mode, the buttons and the presets.
 
 import { findSection } from "../chapters/index.js";
-import {
-  areFractionsChosen,
-  createMatrixLatex,
-  createNumberLatex,
-  renderTextWithMath,
-  setFractionsShown,
-  showSentences,
-} from "../math-text.js";
-import { areMatricesClose, createIdentityMatrix, invertMatrix, multiplyMatrices } from "../matrix.js";
+import { createCourseMenu } from "../course-track.js";
+import { areFractionsChosen, setFractionsShown, showSentences } from "../math-text.js";
+import { areMatricesClose, createIdentityMatrix } from "../math/matrix.js";
 import { createMenu } from "../menu.js";
 import { requestRender } from "../render-loop.js";
-import { createEditor, createSegments } from "./editors.js";
+import { copyFromButton, createModeLatex } from "./copy.js";
+import { createSegments } from "./editors.js";
 import { createLink } from "./link.js";
 import { describeMode } from "./mode-facts.js";
-import { playFromStart } from "./playback.js";
+import { createModeOptions, updateModeOptions } from "./mode-options.js";
+import { createObjectEditors, updateObjects } from "./objects.js";
+import { glideFrom } from "./playback.js";
 import { findFirstPreset, findPreset, isPresetInTrack, listPresetGroups } from "./presets.js";
 import {
   getCurrentMatrix,
+  getDrawnMatrix,
   resetState,
   setBasis,
   setMatrix,
@@ -26,13 +24,9 @@ import {
   setSecondMatrix,
   setTarget,
   setTestVector,
-  showFullMatrix,
   showOnlyLayers,
   state,
 } from "./state.js";
-
-// How long a copy button shows its result, in milliseconds.
-const COPY_MESSAGE_DURATION = 1500;
 
 const MODES = [
   { value: "map", name: "Map $A\\mathbf{x}$" },
@@ -56,136 +50,20 @@ const MODE_EXAMPLES = {
   basis: "A slanted basis",
 };
 
-const modeOptions = document.getElementById("mode-options");
 const modeFacts = document.getElementById("mode-facts");
 const chapterLink = document.getElementById("chapter-link");
 const fractionsButton = document.getElementById("fractions-button");
 
-const editors = [];
 let markMode = null;
-let modeControls = {};
 let presetMenu = null;
 let chosenPreset = null;
 
 /**
- * Adds an editor that is only visible in some modes.
- */
-function addEditor(modes, options) {
-  const editor = createEditor(document.getElementById("editors"), options);
-  editors.push({ ...editor, modes: modes });
-}
-
-function createEditors() {
-  const matrixNames = ["a", "b", "c", "d"];
-  const mapColumns = [
-    { header: "\\hat{\\imath}", className: "i-hat-value" },
-    { header: "\\hat{\\jmath}", className: "j-hat-value" },
-  ];
-
-  addEditor(["map", "system", "compose", "basis"], {
-    id: "matrix",
-    label: "Matrix A",
-    symbol: "A",
-    names: matrixNames,
-    columns: mapColumns,
-    read: getCurrentMatrix,
-    write: setMatrix,
-  });
-  addEditor(["compose"], {
-    id: "second",
-    label: "Matrix B",
-    symbol: "B",
-    names: matrixNames,
-    columns: mapColumns,
-    read: () => state.secondMatrix,
-    write: setSecondMatrix,
-  });
-  addEditor(["basis"], {
-    id: "basis",
-    label: "Matrix P",
-    symbol: "P",
-    names: matrixNames,
-    columns: [
-      { header: "\\mathbf{b}_1", className: "i-hat-value" },
-      { header: "\\mathbf{b}_2", className: "j-hat-value" },
-    ],
-    read: () => state.basis,
-    write: setBasis,
-  });
-  addEditor(["map", "compose", "basis"], {
-    id: "vector",
-    label: "Vector x",
-    symbol: "\\mathbf{x}",
-    names: ["x", "y"],
-    columns: [{ header: "", className: "input-vector-value" }],
-    read: () => state.testVector,
-    write: setTestVector,
-  });
-  addEditor(["system"], {
-    id: "target",
-    label: "Vector b",
-    symbol: "\\mathbf{b}",
-    names: ["x", "y"],
-    columns: [{ header: "", className: "target-value" }],
-    read: () => state.target,
-    write: setTarget,
-  });
-}
-
-/**
- * Adds a row of options for one mode, with a short text in front.
- */
-function addModeOption(mode, text, choices, onChoose) {
-  const row = document.createElement("div");
-  row.className = "mode-option";
-  row.dataset.mode = mode;
-  const label = document.createElement("span");
-  renderTextWithMath(label, text);
-  row.append(label);
-  modeOptions.append(row);
-  modeControls[mode] = createSegments(row, text.replaceAll("$", ""), choices, onChoose);
-  return row;
-}
-
-function createModeOptions() {
-  addModeOption(
-    "map",
-    "Dragging $A\\mathbf{x}$ changes",
-    [{ value: "x", name: "$\\mathbf{x}$" }, { value: "A", name: "$A$" }],
-    (value) => { state.outputDragMode = value; }
-  );
-  addModeOption(
-    "system",
-    "Show",
-    [{ value: "column", name: "Columns" }, { value: "row", name: "Rows" }],
-    (value) => { state.systemView = value; }
-  );
-  const orderRow = addModeOption(
-    "compose",
-    "Order",
-    [{ value: "BA", name: "$B(A\\mathbf{x})$" }, { value: "AB", name: "$A(B\\mathbf{x})$" }],
-    (value) => {
-      state.order = value;
-      showFullMatrix();
-    }
-  );
-
-  const inverseButton = document.createElement("button");
-  inverseButton.type = "button";
-  inverseButton.id = "inverse-button";
-  renderTextWithMath(inverseButton, "Set $B = A^{-1}$");
-  inverseButton.addEventListener("click", () => {
-    setSecondMatrix(invertMatrix(getCurrentMatrix()));
-    playFromStart();
-  });
-  orderRow.append(inverseButton);
-}
-
-/**
- * Loads a preset and plays it.
+ * Loads a preset. The matrix on the graph glides to the new one.
  */
 function loadPreset(preset) {
   chosenPreset = preset;
+  const oldMatrix = getDrawnMatrix();
   const toMatrix = (entries) => ({ a: entries[0], b: entries[1], c: entries[2], d: entries[3] });
 
   resetState();
@@ -209,7 +87,7 @@ function loadPreset(preset) {
   if (preset.layers) {
     showOnlyLayers(preset.layers);
   }
-  playFromStart();
+  glideFrom(oldMatrix);
 }
 
 /**
@@ -248,63 +126,12 @@ export function forgetPreset() {
 }
 
 /**
- * Returns the current objects as LaTeX, ready to paste into notes.
- */
-function createModeLatex() {
-  const matrix = getCurrentMatrix();
-  const createVectorLatex = (vector) =>
-    "\\begin{bmatrix} " + createNumberLatex(vector.x) + " \\\\ " + createNumberLatex(vector.y) + " \\end{bmatrix}";
-
-  if (state.mode === "system") {
-    return createMatrixLatex(matrix) + " \\mathbf{x} = " + createVectorLatex(state.target);
-  }
-  if (state.mode === "compose") {
-    const product = multiplyMatrices(state.secondMatrix, matrix);
-    return createMatrixLatex(state.secondMatrix) + createMatrixLatex(matrix) + " = " + createMatrixLatex(product);
-  }
-  if (state.mode === "basis") {
-    return "P = " + createMatrixLatex(state.basis);
-  }
-  return createMatrixLatex(matrix);
-}
-
-/**
- * Copies text to the clipboard and shows the result on the button.
- */
-async function copyFromButton(button, text) {
-  const normalText = button.dataset.text;
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = "Copied";
-  } catch (error) {
-    // The browser can refuse access to the clipboard.
-    console.error("Could not copy:", error);
-    button.textContent = "Copy failed";
-  }
-
-  setTimeout(() => {
-    button.textContent = normalText;
-  }, COPY_MESSAGE_DURATION);
-}
-
-/**
  * Updates the top of the panel to match the state.
  */
 export function updateWorkbench() {
   markMode(state.mode);
-  for (const editor of editors) {
-    editor.element.hidden = !editor.modes.includes(state.mode);
-    editor.update();
-  }
-
-  for (const row of modeOptions.children) {
-    row.hidden = row.dataset.mode !== state.mode;
-  }
-  modeOptions.hidden = state.mode === "basis";
-  modeControls.map(state.outputDragMode);
-  modeControls.system(state.systemView);
-  modeControls.compose(state.order);
-  document.getElementById("inverse-button").disabled = invertMatrix(getCurrentMatrix()) === null;
+  updateObjects();
+  updateModeOptions();
 
   showSentences(modeFacts, describeMode());
   fractionsButton.setAttribute("aria-pressed", String(areFractionsChosen()));
@@ -323,9 +150,10 @@ export function updateWorkbench() {
  */
 export function connectWorkbench(onReset) {
   markMode = createSegments(document.getElementById("mode-bar"), "Mode", MODES, handleModeChoice);
-  createEditors();
+  createObjectEditors();
   createModeOptions();
 
+  createCourseMenu(document.getElementById("sandbox-course-menu"));
   presetMenu = createMenu(document.getElementById("preset-menu"), {
     label: "Preset",
     placeholder: "Choose a preset…",
@@ -344,8 +172,10 @@ export function connectWorkbench(onReset) {
     requestRender();
   });
   document.getElementById("reset-button").addEventListener("click", () => {
+    const oldMatrix = getDrawnMatrix();
     resetState();
     forgetPreset();
+    glideFrom(oldMatrix);
     onReset();
   });
 }

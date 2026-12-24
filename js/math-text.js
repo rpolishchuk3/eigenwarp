@@ -1,7 +1,7 @@
 // Shows LaTeX on the page with KaTeX, and turns matrices into LaTeX.
 // index.html loads KaTeX before this file and makes it a global object.
 
-import { createFractionLatex, findSimpleFraction, formatFraction } from "./fraction.js";
+import { createFractionLatex, findSimpleFraction, formatFraction } from "./math/fraction.js";
 
 const katex = window.katex;
 

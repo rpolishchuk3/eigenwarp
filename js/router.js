@@ -6,6 +6,7 @@
 //   #/practice                    list of practice topics
 //   #/practice/null-space         one topic
 //   #/sandbox?mode=map&a=2&b=1    sandbox with a saved state
+//   #/faq                         questions and answers
 //   #/references                  sources
 //
 // The part after # never reaches the server, so this works on GitHub Pages.

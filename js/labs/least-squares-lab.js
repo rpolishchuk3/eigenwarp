@@ -1,8 +1,10 @@
 // The best line through a few points, found with the normal equations.
 
 import { COLORS } from "../colors.js";
+import { interpolateVectors } from "../math/vector.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { invertMatrix, transformPoint } from "../matrix.js";
+import { invertMatrix, transformPoint } from "../math/matrix.js";
+import { animate, GLIDE_DURATION } from "../motion.js";
 import { addLineToPath, drawHandle, strokePath } from "../shapes.js";
 import { mathToScreen } from "../view.js";
 import { addLabCanvas } from "./lab-canvas.js";
@@ -95,6 +97,18 @@ export function createLeastSquaresLab() {
     },
   });
 
+  /**
+   * Moves the points to new places, so that the line can be seen following.
+   */
+  function glideTo(newPoints) {
+    const oldPoints = points;
+    const show = (share) => {
+      points = oldPoints.map((point, index) => interpolateVectors(point, newPoints[index], share));
+      redraw();
+    };
+    animate(GLIDE_DURATION, show, update);
+  }
+
   function update() {
     redraw();
     const { normalMatrix, rightSide, line } = fitLine(points);
@@ -118,8 +132,8 @@ export function createLeastSquaresLab() {
     ]);
   }
 
-  addButton(frame, "Add an outlier", () => { points = [...START_POINTS.slice(0, 4), { x: 5, y: 0.5 }]; update(); });
-  addButton(frame, "Start over", () => { points = START_POINTS; update(); });
+  addButton(frame, "Add an outlier", () => glideTo([...START_POINTS.slice(0, 4), { x: 5, y: 0.5 }]));
+  addButton(frame, "Start over", () => glideTo(START_POINTS));
   update();
   return frame.element;
 }

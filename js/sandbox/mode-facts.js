@@ -1,7 +1,7 @@
 // The sentences at the top of the panel. They describe the picture of the
 // current mode.
 
-import { createFractionLatex, findSimpleFraction } from "../fraction.js";
+import { createFractionLatex, findSimpleFraction } from "../math/fraction.js";
 import { createEqualityLatex, createLinearExpression, createMatrixLatex, createNumberLatex } from "../math-text.js";
 import {
   areMatricesClose,
@@ -11,10 +11,10 @@ import {
   isClose,
   multiplyMatrices,
   transformPoint,
-} from "../matrix.js";
-import { reduceRows } from "../row-reduction.js";
-import { findNullSpaceDirection } from "../subspaces.js";
-import { solveSystem } from "../system.js";
+} from "../math/matrix.js";
+import { reduceRows } from "../math/row-reduction.js";
+import { findNullSpaceDirection } from "../math/subspaces.js";
+import { solveSystem } from "../math/system.js";
 import { getCurrentMatrix, state } from "./state.js";
 
 function createPointLatex(point) {

@@ -35,3 +35,14 @@ export function question(text, answer) {
 export function lab(name) {
   return { type: "lab", name: name };
 }
+
+/**
+ * A multiple choice question at the end of a section.
+ *
+ * options is a list of [text, reason]. The first one is correct. hasLab adds
+ * a link to the lab of the section. isSynthesis moves the question to the end
+ * of the chapter.
+ */
+export function checkpoint(sectionId, text, options, { hasLab = false, isSynthesis = false } = {}) {
+  return { sectionId: sectionId, text: text, options: options, hasLab: hasLab, isSynthesis: isSynthesis };
+}

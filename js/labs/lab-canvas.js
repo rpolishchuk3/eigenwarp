@@ -3,7 +3,9 @@
 
 import { COLORS } from "../colors.js";
 import { drawAxisLabels, drawOriginalGrid } from "../drawing.js";
+import { interpolateMatrices } from "../math/interpolation.js";
 import { renderTextWithMath } from "../math-text.js";
+import { animate, finishAnimations, GLIDE_DURATION } from "../motion.js";
 import { createView, mathToScreen, screenToMath } from "../view.js";
 
 const GRAB_DISTANCE = 26;
@@ -27,6 +29,14 @@ export function redrawLabGraphs() {
   for (const graph of labGraphs) {
     graph.redraw();
   }
+}
+
+/**
+ * Moves a matrix to its new value in a short glide. show draws one step, and
+ * onEnd updates the texts once the new matrix is reached.
+ */
+export function glideMatrix(start, end, show, onEnd) {
+  animate(GLIDE_DURATION, (share) => show(interpolateMatrices(start, end, share)), onEnd);
 }
 
 /**
@@ -143,6 +153,7 @@ export function addLabCanvas(parent, options) {
   }
 
   function handlePointerDown(event) {
+    finishAnimations();
     draggedIndex = findHandle({ x: event.offsetX, y: event.offsetY });
     if (draggedIndex !== -1) {
       canvas.setPointerCapture(event.pointerId);

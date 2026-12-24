@@ -5,7 +5,7 @@
 //
 //   prompt     sentences of the question
 //   formula    LaTeX on its own line, optional
-//   fields     the answer boxes, see js/practice/helpers.js
+//   fields     the answer boxes, see js/practice/format.js
 //   check      function that receives one value per field and returns true or
 //              false. It tests the math, so every correct answer counts.
 //   solution   one correct value per field
@@ -15,10 +15,26 @@
 
 import { CHAPTERS, findSection } from "../chapters/index.js";
 import { isInTrack } from "../course-track.js";
+import { CHAPTER_1_TOPICS } from "./chapter-1.js";
+import { CHAPTER_2_TOPICS } from "./chapter-2.js";
+import { CHAPTER_3_TOPICS } from "./chapter-3.js";
+import { CHAPTER_4_TOPICS } from "./chapter-4.js";
+import { CHAPTER_5_TOPICS } from "./chapter-5.js";
+import { CHAPTER_6_TOPICS } from "./chapter-6.js";
+import { CHAPTER_7_TOPICS } from "./chapter-7.js";
 import { PROOFS, STATEMENTS } from "./concepts.js";
-import { choiceField, createUntil, pick, shuffle } from "./helpers.js";
-import { PART_ONE_TOPICS } from "./part-one.js";
-import { PART_TWO_TOPICS } from "./part-two.js";
+import { choiceField } from "./format.js";
+import { createUntil, pick, shuffle } from "./random.js";
+
+const GENERATED_TOPICS = [
+  ...CHAPTER_1_TOPICS,
+  ...CHAPTER_2_TOPICS,
+  ...CHAPTER_3_TOPICS,
+  ...CHAPTER_4_TOPICS,
+  ...CHAPTER_5_TOPICS,
+  ...CHAPTER_6_TOPICS,
+  ...CHAPTER_7_TOPICS,
+];
 
 function isPlaceInTrack(place) {
   return isInTrack(findSection(place[0], place[1]).section.courses);
@@ -102,7 +118,7 @@ function createProofTopic(chapter) {
 function listTopics() {
   const topics = [];
   for (const chapter of CHAPTERS) {
-    const generated = [...PART_ONE_TOPICS, ...PART_TWO_TOPICS].filter((topic) => topic.places[0][0] === chapter.slug);
+    const generated = GENERATED_TOPICS.filter((topic) => topic.places[0][0] === chapter.slug);
     topics.push(...generated);
     topics.push(createStatementTopic(chapter));
     if (PROOFS.some((proof) => proof.place[0] === chapter.slug)) {

@@ -3,11 +3,11 @@
 
 import { COLORS } from "../colors.js";
 import { createLinearExpression, formatNumber } from "../math-text.js";
-import { isClose, transformPoint } from "../matrix.js";
+import { isClose, transformPoint } from "../math/matrix.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { calculateRank } from "../subspaces.js";
-import { addVectors, calculateCrossProduct, scaleVector } from "../vector.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { calculateRank } from "../math/subspaces.js";
+import { addVectors, calculateCrossProduct, scaleVector } from "../math/vector.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const ORIGIN = { x: 0, y: 0 };
@@ -54,12 +54,12 @@ export function createRowColumnLab() {
     getHandles: () => [{ point: guess, move: (point) => { guess = point; update(); } }],
     getLabels: () => [{ latex: "\\mathbf{x}", className: "input-vector-value", point: guess }],
     draw: (context, view) => {
-      drawEquationLine(context, view, matrix.a, matrix.b, target.x, COLORS.eigenvector);
+      drawEquationLine(context, view, matrix.a, matrix.b, target.x, COLORS.mutedText);
       context.setLineDash([12, 6]);
-      drawEquationLine(context, view, matrix.c, matrix.d, target.y, COLORS.area);
+      drawEquationLine(context, view, matrix.c, matrix.d, target.y, COLORS.mutedText);
       context.setLineDash([]);
       drawHandle(context, view, guess, COLORS.inputVector);
-      drawArrow(context, view, guess, COLORS.inputVector);
+      drawArrow(context, view, guess, COLORS.inputVector, true);
     },
   });
 
@@ -75,7 +75,7 @@ export function createRowColumnLab() {
     getLabels: () => [
       { latex: "\\mathbf{a}_1", className: "i-hat-value", point: { x: matrix.a, y: matrix.c } },
       { latex: "\\mathbf{a}_2", className: "j-hat-value", point: { x: matrix.b, y: matrix.d } },
-      { latex: "\\mathbf{b}", className: "input-vector-value", point: target },
+      { latex: "\\mathbf{b}", className: "target-value", point: target },
       { latex: "A\\mathbf{x}", className: "output-vector-value", point: transformPoint(matrix, guess) },
     ],
     draw: (context, view) => {
@@ -89,7 +89,7 @@ export function createRowColumnLab() {
       drawArrow(context, view, firstColumn, COLORS.iHat);
       drawHandle(context, view, secondColumn, COLORS.jHat);
       drawArrow(context, view, secondColumn, COLORS.jHat);
-      drawHandle(context, view, target, COLORS.inputVector);
+      drawHandle(context, view, target, COLORS.target);
       drawArrow(context, view, image, COLORS.outputVector);
     },
   });
@@ -128,10 +128,14 @@ export function createRowColumnLab() {
   });
 
   function load(newMatrix, newTarget) {
-    matrix = newMatrix;
     target = newTarget;
     guess = { x: 1, y: 1 };
-    update();
+    const show = (step) => {
+      matrix = step;
+      redrawRows();
+      redrawColumns();
+    };
+    glideMatrix(matrix, newMatrix, show, update);
   }
 
   function update() {
@@ -140,8 +144,8 @@ export function createRowColumnLab() {
     const firstRow = createLinearExpression([matrix.a, matrix.b], ["x_1", "x_2"]);
     const secondRow = createLinearExpression([matrix.c, matrix.d], ["x_1", "x_2"]);
     showFacts(frame, [
-      "Row 1 (green, solid): $" + firstRow + " = " + formatNumber(target.x) + "$",
-      "Row 2 (amber, dashed): $" + secondRow + " = " + formatNumber(target.y) + "$",
+      "Row 1 (solid line): $" + firstRow + " = " + formatNumber(target.x) + "$",
+      "Row 2 (dashed line): $" + secondRow + " = " + formatNumber(target.y) + "$",
       describeSolutions(),
     ]);
     checkChallenge();

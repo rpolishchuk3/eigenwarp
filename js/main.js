@@ -7,6 +7,7 @@ import { renderStaticFormulas } from "./math-text.js";
 import { getChapterTitle, resetChapterPage, showChapterPage } from "./pages/chapter-page.js";
 import { showChaptersPage } from "./pages/chapters-page.js";
 import { getPracticeScrollTarget, resetPracticePage, showPracticePage } from "./pages/practice-page.js";
+import { showFaqPage } from "./pages/faq-page.js";
 import { showReferencesPage } from "./pages/references-page.js";
 import { requestRender, setRenderFunction } from "./render-loop.js";
 import { readRoute, startRouter } from "./router.js";
@@ -15,10 +16,10 @@ import { connectInspector, updateInspector } from "./sandbox/inspector.js";
 import { updateLabels } from "./sandbox/labels.js";
 import { connectLayerCheckboxes, updateLayerCheckboxes } from "./sandbox/layers.js";
 import { cancelAddressUpdate, loadSandboxState, scheduleAddressUpdate } from "./sandbox/link.js";
-import { connectPlayback, updatePlaybackControls } from "./sandbox/playback.js";
+import { connectPlayback, glideFrom, updatePlaybackControls } from "./sandbox/playback.js";
 import { connectPointer } from "./sandbox/pointer.js";
 import { drawScene } from "./sandbox/scene.js";
-import { getCurrentMatrix, state } from "./sandbox/state.js";
+import { getCurrentMatrix, getDrawnMatrix, state } from "./sandbox/state.js";
 import { connectWorkbench, forgetPreset, updatePresets, updateWorkbench } from "./sandbox/workbench.js";
 import { connectThemeMenu } from "./theme-menu.js";
 import { createView, resetView, zoomView } from "./view.js";
@@ -33,12 +34,13 @@ const view = createView(canvas.clientWidth, canvas.clientHeight);
 const PLAY_BAR_HEIGHT = 68;
 view.coveredWidth = 56;
 
-// The five pages. Only one is visible at a time.
+// The six pages. Only one is visible at a time.
 const PAGES = {
   chapters: document.getElementById("chapters-page"),
   chapter: document.getElementById("chapter-page"),
   practice: document.getElementById("practice-page"),
   sandbox: document.getElementById("sandbox-page"),
+  faq: document.getElementById("faq-page"),
   references: document.getElementById("references-page"),
 };
 
@@ -148,9 +150,11 @@ function showRoute({ names, parameters }) {
   const [pageName, chapterSlug, sectionId] = names;
 
   if (pageName === "sandbox") {
+    const oldMatrix = getDrawnMatrix();
     loadSandboxState(parameters);
     if (parameters.has("a")) {
       forgetPreset();
+      glideFrom(oldMatrix);
     }
     showPage("sandbox", "Sandbox");
 
@@ -166,6 +170,12 @@ function showRoute({ names, parameters }) {
     if (targetId !== null) {
       document.getElementById(targetId).scrollIntoView();
     }
+    return;
+  }
+  if (pageName === "faq") {
+    showFaqPage();
+    showPage("faq", "FAQ");
+    window.scrollTo(0, 0);
     return;
   }
   if (pageName === "references") {
@@ -201,6 +211,13 @@ function handleTrackChange() {
   updatePresets(isSandboxOpen);
   if (!isSandboxOpen) {
     showRoute(readRoute());
+
+    // The page was built again, so give the focus back to its course menu.
+    const menuButtons = [...document.querySelectorAll(".course-filter .menu-button")];
+    const visibleButton = menuButtons.find((button) => button.offsetParent !== null);
+    if (visibleButton) {
+      visibleButton.focus({ preventScroll: true });
+    }
   }
 }
 

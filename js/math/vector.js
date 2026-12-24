@@ -12,6 +12,13 @@ export function scaleVector(vector, factor) {
   return { x: vector.x * factor, y: vector.y * factor };
 }
 
+/**
+ * Returns the point part of the way from one point to another.
+ */
+export function interpolateVectors(start, end, t) {
+  return { x: start.x + t * (end.x - start.x), y: start.y + t * (end.y - start.y) };
+}
+
 export function calculateDotProduct(first, second) {
   return first.x * second.x + first.y * second.y;
 }

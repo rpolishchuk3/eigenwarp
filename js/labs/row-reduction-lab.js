@@ -1,8 +1,8 @@
 // Row reduction of any small augmented matrix, with exact fractions.
 
-import { createFraction, createFractionLatex, isZeroFraction, negateFraction, parseFraction } from "../fraction.js";
+import { createFraction, createFractionLatex, isZeroFraction, negateFraction, parseFraction } from "../math/fraction.js";
 import { renderFormula } from "../math-text.js";
-import { reduceRows } from "../row-reduction.js";
+import { reduceRows } from "../math/row-reduction.js";
 import { addButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const MAX_ROWS = 4;

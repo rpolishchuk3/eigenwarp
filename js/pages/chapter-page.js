@@ -1,9 +1,11 @@
 // One chapter as a readable page, with an outline, labs and proofs.
 
+import { isCheckpointSolved, listCheckpoints } from "../chapters/checkpoints.js";
 import { CHAPTERS, collectCourses, findChapter, PARTS } from "../chapters/index.js";
-import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
+import { createCourseMenu, createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { LABS } from "../labs/index.js";
 import { renderFormula } from "../math-text.js";
+import { addCheckpointCard } from "./checkpoint-card.js";
 import { addElement, addLink } from "./elements.js";
 import { BOOKS } from "./sources.js";
 
@@ -61,7 +63,7 @@ function addBlock(parent, block) {
 /**
  * Adds a section. Sections outside the chosen course start closed.
  */
-function addSection(section) {
+function addSection(section, checkpoints, onSolved) {
   const element = addElement(article, "section", "chapter-section");
   element.id = "section-" + section.id;
   addElement(element, "h2", "", section.title);
@@ -72,6 +74,11 @@ function addSection(section) {
   const addContent = () => {
     for (const block of section.blocks) {
       addBlock(content, block);
+    }
+    for (const entry of checkpoints) {
+      if (entry.sectionId === section.id && !entry.isSynthesis) {
+        addCheckpointCard(content, entry, "Pause and check", onSolved);
+      }
     }
     element.append(content);
   };
@@ -88,6 +95,20 @@ function addSection(section) {
     element.classList.remove("is-outside-track");
     addContent();
   });
+}
+
+/**
+ * Adds the questions at the end of the chapter, which combine its sections.
+ */
+function addSynthesis(checkpoints, onSolved) {
+  const entries = checkpoints.filter((entry) => entry.isSynthesis);
+  if (entries.length === 0) {
+    return;
+  }
+  const section = addElement(article, "section", "chapter-section section-content");
+  addElement(section, "h2", "", "Chapter check");
+  addElement(section, "p", "hint", "These questions mix the sections and use mistakes that often cost marks on exams.");
+  entries.forEach((entry, index) => addCheckpointCard(section, entry, "Question " + (index + 1), onSolved));
 }
 
 function addReferences(chapter) {
@@ -125,6 +146,9 @@ function addChapterLinks(index) {
 function showOutline(chapter) {
   outline.replaceChildren();
   addLink(outline, "outline-back", "← All chapters", "#/chapters");
+  const filter = addElement(outline, "div", "course-filter");
+  addElement(filter, "span", "", "Course");
+  createCourseMenu(addElement(filter, "div"));
   const list = addElement(outline, "ol");
   for (const section of chapter.sections) {
     const item = addElement(list, "li");
@@ -147,9 +171,23 @@ function buildChapter(chapter) {
   header.append(createCourseTags(collectCourses(chapter)));
   addLink(header, "button practice-link", "Practice this chapter →", "#/practice/chapter/" + chapter.slug);
 
+  // Count only the questions of the chosen course.
+  const checkpoints = listCheckpoints(chapter).filter((entry) => {
+    const section = chapter.sections.find((candidate) => candidate.id === entry.sectionId);
+    return isInTrack(section.courses);
+  });
+  const progress = addElement(header, "p", "hint");
+  const showProgress = () => {
+    const solvedCount = checkpoints.filter(isCheckpointSolved).length;
+    progress.textContent = "Checkpoints solved: " + solvedCount + " of " + checkpoints.length;
+  };
+  progress.hidden = checkpoints.length === 0;
+  showProgress();
+
   for (const section of chapter.sections) {
-    addSection(section);
+    addSection(section, listCheckpoints(chapter), showProgress);
   }
+  addSynthesis(checkpoints, showProgress);
   addReferences(chapter);
   addChapterLinks(index);
 }

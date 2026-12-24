@@ -2,6 +2,7 @@
 
 import { createSandboxAddress } from "../sandbox/link.js";
 import { createMenu } from "../menu.js";
+import { finishAnimations } from "../motion.js";
 import { renderTextWithMath, showSentences } from "../math-text.js";
 
 function addElement(parent, tagName, className) {
@@ -34,7 +35,10 @@ export function addButton(frame, label, onClick) {
   const button = addElement(frame.controls, "button", "");
   button.type = "button";
   button.textContent = label;
-  button.addEventListener("click", onClick);
+  button.addEventListener("click", () => {
+    finishAnimations();
+    onClick();
+  });
   return button;
 }
 
@@ -55,6 +59,7 @@ export function addSlider(frame, options) {
   const output = addElement(label, "output", "");
   output.textContent = input.value;
   input.addEventListener("input", () => {
+    finishAnimations();
     output.textContent = input.value;
     options.onInput(Number(input.value));
   });
@@ -75,7 +80,10 @@ export function addChoice(frame, labelText, choices, onChoose) {
     label: labelText.replaceAll("$", ""),
     groups: [{ choices: choices.map((choice, index) => ({ value: index, name: choice.name })) }],
     value: 0,
-    onChoose: (index) => onChoose(choices[index].value),
+    onChoose: (index) => {
+      finishAnimations();
+      onChoose(choices[index].value);
+    },
   });
 }
 

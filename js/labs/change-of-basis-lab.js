@@ -3,10 +3,10 @@
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { invertMatrix, isClose, multiplyMatrices, transformPoint } from "../matrix.js";
+import { invertMatrix, isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { scaleVector } from "../vector.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { scaleVector } from "../math/vector.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const MAP = { a: 2, b: 1, c: 1, d: 2 };
@@ -59,7 +59,7 @@ export function createChangeOfBasisLab() {
       drawHandle(context, view, secondBasisVector, COLORS.jHat);
       drawArrow(context, view, secondBasisVector, COLORS.jHat);
       drawHandle(context, view, vector, COLORS.inputVector);
-      drawArrow(context, view, vector, COLORS.inputVector);
+      drawArrow(context, view, vector, COLORS.inputVector, true);
     },
   });
 
@@ -80,6 +80,10 @@ export function createChangeOfBasisLab() {
     success: "Your basis vectors are eigenvectors of $A$. In that basis the map only stretches along the axes.",
   });
 
+  function glideTo(newBasis) {
+    glideMatrix(basis, newBasis, (step) => { basis = step; redraw(); }, update);
+  }
+
   function update() {
     redraw();
     const inverse = invertMatrix(basis);
@@ -96,8 +100,8 @@ export function createChangeOfBasisLab() {
     checkChallenge();
   }
 
-  addButton(frame, "Standard basis", () => { basis = { a: 1, b: 0, c: 0, d: 1 }; update(); });
-  addButton(frame, "Start over", () => { basis = START_BASIS; vector = { x: 3, y: 2 }; update(); });
+  addButton(frame, "Standard basis", () => glideTo({ a: 1, b: 0, c: 0, d: 1 }));
+  addButton(frame, "Start over", () => { vector = { x: 3, y: 2 }; glideTo(START_BASIS); });
   addSandboxButton(frame, () => ({ matrix: MAP, layers: ["grid", "eigenvectors", "testVector"], testVector: vector }));
   update();
   return frame.element;

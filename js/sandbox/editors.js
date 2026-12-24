@@ -1,6 +1,6 @@
 // The number boxes for matrices and vectors in the panel.
 
-import { convertFractionToNumber, parseFraction } from "../fraction.js";
+import { convertFractionToNumber, parseFraction } from "../math/fraction.js";
 import { areFractionsChosen, formatDecimal, formatNumber, renderFormula, renderTextWithMath } from "../math-text.js";
 import { requestRender } from "../render-loop.js";
 

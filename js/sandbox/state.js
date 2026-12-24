@@ -1,7 +1,7 @@
 // Everything the sandbox needs to remember, in one shared object.
 
-import { interpolateFromIdentity } from "../interpolation.js";
-import { createIdentityMatrix, createRotationMatrix, multiplyMatrices } from "../matrix.js";
+import { interpolateFromIdentity, interpolateMatrices } from "../math/interpolation.js";
+import { createIdentityMatrix, createRotationMatrix, multiplyMatrices } from "../math/matrix.js";
 
 export const LAYER_NAMES = ["grid", "area", "testVector", "circle", "eigenvectors", "subspaces"];
 export const MODE_NAMES = ["map", "system", "compose", "basis"];
@@ -56,6 +56,9 @@ export const state = {
   progress: 1,
   isPlaying: false,
 
+  // While a loaded matrix glides into place: { from, share }. Otherwise null.
+  transition: null,
+
   // The names of the arrow tips under the pointer and in a drag. "view" means
   // that the drag moves the whole graph.
   dragTarget: "none",
@@ -102,9 +105,20 @@ export function getStages() {
 }
 
 /**
- * Returns the matrix drawn on the graph at the current point of the animation.
+ * Returns the matrix drawn on the graph right now.
  */
 export function getDrawnMatrix() {
+  const matrix = getAnimatedMatrix();
+  if (state.transition !== null) {
+    return interpolateMatrices(state.transition.from, matrix, state.transition.share);
+  }
+  return matrix;
+}
+
+/**
+ * Returns the matrix at the current point of the Play animation.
+ */
+function getAnimatedMatrix() {
   if (state.mode === "basis") {
     return state.basis;
   }
@@ -135,6 +149,7 @@ export function getFullProgress() {
  */
 export function showFullMatrix() {
   state.isPlaying = false;
+  state.transition = null;
   state.progress = getFullProgress();
 }
 

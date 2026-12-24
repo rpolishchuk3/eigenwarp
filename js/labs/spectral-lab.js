@@ -1,11 +1,11 @@
 // Symmetric matrices always have perpendicular eigenvector lines.
 
 import { COLORS } from "../colors.js";
-import { calculateEigen } from "../eigen.js";
+import { calculateEigen } from "../math/eigen.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
 import { drawEigenvectorLines, drawUnitCircle } from "../overlays.js";
 import { drawArrow } from "../shapes.js";
-import { calculateDotProduct, scaleVector } from "../vector.js";
+import { calculateDotProduct, scaleVector } from "../math/vector.js";
 import { addLabCanvas } from "./lab-canvas.js";
 import { addChallenge, addChoice, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
 

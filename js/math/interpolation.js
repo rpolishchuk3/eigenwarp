@@ -1,11 +1,13 @@
-// Finds the matrices between the identity I and a matrix A, for the animation.
+// Finds the matrices between two matrices, for the animations.
 
 import {
   calculateDeterminant,
   calculateFirstColumnAngle,
   calculateFirstColumnLength,
   createRotationMatrix,
+  invertMatrix,
   keepsShapes,
+  multiplyMatrices,
 } from "./matrix.js";
 
 /**
@@ -62,4 +64,29 @@ export function interpolateFromIdentity(matrix, t) {
     return interpolateTurn(matrix, t);
   }
   return interpolateStraight(matrix, t);
+}
+
+/**
+ * Returns the matrix part of the way from one matrix to another. When the
+ * change between them is a rotation, it turns instead of cutting across.
+ */
+export function interpolateMatrices(start, end, t) {
+  // Return the exact matrix at the end, without any rounding error.
+  if (t === 1) {
+    return end;
+  }
+
+  const inverse = invertMatrix(start);
+  if (inverse !== null) {
+    const change = multiplyMatrices(end, inverse);
+    if (keepsShapes(change) && calculateDeterminant(change) > 0) {
+      return multiplyMatrices(interpolateFromIdentity(change, t), start);
+    }
+  }
+  return {
+    a: interpolateNumber(start.a, end.a, t),
+    b: interpolateNumber(start.b, end.b, t),
+    c: interpolateNumber(start.c, end.c, t),
+    d: interpolateNumber(start.d, end.d, t),
+  };
 }

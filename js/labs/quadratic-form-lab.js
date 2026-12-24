@@ -2,10 +2,10 @@
 
 import { COLORS } from "../colors.js";
 import { createLinearExpression, createMatrixLatex } from "../math-text.js";
-import { isClose } from "../matrix.js";
+import { isClose } from "../math/matrix.js";
 import { drawLongLine } from "../overlays.js";
 import { strokePath } from "../shapes.js";
-import { diagonalizeSymmetric } from "../svd.js";
+import { diagonalizeSymmetric } from "../math/svd.js";
 import { mathToScreen } from "../view.js";
 import { addLabCanvas } from "./lab-canvas.js";
 import { addChallenge, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
@@ -52,7 +52,7 @@ export function createQuadraticFormLab() {
   }
 
   const redraw = addLabCanvas(frame.graphs, {
-    caption: "Solid blue: $q = 1, 3, 6, 10$. Dashed coral: $q = -1, -3, -6, -10$. Green: principal axes",
+    caption: "Solid: $q = 1, 3, 6, 10$. Dashed: $q = -1, -3, -6, -10$. Straight lines: principal axes",
     description: "Level curves of a quadratic form with its two perpendicular principal axes.",
     visibleUnits: 7,
     draw: (context, view) => {
@@ -60,11 +60,11 @@ export function createQuadraticFormLab() {
         drawLongLine(context, view, vector, COLORS.eigenvector, 2.5);
       }
       for (const level of POSITIVE_LEVELS) {
-        drawLevelCurve(context, view, level, COLORS.jHat);
+        drawLevelCurve(context, view, level, COLORS.iHat);
       }
       context.setLineDash([8, 5]);
       for (const level of POSITIVE_LEVELS) {
-        drawLevelCurve(context, view, -level, COLORS.iHat);
+        drawLevelCurve(context, view, -level, COLORS.flippedArea);
       }
       context.setLineDash([]);
     },
@@ -97,7 +97,7 @@ export function createQuadraticFormLab() {
     const { values } = diagonalizeSymmetric(matrix);
     showFacts(frame, [
       "$q = \\mathbf{x}^T A\\mathbf{x} = " + createLinearExpression([matrix.a, 2 * matrix.b, matrix.d], ["x^2", "xy", "y^2"]) + "$ with $A = " + createMatrixLatex(matrix) + "$",
-      "Along the green axes the mixed term disappears: $q \\approx " + createLinearExpression(values, ["u^2", "v^2"]) + "$",
+      "Along the principal axes the mixed term disappears: $q \\approx " + createLinearExpression(values, ["u^2", "v^2"]) + "$",
       describeType(values),
     ]);
     checkChallenge();

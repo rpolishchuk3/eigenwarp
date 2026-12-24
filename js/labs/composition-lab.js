@@ -1,9 +1,9 @@
 // Shows that the order of two matrices matters.
 
 import { drawTransformedGrid } from "../drawing.js";
-import { interpolateFromIdentity } from "../interpolation.js";
+import { interpolateFromIdentity } from "../math/interpolation.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { calculateDeterminant, isClose, multiplyMatrices, transformPoint } from "../matrix.js";
+import { calculateDeterminant, isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { COLORS } from "../colors.js";
 import { drawUnitSquare } from "../overlays.js";
 import { drawArrow } from "../shapes.js";

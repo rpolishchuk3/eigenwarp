@@ -1,6 +1,7 @@
 // The animation from the identity I to A, or through A and B, and its controls.
 
 import { renderTextWithMath } from "../math-text.js";
+import { animate, finishAnimations, GLIDE_DURATION } from "../motion.js";
 import { requestRender } from "../render-loop.js";
 import { getFullProgress, showFullMatrix, state } from "./state.js";
 
@@ -70,6 +71,25 @@ export function playFromStart() {
     startAnimation();
   }
   requestRender();
+}
+
+/**
+ * Glides from an earlier matrix to the current one, after a preset or a link
+ * replaced it. Drags never use this, so they stay immediate.
+ */
+export function glideFrom(oldMatrix) {
+  finishAnimations();
+  state.transition = { from: oldMatrix, share: 0 };
+  const show = (share) => {
+    if (state.transition !== null) {
+      state.transition.share = share;
+    }
+    requestRender();
+  };
+  animate(GLIDE_DURATION, show, () => {
+    state.transition = null;
+    requestRender();
+  });
 }
 
 /**

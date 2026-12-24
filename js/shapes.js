@@ -90,9 +90,10 @@ export function drawHandle(context, view, tipPoint, color, isHovered = false) {
 }
 
 /**
- * Draws an arrow from the origin to a math point.
+ * Draws an arrow from the origin to a math point. Input vectors have a hollow
+ * head, because x and Ax share one colour.
  */
-export function drawArrow(context, view, tipPoint, color) {
+export function drawArrow(context, view, tipPoint, color, hasHollowHead = false) {
   const origin = mathToScreen(view, { x: 0, y: 0 });
   const tip = mathToScreen(view, tipPoint);
 
@@ -102,7 +103,7 @@ export function drawArrow(context, view, tipPoint, color) {
 
   // A zero length arrow has no direction, so there is no body to draw.
   if (length > 0) {
-    drawArrowBody(context, view, origin, tip, dx / length, dy / length, length, color);
+    drawArrowBody(context, view, origin, tip, dx / length, dy / length, length, color, hasHollowHead);
   }
 }
 
@@ -129,7 +130,7 @@ export function calculateLabelPosition(view, tipPoint) {
  * Draws the line and the triangular head of an arrow.
  * The direction must have length 1.
  */
-function drawArrowBody(context, view, origin, tip, directionX, directionY, length, color) {
+function drawArrowBody(context, view, origin, tip, directionX, directionY, length, color, hasHollowHead) {
   // Shrink the head on short arrows so it is never longer than the arrow.
   let headLength = ARROW_HEAD_LENGTH;
   let headHalfWidth = ARROW_HEAD_HALF_WIDTH;
@@ -159,5 +160,11 @@ function drawArrowBody(context, view, origin, tip, directionX, directionY, lengt
   context.lineTo(headBaseX - directionY * headHalfWidth, headBaseY + directionX * headHalfWidth);
   context.lineTo(headBaseX + directionY * headHalfWidth, headBaseY - directionX * headHalfWidth);
   context.closePath();
-  context.fill();
+  if (hasHollowHead) {
+    context.fillStyle = COLORS.graphBackground;
+    context.fill();
+    strokePath(context, color, 2.5);
+  } else {
+    context.fill();
+  }
 }

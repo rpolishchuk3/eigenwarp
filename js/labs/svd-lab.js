@@ -2,14 +2,20 @@
 
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
-import { interpolateFromIdentity } from "../interpolation.js";
+import { interpolateFromIdentity } from "../math/interpolation.js";
 import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { calculateDeterminant, multiplyMatrices, transformPoint, transposeMatrix } from "../matrix.js";
+import { calculateDeterminant, multiplyMatrices, transformPoint, transposeMatrix } from "../math/matrix.js";
+import { animate } from "../motion.js";
 import { drawUnitCircle } from "../overlays.js";
 import { drawArrow } from "../shapes.js";
-import { calculateSvd } from "../svd.js";
-import { addLabCanvas } from "./lab-canvas.js";
-import { addChoice, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
+import { calculateSvd } from "../math/svd.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
+import { addButton, addChoice, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
+
+const LAST_STAGE = 3;
+
+// How long one stage takes, in milliseconds.
+const STAGE_DURATION = 700;
 
 const CHOICES = [
   { name: "General matrix", value: { a: 2, b: 1, c: 0.5, d: 1.5 } },
@@ -61,7 +67,7 @@ export function createSvdLab() {
       }
       return [
         { latex: names[0], className: "eigenvector-value", point: first },
-        { latex: names[1], className: "null-space-value", point: second },
+        { latex: names[1], className: "eigenvector-value", point: second },
       ];
     },
     draw: (context, view) => {
@@ -70,13 +76,13 @@ export function createSvdLab() {
       drawTransformedGrid(context, view, drawnMatrix);
       drawUnitCircle(context, view, drawnMatrix);
       drawArrow(context, view, first, COLORS.eigenvector);
-      drawArrow(context, view, second, COLORS.nullSpace);
+      drawArrow(context, view, second, COLORS.eigenvector);
     },
   });
 
   function describeStage() {
     if (stage === 0) {
-      return "Start. The green and pink arrows are the columns $\\mathbf{v}_1$ and $\\mathbf{v}_2$ of $V$. They are perpendicular.";
+      return "Start. The two arrows are the columns $\\mathbf{v}_1$ and $\\mathbf{v}_2$ of $V$. They are perpendicular.";
     }
     if (stage <= 1) {
       return "Stage 1, $V^T$: turn the two arrows onto the axes. The circle does not change.";
@@ -88,6 +94,10 @@ export function createSvdLab() {
       return "Stage 3, $U$: move the ellipse into place. Here $\\det(A) < 0$, so $U$ is a reflection instead of a rotation.";
     }
     return "Stage 3, $U$: turn the ellipse into place.";
+  }
+
+  function glideTo(newMatrix) {
+    glideMatrix(matrix, newMatrix, (step) => { matrix = step; redraw(); }, update);
   }
 
   function update() {
@@ -106,8 +116,22 @@ export function createSvdLab() {
     showFacts(frame, facts);
   }
 
-  addChoice(frame, "$A$", CHOICES, (newMatrix) => { matrix = newMatrix; update(); });
-  addSlider(frame, { label: "Stage", min: 0, max: 3, step: 0.02, value: 3, onInput: (value) => { stage = value; update(); } });
+  addChoice(frame, "$A$", CHOICES, glideTo);
+  const setSlider = addSlider(frame, { label: "Stage", min: 0, max: 3, step: 0.02, value: 3, onInput: (value) => { stage = value; update(); } });
+  addButton(frame, "Next stage", () => {
+    // Go on to the next whole stage, or back to the start after the last one.
+    if (stage === LAST_STAGE) {
+      stage = 0;
+    }
+    const start = stage;
+    const end = Math.floor(start) + 1;
+    const show = (share) => {
+      stage = start + share * (end - start);
+      setSlider(stage);
+      redraw();
+    };
+    animate(STAGE_DURATION, show, update);
+  });
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "circle"] }));
   update();
   return frame.element;

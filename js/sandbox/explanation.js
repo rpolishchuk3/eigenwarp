@@ -10,7 +10,7 @@ import {
   isClose,
   keepsShapes,
   multiplyMatrices,
-} from "../matrix.js";
+} from "../math/matrix.js";
 
 const I_HAT = "$\\hat{\\imath}$";
 const J_HAT = "$\\hat{\\jmath}$";

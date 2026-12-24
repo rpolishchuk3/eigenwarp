@@ -22,3 +22,10 @@ export function addLink(parent, className, text, address) {
   link.href = address;
   return link;
 }
+
+export function addButton(parent, text, onClick, className = "") {
+  const button = addElement(parent, "button", className, text);
+  button.type = "button";
+  button.addEventListener("click", onClick);
+  return button;
+}

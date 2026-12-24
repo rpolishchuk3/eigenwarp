@@ -3,12 +3,12 @@
 
 import { COLORS } from "../colors.js";
 import { formatNumber } from "../math-text.js";
-import { calculateDeterminant, isClose, transformPoint, transposeMatrix } from "../matrix.js";
+import { calculateDeterminant, isClose, transformPoint, transposeMatrix } from "../math/matrix.js";
 import { drawLongLine } from "../overlays.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../subspaces.js";
-import { addVectors, scaleVector } from "../vector.js";
-import { addLabCanvas } from "./lab-canvas.js";
+import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../math/subspaces.js";
+import { addVectors, scaleVector } from "../math/vector.js";
+import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
 const LONG_LINE_LENGTH = 100;
@@ -52,7 +52,7 @@ export function createSubspacesLab() {
         context.setLineDash([]);
       }
       drawHandle(context, view, input, COLORS.inputVector);
-      drawArrow(context, view, input, COLORS.inputVector);
+      drawArrow(context, view, input, COLORS.inputVector, true);
     },
   });
 
@@ -113,6 +113,15 @@ export function createSubspacesLab() {
     success: "You are on $\\mathrm{Null}(A)$. It is perpendicular to $\\mathrm{Row}(A)$, because each row has dot product 0 with $\\mathbf{x}$.",
   });
 
+  function glideTo(newMatrix) {
+    const show = (step) => {
+      matrix = step;
+      redrawInput();
+      redrawOutput();
+    };
+    glideMatrix(matrix, newMatrix, show, update);
+  }
+
   function update() {
     redrawInput();
     redrawOutput();
@@ -134,8 +143,8 @@ export function createSubspacesLab() {
     checkChallenge();
   }
 
-  addButton(frame, "Break invertibility", () => { matrix = { a: 2, b: 1, c: 1, d: 0.5 }; update(); });
-  addButton(frame, "Make it invertible", () => { matrix = { a: 2, b: -1, c: 1, d: 1.5 }; update(); });
+  addButton(frame, "Break invertibility", () => glideTo({ a: 2, b: 1, c: 1, d: 0.5 }));
+  addButton(frame, "Make it invertible", () => glideTo({ a: 2, b: -1, c: 1, d: 1.5 }));
   addSandboxButton(frame, () => ({ matrix: matrix, layers: ["grid", "testVector", "subspaces"], testVector: input }));
   update();
   return frame.element;

@@ -1,4 +1,5 @@
-// The course filter in the top bar. The choice is remembered in the browser.
+// The course filter. The choice is remembered in the browser, and every page
+// that filters something shows a menu for it.
 //
 // The topics of each course come from the University of Alberta catalogue.
 // The References page links to every course description.
@@ -11,6 +12,10 @@ const ALL_COURSES = "all";
 const STORAGE_KEY = "eigenwarp-course-track";
 
 let track = ALL_COURSES;
+let changeListener = () => {};
+
+// The menus on the pages. They always show the same choice.
+let menus = [];
 
 /**
  * Reads the remembered choice. Some browsers block storage, so a failure
@@ -84,20 +89,32 @@ export function describeOtherCourses(courses) {
 }
 
 /**
- * Starts the filter. onChange runs whenever the user picks another course.
+ * Adds a menu for the course to a page.
  */
-export function connectCourseTrack(onChange) {
-  track = readStoredTrack();
-  const choices = COURSES.map((course) => ({ value: course, name: "MATH " + course, shortName: course }));
-  createMenu(document.getElementById("track-menu"), {
+export function createCourseMenu(parent) {
+  const choices = COURSES.map((course) => ({ value: course, name: "MATH " + course }));
+  const menu = createMenu(parent, {
     label: "Course",
-    groups: [{ choices: [{ value: ALL_COURSES, name: "All courses", shortName: "All" }, ...choices] }],
+    groups: [{ choices: [{ value: ALL_COURSES, name: "All courses" }, ...choices] }],
     value: track,
     onChoose: (newTrack) => {
       track = newTrack;
       storeTrack();
-      onChange();
+      menus.forEach((entry) => entry.menu.setValue(track));
+      changeListener();
       requestRender();
     },
   });
+
+  // Forget the menus of pages that were built again.
+  menus = menus.filter((entry) => entry.parent.isConnected);
+  menus.push({ parent: parent, menu: menu });
+}
+
+/**
+ * Starts the filter. onChange runs whenever the user picks another course.
+ */
+export function connectCourseTrack(onChange) {
+  track = readStoredTrack();
+  changeListener = onChange;
 }
