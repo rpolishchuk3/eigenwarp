@@ -3,8 +3,10 @@
 import { CHAPTERS, collectCourses, PARTS } from "../chapters/index.js";
 import { createCourseMenu, createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { addElement, addLink } from "./elements.js";
+import { addHomeDemo } from "./home-demo.js";
 
 const list = document.getElementById("chapter-list");
+const homeDemo = document.getElementById("home-demo");
 const courseMenuParent = document.getElementById("chapters-course-menu");
 
 /**
@@ -75,5 +77,6 @@ export function showChaptersPage() {
 
   if (courseMenuParent.children.length === 0) {
     createCourseMenu(courseMenuParent);
+    addHomeDemo(homeDemo);
   }
 }

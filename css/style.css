@@ -823,6 +823,25 @@ button[aria-pressed="true"]:not(.segments button) {
   gap: 20px;
 }
 
+/* The interactive graph at the top of the Chapters page. */
+.home-demo {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.home-demo .lab-graph {
+  width: 100%;
+}
+
+.home-demo .card-actions {
+  padding-top: 0;
+}
+
+.home-demo .card-actions button {
+  padding: 7px 14px;
+}
+
 /* The title above the chapters of one part. */
 .part-header {
   margin: 40px 0 16px;

@@ -132,9 +132,9 @@ export function createSubspacesLab() {
       "$A\\mathbf{x} = (" + formatNumber(image.x) + ", " + formatNumber(image.y) + ")$",
     ];
     if (rank === 2) {
-      facts.push("All true together: $\\det(A) \\neq 0$, two pivots, $\\mathrm{Null}(A)$ is only $\\mathbf{0}$, the columns span the plane, and $A^{-1}$ exists.");
+      facts.push("The matrix is invertible, so all of these hold: $\\det(A) \\neq 0$, two pivots, $\\mathrm{Null}(A)$ is only $\\mathbf{0}$, the columns span the plane, and $A^{-1}$ exists.");
     } else {
-      facts.push("All false together: $\\det(A) = " + formatNumber(calculateDeterminant(matrix)) + "$, a pivot is missing, some $\\mathbf{x} \\neq \\mathbf{0}$ goes to $\\mathbf{0}$, and $A^{-1}$ does not exist.");
+      facts.push("The matrix is singular, so all of these hold: $\\det(A) = " + formatNumber(calculateDeterminant(matrix)) + "$, a pivot is missing, some $\\mathbf{x} \\neq \\mathbf{0}$ goes to $\\mathbf{0}$, and $A^{-1}$ does not exist.");
     }
     if (rank === 1) {
       facts.push("Every point on the dotted line through $\\mathbf{x}$ has the same image. That is $\\mathbf{x} + \\mathrm{Null}(A)$.");
