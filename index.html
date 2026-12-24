@@ -4,18 +4,76 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="An interactive tool that shows how matrices transform space.">
-    <title>Linear Algebra Visualizer</title>
+    <title>Eigenwarp: See what a matrix does to space</title>
+    <link rel="stylesheet" href="vendor/katex/katex.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <script defer src="vendor/katex/katex.min.js"></script>
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <header class="page-header">
-      <h1>Linear Algebra Visualizer</h1>
-    </header>
+    <aside class="panel">
+      <header>
+        <h1>Eigenwarp</h1>
+        <p class="tagline">See what a matrix does to space.</p>
+      </header>
+
+      <section>
+        <h2>Matrix</h2>
+        <div class="matrix-row">
+          <span data-math="A ="></span>
+          <div class="matrix">
+            <input id="matrix-a" class="i-hat-value" type="number" step="0.1" aria-label="Row 1, column 1">
+            <input id="matrix-b" class="j-hat-value" type="number" step="0.1" aria-label="Row 1, column 2">
+            <input id="matrix-c" class="i-hat-value" type="number" step="0.1" aria-label="Row 2, column 1">
+            <input id="matrix-d" class="j-hat-value" type="number" step="0.1" aria-label="Row 2, column 2">
+          </div>
+        </div>
+        <p class="hint">
+          <span class="i-hat-value">Column 1</span> is where
+          <span class="i-hat-value" data-math="\hat{\imath}"></span> lands and
+          <span class="j-hat-value">column 2</span> is where
+          <span class="j-hat-value" data-math="\hat{\jmath}"></span> lands.
+          Type a number or drag an arrow tip.
+        </p>
+        <div class="button-row">
+          <button id="copy-latex-button" type="button">Copy as LaTeX</button>
+          <button id="reset-button" type="button">Reset</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Try a matrix</h2>
+        <div id="preset-buttons" class="preset-buttons"></div>
+      </section>
+
+      <section>
+        <h2><label for="rotation-slider">Rotate</label></h2>
+        <div class="slider-row">
+          <input id="rotation-slider" type="range" min="0" max="360" step="1" value="0">
+          <output id="rotation-value" for="rotation-slider"></output>
+        </div>
+      </section>
+
+      <section>
+        <h2>What it does</h2>
+        <p id="explanation-summary" class="summary"></p>
+        <ul id="explanation-details" class="details"></ul>
+      </section>
+
+      <section>
+        <h2>Determinant</h2>
+        <div id="determinant-formula" class="determinant-formula" role="math"></div>
+      </section>
+    </aside>
 
     <main class="canvas-area">
       <canvas id="grid-canvas">Your browser does not support the canvas element.</canvas>
+      <span id="i-hat-label" class="arrow-label i-hat-value" data-math="\hat{\imath}"></span>
+      <span id="j-hat-label" class="arrow-label j-hat-value" data-math="\hat{\jmath}"></span>
+      <div class="zoom-buttons">
+        <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+      </div>
     </main>
-
-    <script type="module" src="js/main.js"></script>
   </body>
 </html>

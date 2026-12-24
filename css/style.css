@@ -1,37 +1,278 @@
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../vendor/fonts/inter.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../vendor/fonts/jetbrains-mono.woff2") format("woff2");
+}
+
+/* The two arrow colours match the constants in js/drawing.js. */
+:root {
+  --i-hat-color: #c2410c;
+  --j-hat-color: #1d4ed8;
+  --text-color: #1f2430;
+  --muted-text-color: #5b6272;
+  --border-color: #d5d9e2;
+  --text-font: "Inter", system-ui, sans-serif;
+  --number-font: "JetBrains Mono", ui-monospace, monospace;
+}
+
 /* Count padding and borders inside an element's width and height. */
 * {
   box-sizing: border-box;
 }
 
-/* Stack the header above the canvas and fill the whole window. */
+/* Place the panel to the left of the graph and fill the whole window. */
 body {
   display: flex;
-  flex-direction: column;
   height: 100vh;
   margin: 0;
-  background-color: #1c2230;
-  color: #e6e9ef;
-  font-family: system-ui, sans-serif;
+  background-color: #ffffff;
+  color: var(--text-color);
+  font-family: var(--text-font);
+  line-height: 1.45;
 }
 
-.page-header {
-  padding: 12px 20px;
-}
-
-.page-header h1 {
+h1,
+h2,
+p,
+ul {
   margin: 0;
-  font-size: 1.25rem;
 }
 
-/* Take all the height the header leaves free. */
-.canvas-area {
+h1 {
+  font-size: 1.4rem;
+}
+
+h2 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+button {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #f1f3f7;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 320px;
+  padding: 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-color);
+}
+
+.panel button {
+  padding: 8px 4px;
+  font-size: 0.85rem;
+}
+
+/* KaTeX makes formulas 21% larger by default. Match the text size instead. */
+.katex {
+  font-size: 1.05em;
+}
+
+.tagline,
+.hint {
+  color: var(--muted-text-color);
+  font-size: 0.9rem;
+}
+
+.i-hat-value {
+  color: var(--i-hat-color);
+  font-weight: 600;
+}
+
+.j-hat-value {
+  color: var(--j-hat-color);
+  font-weight: 600;
+}
+
+.matrix-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 1.15rem;
+}
+
+/* Lay the four numbers out in two rows and two columns. */
+.matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px 88px;
+  gap: 4px;
+  padding: 6px 12px;
+}
+
+.matrix input {
+  width: 100%;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  font-family: var(--number-font);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: right;
+  appearance: textfield;
+}
+
+.matrix input:hover {
+  border-color: var(--border-color);
+}
+
+/* Hide the small up and down buttons, which leave no room for the number. */
+.matrix input::-webkit-inner-spin-button,
+.matrix input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+/* Draw the left and right matrix brackets with three borders each. */
+.matrix::before,
+.matrix::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border: 2px solid var(--text-color);
+  content: "";
+}
+
+.matrix::before {
+  left: 0;
+  border-right: none;
+}
+
+.matrix::after {
+  right: 0;
+  border-left: none;
+}
+
+.preset-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-row input {
   flex: 1;
-  min-height: 0;
+  min-width: 0;
 }
 
-/* Use block display to remove the small gap browsers leave under a canvas. */
+/* Keep a fixed width so the slider does not move when the number changes. */
+.slider-row output {
+  width: 3em;
+  font-family: var(--number-font);
+  text-align: right;
+}
+
+.summary {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.details {
+  padding-left: 20px;
+}
+
+.determinant-formula {
+  font-size: 0.95rem;
+}
+
+/* Take all the width the panel leaves free. */
+.canvas-area {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Turn off touch scrolling so a finger can drag the graph. */
 #grid-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/* js/main.js moves these labels next to the arrow tips. */
+.arrow-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 1.4rem;
+  /* Let clicks pass through to the canvas under the label. */
+  pointer-events: none;
+  /* Add a white outline so the label stays readable on top of grid lines. */
+  text-shadow:
+    -2px 0 #ffffff,
+    2px 0 #ffffff,
+    0 -2px #ffffff,
+    0 2px #ffffff;
+}
+
+.zoom-buttons {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zoom-buttons button {
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+}
+
+/* On narrow screens, put the graph on top and the panel below it. */
+@media (max-width: 700px) {
+  body {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    height: auto;
+  }
+
+  .panel {
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    border-right: none;
+  }
+
+  .canvas-area {
+    flex: none;
+    height: 55vh;
+  }
 }
