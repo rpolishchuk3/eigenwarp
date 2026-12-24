@@ -12,13 +12,38 @@
   src: url("../vendor/fonts/jetbrains-mono.woff2") format("woff2");
 }
 
-/* The two arrow colours match the constants in js/drawing.js. */
+/*
+ * All colours of the app. js/colors.js reads them for the graph.
+ *
+ * The vector and line colours were chosen by measurement. They stay distinct
+ * for the common kinds of colour blindness whenever they appear together.
+ */
 :root {
-  --i-hat-color: #c2410c;
-  --j-hat-color: #1d4ed8;
-  --text-color: #1f2430;
-  --muted-text-color: #5b6272;
-  --border-color: #d5d9e2;
+  --page-color: #ffffff;
+  --graph-background-color: #faf9f6;
+  --soft-background-color: #f4f4f5;
+  --border-color: #e4e4e7;
+  --control-border-color: #d4d4d8;
+  --text-color: #18181b;
+  --muted-text-color: #52525b;
+
+  --original-grid-color: #e3e1d9;
+  --transformed-grid-color: #94a3b8;
+  --transformed-axis-color: #475569;
+  --axis-color: #71717a;
+
+  --i-hat-color: #af2e06;
+  --j-hat-color: #1944dd;
+  --input-vector-color: #18181b;
+  --output-vector-color: #460c83;
+  --eigenvector-color: #2a8d74;
+  --column-space-color: #205563;
+  --null-space-color: #f548b7;
+  --area-color: #d38b16;
+  --flipped-area-color: #f548b7;
+  --solved-color: #15803d;
+
+  --panel-shadow: 0 4px 16px rgb(15 23 42 / 8%);
   --text-font: "Inter", system-ui, sans-serif;
   --number-font: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -33,7 +58,7 @@ body {
   display: flex;
   height: 100vh;
   margin: 0;
-  background-color: #ffffff;
+  background-color: var(--page-color);
   color: var(--text-color);
   font-family: var(--text-font);
   line-height: 1.45;
@@ -56,26 +81,160 @@ h2 {
 }
 
 button {
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--control-border-color);
   border-radius: 6px;
-  background-color: #ffffff;
+  background-color: var(--page-color);
   color: var(--text-color);
   font: inherit;
   cursor: pointer;
 }
 
-button:hover {
-  background-color: #f1f3f7;
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:hover:enabled {
+  background-color: var(--soft-background-color);
+}
+
+/* Keep browser controls neutral, so blue always means j-hat. */
+input {
+  accent-color: var(--text-color);
+}
+
+/* Honour the hidden attribute even where a rule below sets display. */
+[hidden] {
+  display: none !important;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  width: 320px;
-  padding: 20px;
-  overflow-y: auto;
+  width: 340px;
   border-right: 1px solid var(--border-color);
+}
+
+/* This part stays in place while the open tab scrolls under it. */
+.pinned {
+  padding: 16px 20px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.tabs button {
+  flex: 1;
+  border-color: transparent;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted-text-color);
+  font-size: 0.95rem;
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--text-color);
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.lesson-row {
+  display: flex;
+  gap: 8px;
+}
+
+.lesson-row button {
+  width: 36px;
+}
+
+.lesson-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 6px;
+  background-color: var(--page-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.theorem,
+.challenge {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--soft-background-color);
+}
+
+.theorem details {
+  margin-top: 10px;
+}
+
+.theorem summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theorem ol {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 0.95rem;
+}
+
+.challenge {
+  border: 1px solid var(--border-color);
+  background-color: var(--page-color);
+}
+
+.challenge.is-solved {
+  border-color: var(--solved-color);
+}
+
+.challenge.is-solved h2 {
+  color: var(--solved-color);
+}
+
+.challenge-success {
+  margin-top: 10px;
+}
+
+.card {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.card summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card[open] summary {
+  margin-bottom: 8px;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  font-size: 0.95rem;
+  list-style: none;
 }
 
 .panel button {
@@ -104,11 +263,31 @@ button:hover {
   font-weight: 600;
 }
 
+.input-vector-value {
+  color: var(--input-vector-color);
+}
+
+.output-vector-value {
+  color: var(--output-vector-color);
+}
+
+.eigenvector-value {
+  color: var(--eigenvector-color);
+}
+
+.column-space-value {
+  color: var(--column-space-color);
+}
+
+.null-space-value {
+  color: var(--null-space-color);
+}
+
 .matrix-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin: 12px 0 8px;
   font-size: 1.15rem;
 }
 
@@ -166,17 +345,15 @@ button:hover {
   border-left: none;
 }
 
-.preset-buttons {
+.button-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  /* Fit as many equal columns as there are buttons, up to three. */
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
   gap: 8px;
 }
 
-.button-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 12px;
+.pinned .button-row {
+  margin-top: 10px;
 }
 
 .slider-row {
@@ -207,7 +384,7 @@ button:hover {
 }
 
 .determinant-formula {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .checkbox-row {
@@ -235,20 +412,20 @@ button:hover {
   touch-action: none;
 }
 
-/* js/main.js moves these labels next to the arrow tips. */
-.arrow-label {
+/* js/labels.js moves these labels next to the arrows and lines. */
+.graph-label {
   position: absolute;
   top: 0;
   left: 0;
   font-size: 1.4rem;
   /* Let clicks pass through to the canvas under the label. */
   pointer-events: none;
-  /* Add a white outline so the label stays readable on top of grid lines. */
+  /* Add an outline so the label stays readable on top of grid lines. */
   text-shadow:
-    -2px 0 #ffffff,
-    2px 0 #ffffff,
-    0 -2px #ffffff,
-    0 2px #ffffff;
+    -2px 0 var(--graph-background-color),
+    2px 0 var(--graph-background-color),
+    0 -2px var(--graph-background-color),
+    0 2px var(--graph-background-color);
 }
 
 .zoom-buttons {
@@ -266,6 +443,29 @@ button:hover {
   font-size: 1.25rem;
 }
 
+.layers {
+  position: absolute;
+  top: 16px;
+  right: 68px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 6px;
+  background-color: var(--page-color);
+}
+
+.layers summary {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.layers[open] {
+  padding-bottom: 12px;
+}
+
+.layers .checkbox-row {
+  padding: 0 14px;
+}
+
 /* Float the animation controls over the bottom centre of the graph. */
 .playback {
   position: absolute;
@@ -279,8 +479,8 @@ button:hover {
   padding: 8px 14px 8px 8px;
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 8px rgb(31 36 48 / 12%);
+  background-color: var(--page-color);
+  box-shadow: var(--panel-shadow);
   transform: translateX(-50%);
 }
 
@@ -310,6 +510,10 @@ button:hover {
     flex-direction: column-reverse;
     justify-content: flex-end;
     height: auto;
+  }
+
+  .tab-content {
+    overflow-y: visible;
   }
 
   .panel {

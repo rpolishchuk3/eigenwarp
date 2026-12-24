@@ -3,7 +3,7 @@
 // KaTeX renders the formula once. After that only the numbers inside it
 // change, which is fast enough to do on every frame of a drag.
 
-import { formatNumber } from "./math-text.js";
+import { formatNumber, isShownExactly } from "./math-text.js";
 import { calculateDeterminant } from "./matrix.js";
 
 // \htmlId gives a number an id, and \htmlClass gives it an arrow colour.
@@ -19,9 +19,6 @@ const DETERMINANT_LATEX = String.raw`
     \det(A) &\mathrel{\htmlId{formula-result-relation}{=}} \htmlId{formula-result}{0}
   \end{aligned}
 `;
-
-// Differences smaller than this come from decimal arithmetic, not rounding.
-const TOLERANCE = 0.000001;
 
 const container = document.getElementById("determinant-formula");
 
@@ -46,13 +43,6 @@ function setFormulaNumber(id, value) {
   // Use the real minus sign, which is wider than a hyphen.
   const text = formatNumber(value).replace("-", "\u2212");
   document.getElementById(id).textContent = text;
-}
-
-/**
- * Returns true when showing the number with two decimals loses nothing.
- */
-function isShownExactly(value) {
-  return Math.abs(value - Number(formatNumber(value))) < TOLERANCE;
 }
 
 /**
