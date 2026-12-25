@@ -5,7 +5,7 @@ import { finishAnimations } from "../motion.js";
 import { requestRender } from "../render-loop.js";
 import { mathToScreen, panView, screenToMath, zoomView } from "../view.js";
 import { getHandles } from "./handles.js";
-import { state } from "./state.js";
+import { LARGEST_NUMBER, state } from "./state.js";
 
 // How close in pixels the pointer must be to an arrow tip to grab it.
 const GRAB_DISTANCE = 24;
@@ -15,9 +15,6 @@ const TIE_DISTANCE = 2;
 
 // Dragged tips move in tenths of a grid square, so the numbers stay tidy.
 const SNAP_STEPS_PER_SQUARE = 10;
-
-// The panel shows two decimals, so tips never move in smaller steps.
-const SMALLEST_SNAP_STEP = 0.01;
 
 const WHEEL_ZOOM_SPEED = 0.002;
 const PINCH_ZOOM_SPEED = 0.01;
@@ -78,13 +75,21 @@ function findHandle(pixel) {
 }
 
 /**
- * Rounds a coordinate to the nearest snap step.
+ * Returns how far a tip moves at least, which depends on the zoom.
+ */
+export function getSnapStep() {
+  return calculateGridStep(view) / SNAP_STEPS_PER_SQUARE;
+}
+
+/**
+ * Rounds a coordinate to the nearest snap step inside the allowed numbers.
  */
 function snapToStep(value) {
-  const snapStep = Math.max(calculateGridStep(view) / SNAP_STEPS_PER_SQUARE, SMALLEST_SNAP_STEP);
+  const snapStep = getSnapStep();
+  const limitedValue = Math.min(Math.max(value, -LARGEST_NUMBER), LARGEST_NUMBER);
 
   // The second rounding removes tiny errors such as 0.30000000000000004.
-  return Number((Math.round(value / snapStep) * snapStep).toFixed(2));
+  return Number((Math.round(limitedValue / snapStep) * snapStep).toPrecision(10));
 }
 
 /**
@@ -146,6 +151,7 @@ function handlePinch(pointerId, pixel) {
   const middleAfter = calculateMiddle(firstAfter, secondAfter);
   const distanceAfter = calculateDistance(firstAfter, secondAfter);
 
+  view.isAutomatic = false;
   panView(view, middleAfter.x - middleBefore.x, middleAfter.y - middleBefore.y);
   if (distanceBefore > 0 && distanceAfter > 0) {
     zoomView(view, distanceAfter / distanceBefore, middleAfter);
@@ -189,6 +195,7 @@ function handlePointerMove(event) {
   }
 
   if (state.dragTarget === "view") {
+    view.isAutomatic = false;
     panView(view, pixel.x - lastPointerPixel.x, pixel.y - lastPointerPixel.y);
     requestRender();
   } else if (state.dragTarget !== "none") {
@@ -234,6 +241,7 @@ function handleWheel(event) {
 
   // The exponential makes equal scrolls in and out cancel each other.
   const zoomFactor = Math.exp(-distance * zoomSpeed);
+  view.isAutomatic = false;
   zoomView(view, zoomFactor, getPointerPixel(event));
   requestRender();
 }
@@ -256,6 +264,7 @@ function handleGestureChange(event) {
 
   const bounds = canvas.getBoundingClientRect();
   const pixel = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+  view.isAutomatic = false;
   zoomView(view, event.scale / lastGestureScale, pixel);
   lastGestureScale = event.scale;
   requestRender();

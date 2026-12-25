@@ -64,6 +64,10 @@ function createEigenvalueProblem() {
     prompt: [r`Find both eigenvalues of $A = ${matrixLatex(matrix)}$. The order does not matter.`],
     fields: [numberField(r`$\lambda_1 =$`), numberField(r`$\lambda_2 =$`)],
     solution: values,
+    mistakes: [
+      { values: [-values[0], -values[1]], text: r`Both signs are reversed. The middle term is $-\mathrm{tr}(A)\lambda$.` },
+      { values: [matrix[0][0], matrix[1][1]], text: "The diagonal entries are the eigenvalues only for a triangular matrix." },
+    ],
     check: ([first, second]) => isEqual(first + second, trace) && isEqual(first * second, determinant),
     hint: r`For a $2 \times 2$ matrix, the characteristic polynomial is $\lambda^2 - \mathrm{tr}(A)\lambda + \det(A)$.`,
     steps: [
@@ -87,6 +91,10 @@ function createEigenvectorProblem() {
     prompt: [r`$\lambda = ${numberLatex(value)}$ is an eigenvalue of $A = ${matrixLatex(matrix)}$. Find an eigenvector for it.`],
     fields: [vectorField(r`$\mathbf{v} =$`, 2)],
     solution: [vector],
+    mistakes: [
+      { values: [[0, 0]], text: r`$\mathbf{0}$ is never an eigenvector.` },
+      { values: [getColumn(basis, 1 - position)], text: "This is an eigenvector for the other eigenvalue." },
+    ],
     check: ([answer]) => !isZeroVector(answer) && areVectorsEqual(apply(matrix, answer), answer.map((entry) => entry * value)),
     hint: r`Find a nonzero vector in the null space of $A - \lambda I$.`,
     steps: [
@@ -104,6 +112,9 @@ function createDiagonalizationProblem() {
     prompt: [r`Diagonalize $A = ${matrixLatex(matrix)}$. Give $P$ and $D$ with $A = PDP^{-1}$. Every correct pair counts.`],
     fields: [matrixField("$P =$"), matrixField("$D =$")],
     solution: [basis, diagonal],
+    mistakes: [
+      { values: [basis, diagonalMatrix(values[1], values[0])], text: r`The eigenvalues in $D$ must have the same order as the eigenvectors in $P$.` },
+    ],
     check: ([p, d]) => isDiagonal(d) && !isEqual(determinant2(p), 0) && areMatricesEqual(multiply(matrix, p), multiply(p, d)),
     hint: r`The columns of $P$ are eigenvectors. The entries of $D$ are the eigenvalues in the same order.`,
     steps: [
@@ -121,6 +132,10 @@ function createPowerProblem() {
   const { matrix, basis, values } = createUntil(
     () => createDiagonalizable([-2, -1, 0, 1, 2, 3], 9),
     (candidate) => {
+      // With only 0, 1 and -1 the power would be too easy.
+      if (!candidate.values.some((value) => Math.abs(value) > 1)) {
+        return false;
+      }
       const powers = candidate.values.map((value) => Math.pow(value, power));
       return findLargestEntry(conjugate(candidate.basis, diagonalMatrix(powers[0], powers[1]))) <= 250;
     }
@@ -133,6 +148,10 @@ function createPowerProblem() {
     ],
     fields: [matrixField("$A^" + power + " =$")],
     solution: [answer],
+    mistakes: [
+      { values: [matrix.map((row) => row.map((entry) => Math.pow(entry, power)))], text: "A power of a matrix is not the power of each entry. That works only for a diagonal matrix." },
+      { values: [diagonalMatrix(powers[0], powers[1])], text: r`This is $D^${power}$. You still need $P$ and $P^{-1}$ around it.` },
+    ],
     check: ([value]) => areMatricesEqual(value, answer),
     hint: r`$A^k = PD^kP^{-1}$`,
     steps: [
@@ -140,6 +159,49 @@ function createPowerProblem() {
       r`$A^${power} = PD^${power}P^{-1} = ${matrixLatex(answer)}$`,
     ],
     sandbox: { mode: "map", matrix: toSandboxMatrix(matrix), layers: ["grid", "eigenvectors", "testVector"] },
+  };
+}
+
+function createComplexArithmeticProblem() {
+  const [a, b, c, d] = [randomInteger(-3, 4), randomNonzero(-3, 3), randomInteger(-3, 3), randomNonzero(-2, 2)];
+  const [first, second] = [sumLatex([a, b], ["", "i"]), sumLatex([c, d], ["", "i"])];
+  const product = [a * c - b * d, a * d + b * c];
+  if (Math.random() < 0.5) {
+    return {
+      prompt: [r`Write $(${first})(${second})$ in the form $x + yi$.`],
+      fields: [numberField("$x =$"), numberField("$y =$")],
+      solution: product,
+      mistakes: [{ values: [a * c + b * d, product[1]], text: r`Check the sign: $i^2 = -1$, not 1.` }],
+      check: (values) => areVectorsEqual(values, product),
+      hint: r`Multiply out, and then replace $i^2$ by $-1$.`,
+      steps: [
+        r`Multiply out: $${sumLatex([a * c, a * d + b * c, b * d], ["", "i", "i^2"])}$.`,
+        r`Replace $i^2$ by $-1$: $${sumLatex(product, ["", "i"])}$.`,
+      ],
+      sandbox: null,
+    };
+  }
+
+  // Divide by c + di. The numerator is a product with the conjugate.
+  const size = c * c + d * d;
+  const top = [a * c + b * d, b * c - a * d];
+  const quotient = top.map((entry) => entry / size);
+  return {
+    prompt: [r`Write $\dfrac{${first}}{${second}}$ in the form $x + yi$.`],
+    fields: [numberField("$x =$"), numberField("$y =$")],
+    solution: quotient,
+    mistakes: [
+      { values: top, text: r`This is the top after multiplying by the conjugate. Divide it by $${size}$.` },
+      { values: product.map((entry) => entry / size), text: r`Multiply by the conjugate $${sumLatex([c, -d], ["", "i"])}$, not by the bottom itself.` },
+    ],
+    check: (values) => areVectorsEqual(values, quotient),
+    hint: r`Multiply the top and the bottom by the conjugate of the bottom.`,
+    steps: [
+      r`The conjugate of the bottom is $${sumLatex([c, -d], ["", "i"])}$. The new bottom is $${factorLatex(c)}^2 + ${factorLatex(d)}^2 = ${size}$.`,
+      r`The new top is $(${first})(${sumLatex([c, -d], ["", "i"])}) = ${sumLatex(top, ["", "i"])}$.`,
+      r`So $x = ${numberLatex(quotient[0])}$ and $y = ${numberLatex(quotient[1])}$.`,
+    ],
+    sandbox: null,
   };
 }
 
@@ -154,6 +216,7 @@ function createComplexProblem() {
     prompt: [r`The eigenvalues of $A = ${matrixLatex(matrix)}$ are $a \pm bi$. Find $a$ and $b$.`],
     fields: [numberField("$a =$"), numberField("$b =$")],
     solution: [realPart, imaginaryPart],
+    mistakes: [{ values: [trace, 2 * imaginaryPart], text: "The quadratic formula also divides by 2." }],
     check: ([a, b]) => isEqual(a, realPart) && isEqual(Math.abs(b), imaginaryPart),
     hint: r`Use the quadratic formula on $\lambda^2 - \mathrm{tr}(A)\lambda + \det(A)$.`,
     steps: [
@@ -235,6 +298,7 @@ function createJordanProblem() {
     ],
     fields: [numberField("Number of blocks ="), numberField("Largest size =")],
     solution: [blockCount, largestBlock],
+    mistakes: [{ values: [rank, largestBlock], text: "The number of blocks is the dimension of the eigenspace, which is 3 minus the rank." }],
     check: (values) => areVectorsEqual(values, [blockCount, largestBlock]),
     hint: r`Each block has exactly one line of eigenvectors.`,
     steps: [
@@ -250,6 +314,7 @@ export const CHAPTER_6_TOPICS = [
   { id: "eigenvectors", title: "Find an eigenvector", places: [["eigenvalues", "eigenvalues"]], generate: createEigenvectorProblem },
   { id: "diagonalization", title: "Diagonalize a matrix", places: [["eigenvalues", "diagonalization"]], generate: createDiagonalizationProblem },
   { id: "classification", title: "Diagonalizable or defective?", places: [["eigenvalues", "diagonalization"]], generate: createClassificationProblem },
+  { id: "complex-arithmetic", title: "Multiply and divide complex numbers", places: [["eigenvalues", "complex-numbers"]], generate: createComplexArithmeticProblem },
   { id: "matrix-powers", title: "Powers of a matrix", places: [["eigenvalues", "powers"]], generate: createPowerProblem },
   { id: "complex-eigenvalues", title: "Complex eigenvalues", places: [["eigenvalues", "powers"]], generate: createComplexProblem },
   { id: "cayley-hamilton", title: "Use Cayley-Hamilton", places: [["eigenvalues", "cayley-hamilton"]], generate: createCayleyHamiltonProblem },

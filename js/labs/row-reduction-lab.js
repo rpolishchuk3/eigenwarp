@@ -1,9 +1,9 @@
 // Row reduction of any small augmented matrix, with exact fractions.
 
-import { createFraction, createFractionLatex, isZeroFraction, negateFraction, parseFraction } from "../math/fraction.js";
-import { renderFormula } from "../math-text.js";
+import { createFraction, createFractionLatex, isZeroFraction, negateFraction } from "../math/fraction.js";
 import { reduceRows } from "../math/row-reduction.js";
 import { addButton, createLabFrame, showFacts } from "./lab-frame.js";
+import { createMatrixGrid, showReductionSteps, UNREADABLE_BOX } from "./matrix-grid.js";
 
 const MAX_ROWS = 4;
 const MAX_VARIABLES = 5;
@@ -14,16 +14,6 @@ const EXAMPLES = [
   { name: "No solution", rows: [["1", "2", "3"], ["2", "4", "7"]] },
   { name: "Fractions", rows: [["1/2", "1/3", "1"], ["1/4", "1", "2"]] },
 ];
-
-/**
- * Returns an augmented matrix as LaTeX, with a bar before the last column.
- */
-function createAugmentedLatex(rows) {
-  const variableCount = rows[0].length - 1;
-  const columns = "r".repeat(variableCount) + "|r";
-  const body = rows.map((row) => row.map(createFractionLatex).join(" & ")).join(" \\\\[2pt] ");
-  return "\\left[\\begin{array}{" + columns + "} " + body + " \\end{array}\\right]";
-}
 
 function createColumnLatex(entries) {
   return "\\begin{bmatrix} " + entries.map(createFractionLatex).join(" \\\\ ") + " \\end{bmatrix}";
@@ -87,69 +77,31 @@ export function createRowReductionLab() {
     "Row reduction, step by step",
     "Type whole numbers, decimals or fractions such as 2/3. The last column is $\\mathbf{b}$. Every step is exact."
   );
-  const grid = document.createElement("div");
-  grid.className = "entry-grid";
+  const grid = createMatrixGrid(frame.graphs, { name: "Augmented matrix", hasRightSide: true, onChange: showSteps });
   const steps = document.createElement("ol");
   steps.className = "reduction-steps";
-  frame.graphs.append(grid, steps);
-  let entries = EXAMPLES[1].rows.map((row) => [...row]);
+  frame.graphs.append(steps);
 
   function showSteps() {
-    steps.replaceChildren();
-    const rows = entries.map((row) => row.map(parseFraction));
-    if (rows.some((row) => row.includes(null))) {
-      showFacts(frame, ["Fill every box with a number, for example 4, -1.5 or 2/3."]);
+    const rows = grid.read();
+    if (rows === null) {
+      steps.replaceChildren();
+      showFacts(frame, [UNREADABLE_BOX]);
       return;
     }
-
-    const result = reduceRows(rows, rows[0].length - 1);
-    if (result.steps.length === 0) {
-      const item = document.createElement("li");
-      item.textContent = "This matrix is already reduced.";
-      steps.append(item);
-    }
-    for (const step of result.steps) {
-      const item = document.createElement("li");
-      const formula = document.createElement("div");
-      renderFormula(formula, "\\xrightarrow{" + step.operation + "}\\quad " + createAugmentedLatex(step.rows));
-      item.append(formula);
-      steps.append(item);
-    }
+    const variableCount = rows[0].length - 1;
+    const result = reduceRows(rows, variableCount);
+    showReductionSteps(steps, result.steps, variableCount);
     showFacts(frame, describeSolution(result));
   }
 
-  function showGrid() {
-    grid.replaceChildren();
-    grid.style.gridTemplateColumns = "repeat(" + entries[0].length + ", 64px)";
-    entries.forEach((row, rowIndex) => {
-      row.forEach((text, columnIndex) => {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.value = text;
-        input.maxLength = 12;
-        const isRightSide = columnIndex === row.length - 1;
-        input.classList.toggle("is-right-side", isRightSide);
-        let columnName = "column " + (columnIndex + 1);
-        if (isRightSide) {
-          columnName = "right side";
-        }
-        input.setAttribute("aria-label", "Row " + (rowIndex + 1) + ", " + columnName);
-        input.addEventListener("input", () => {
-          entries[rowIndex][columnIndex] = input.value;
-          showSteps();
-        });
-        grid.append(input);
-      });
-    });
-  }
-
-  function load(rows) {
-    entries = rows.map((row) => [...row]);
-    showGrid();
+  function load(entries) {
+    grid.show(entries);
     showSteps();
   }
 
   function changeRowCount(change) {
+    const entries = grid.getEntries();
     const newCount = entries.length + change;
     if (newCount < 1 || newCount > MAX_ROWS) {
       return;
@@ -162,6 +114,7 @@ export function createRowReductionLab() {
   }
 
   function changeVariableCount(change) {
+    const entries = grid.getEntries();
     const newCount = entries[0].length - 1 + change;
     if (newCount < 1 || newCount > MAX_VARIABLES) {
       return;
@@ -186,6 +139,6 @@ export function createRowReductionLab() {
   addButton(frame, "− Row", () => changeRowCount(-1));
   addButton(frame, "+ Variable", () => changeVariableCount(1));
   addButton(frame, "− Variable", () => changeVariableCount(-1));
-  load(entries);
+  load(EXAMPLES[1].rows);
   return frame.element;
 }

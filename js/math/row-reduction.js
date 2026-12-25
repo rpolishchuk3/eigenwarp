@@ -106,3 +106,18 @@ export function reduceRows(startingRows, variableColumns) {
 
   return { steps: steps, rows: rows, pivotColumns: pivotColumns };
 }
+
+/**
+ * Returns the product of two matrices of fractions, of any matching sizes.
+ */
+export function multiplyFractionMatrices(left, right) {
+  return left.map((row) => {
+    return right[0].map((_entry, column) => {
+      let sum = createFraction(0n);
+      row.forEach((entry, index) => {
+        sum = addFractions(sum, multiplyFractions(entry, right[index][column]));
+      });
+      return sum;
+    });
+  });
+}

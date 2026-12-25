@@ -3,6 +3,8 @@
 
 import { COLORS } from "../colors.js";
 import { drawAxisLabels, drawOriginalGrid } from "../drawing.js";
+import { createHandleButtons } from "../handle-buttons.js";
+import { estimateWidth, LABEL_WIDTH, placeLabels } from "../label-places.js";
 import { interpolateMatrices } from "../math/interpolation.js";
 import { renderTextWithMath } from "../math-text.js";
 import { animate, finishAnimations, GLIDE_DURATION } from "../motion.js";
@@ -47,7 +49,9 @@ export function glideMatrix(start, end, show, onEnd) {
  * options.visibleUnits  how many units fit along the shorter side
  * options.center        the math point in the middle, the origin by default
  * options.draw          function (context, view) that draws the content
- * options.getHandles    returns [{ point, move }] for the draggable points
+ * options.getHandles    returns [{ title, point, move }] for the draggable
+ *                       points. The title is for screen readers. An optional
+ *                       snap(point) pulls a dragged point to a good place.
  * options.getLabels     returns [{ latex, className, point }]
  *
  * Returns a function that redraws the graph.
@@ -75,6 +79,10 @@ export function addLabCanvas(parent, options) {
   }
 
   const labelElements = [];
+  let updateHandleButtons = null;
+  if (options.getHandles) {
+    updateHandleButtons = createHandleButtons(area, options.getHandles, () => 1 / SNAP_STEPS_PER_UNIT);
+  }
   let draggedIndex = -1;
 
   function updateLabels() {
@@ -89,17 +97,21 @@ export function addLabCanvas(parent, options) {
       area.append(element);
       labelElements.push(element);
     }
+    const places = placeLabels(labels.map((label) => {
+      const tip = mathToScreen(view, label.point);
+
+      // A long label has to move farther, or its left half covers the arrow.
+      const extraWidth = estimateWidth(label.latex) - LABEL_WIDTH;
+      return { latex: label.latex, tip: tip, pixel: { x: tip.x + LABEL_OFFSET + extraWidth / 2, y: tip.y - LABEL_OFFSET } };
+    }));
     for (let index = 0; index < labelElements.length; index++) {
       const element = labelElements[index];
       element.hidden = index >= labels.length;
       if (index < labels.length) {
         const label = labels[index];
-        const pixel = mathToScreen(view, label.point);
         element.className = "graph-label " + label.className;
         renderTextWithMath(element, "$" + label.latex + "$");
-        const x = pixel.x + LABEL_OFFSET;
-        const y = pixel.y - LABEL_OFFSET;
-        element.style.transform = "translate(" + x + "px, " + y + "px) translate(-50%, -50%)";
+        element.style.transform = "translate(" + places[index].x + "px, " + places[index].y + "px) translate(-50%, -50%)";
       }
     }
   }
@@ -115,6 +127,9 @@ export function addLabCanvas(parent, options) {
     drawAxisLabels(context, view);
     options.draw(context, view);
     updateLabels();
+    if (updateHandleButtons) {
+      updateHandleButtons(view);
+    }
   }
 
   function handleResize() {
@@ -176,7 +191,13 @@ export function addLabCanvas(parent, options) {
       return;
     }
     const point = screenToMath(view, pixel);
-    options.getHandles()[draggedIndex].move({ x: snapToStep(point.x), y: snapToStep(point.y) });
+    const handle = options.getHandles()[draggedIndex];
+    const snappedPoint = { x: snapToStep(point.x), y: snapToStep(point.y) };
+    if (handle.snap) {
+      handle.move(handle.snap(snappedPoint));
+    } else {
+      handle.move(snappedPoint);
+    }
   }
 
   function handlePointerUp() {

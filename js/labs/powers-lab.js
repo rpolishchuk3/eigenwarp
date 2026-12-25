@@ -2,7 +2,7 @@
 
 import { COLORS } from "../colors.js";
 import { calculateEigen } from "../math/eigen.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
 import { createIdentityMatrix, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { drawEigenvectorLines } from "../overlays.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
@@ -43,7 +43,7 @@ export function createPowersLab() {
     caption: "The path of $\\mathbf{x}$ and the eigenvector lines",
     description: "The points x, Ax, A squared x and so on, with the eigenvector lines of A.",
     visibleUnits: 8.5,
-    getHandles: () => [{ point: start, move: (point) => { start = point; update(); } }],
+    getHandles: () => [{ title: "Vector x", point: start, move: (point) => { start = point; update(); } }],
     getLabels: () => {
       const labels = [{ latex: "\\mathbf{x}", className: "input-vector-value", point: start }];
       if (power > 0) {

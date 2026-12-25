@@ -4,27 +4,42 @@
 //   [ a  b ]
 //   [ c  d ]
 // A point or vector is stored as { x, y }.
+//
+// The result of a multiplication also has an entryError. This is a limit for
+// the rounding error in its entries. Typed matrices do not have one.
 
-// Values closer than this count as equal, because decimals are not exact.
-const TOLERANCE = 0.000001;
+import { addExactly, dropErrorDigits, isClose, isRoundingError } from "./precision.js";
 
 /**
- * Returns true when two numbers are equal up to rounding error.
+ * Returns the largest rounding error that an entry of the matrix can have.
  */
-export function isClose(first, second) {
-  return Math.abs(first - second) < TOLERANCE;
+export function getEntryError(matrix) {
+  return matrix.entryError || 0;
+}
+
+/**
+ * Returns the largest size of any entry.
+ */
+export function calculateLargestEntry(matrix) {
+  return Math.max(Math.abs(matrix.a), Math.abs(matrix.b), Math.abs(matrix.c), Math.abs(matrix.d));
 }
 
 /**
  * Returns true when all entries of two matrices are equal up to rounding.
  */
 export function areMatricesClose(first, second) {
-  return (
-    isClose(first.a, second.a) &&
-    isClose(first.b, second.b) &&
-    isClose(first.c, second.c) &&
-    isClose(first.d, second.d)
-  );
+  const size = Math.max(calculateLargestEntry(first), calculateLargestEntry(second));
+  const error = getEntryError(first) + getEntryError(second);
+  return ["a", "b", "c", "d"].every((name) => {
+    return isClose(first[name], second[name], size) || Math.abs(first[name] - second[name]) <= error;
+  });
+}
+
+/**
+ * Returns true when both entries off the diagonal are 0.
+ */
+export function isDiagonalMatrix(matrix) {
+  return matrix.b === 0 && matrix.c === 0;
 }
 
 /**
@@ -53,11 +68,27 @@ export function createRotationMatrix(angleInDegrees) {
  * As a transformation, right is applied first and left is applied second.
  */
 export function multiplyMatrices(left, right) {
+  // The two products of an entry can cancel. Then the rounding error of each
+  // one is still there, so keep a limit for it.
+  const leftSize = calculateLargestEntry(left);
+  const rightSize = calculateLargestEntry(right);
+  const error =
+    2 * (4 * Number.EPSILON * leftSize * rightSize + getEntryError(left) * rightSize + leftSize * getEntryError(right));
+
+  function calculateEntry(firstProduct, secondProduct) {
+    const sum = firstProduct + secondProduct;
+    if (Math.abs(sum) <= error) {
+      return 0;
+    }
+    return sum;
+  }
+
   return {
-    a: left.a * right.a + left.b * right.c,
-    b: left.a * right.b + left.b * right.d,
-    c: left.c * right.a + left.d * right.c,
-    d: left.c * right.b + left.d * right.d,
+    a: calculateEntry(left.a * right.a, left.b * right.c),
+    b: calculateEntry(left.a * right.b, left.b * right.d),
+    c: calculateEntry(left.c * right.a, left.d * right.c),
+    d: calculateEntry(left.c * right.b, left.d * right.d),
+    entryError: error,
   };
 }
 
@@ -66,8 +97,8 @@ export function multiplyMatrices(left, right) {
  */
 export function transformPoint(matrix, point) {
   return {
-    x: matrix.a * point.x + matrix.b * point.y,
-    y: matrix.c * point.x + matrix.d * point.y,
+    x: addExactly(matrix.a * point.x, matrix.b * point.y),
+    y: addExactly(matrix.c * point.x, matrix.d * point.y),
   };
 }
 
@@ -75,17 +106,36 @@ export function transformPoint(matrix, point) {
  * Returns the matrix with its rows and columns swapped.
  */
 export function transposeMatrix(matrix) {
-  return { a: matrix.a, b: matrix.c, c: matrix.b, d: matrix.d };
+  return { a: matrix.a, b: matrix.c, c: matrix.b, d: matrix.d, entryError: getEntryError(matrix) };
 }
 
 /**
- * Returns the inverse matrix, or null when the determinant is zero.
+ * Returns true when the determinant is 0, so that no inverse exists.
+ *
+ * ad and bc can be equal and still differ in the last digit, as they do for
+ * the rows (2/3, 1) and (2, 3). Only a difference that is larger than the
+ * rounding error of ad and bc counts. A very small matrix therefore stays
+ * invertible, and so does a matrix that is almost singular.
+ */
+export function isSingular(matrix) {
+  const firstProduct = matrix.a * matrix.d;
+  const secondProduct = matrix.b * matrix.c;
+  const difference = Math.abs(firstProduct - secondProduct);
+  if (isRoundingError(difference, Math.abs(firstProduct) + Math.abs(secondProduct))) {
+    return true;
+  }
+  const entrySum = Math.abs(matrix.a) + Math.abs(matrix.b) + Math.abs(matrix.c) + Math.abs(matrix.d);
+  return difference <= getEntryError(matrix) * entrySum;
+}
+
+/**
+ * Returns the inverse matrix, or null when the matrix is singular.
  */
 export function invertMatrix(matrix) {
-  const determinant = calculateDeterminant(matrix);
-  if (isClose(determinant, 0)) {
+  if (isSingular(matrix)) {
     return null;
   }
+  const determinant = calculateDeterminant(matrix);
   return {
     a: matrix.d / determinant,
     b: -matrix.b / determinant,
@@ -96,10 +146,15 @@ export function invertMatrix(matrix) {
 
 /**
  * Returns the determinant, which is the signed area of the unit square
- * after the transformation.
+ * after the transformation. It is exactly 0 for a singular matrix.
  */
 export function calculateDeterminant(matrix) {
-  return matrix.a * matrix.d - matrix.b * matrix.c;
+  if (isSingular(matrix)) {
+    return 0;
+  }
+  const firstProduct = matrix.a * matrix.d;
+  const secondProduct = matrix.b * matrix.c;
+  return dropErrorDigits(firstProduct - secondProduct, Math.abs(firstProduct) + Math.abs(secondProduct));
 }
 
 /**
@@ -141,5 +196,5 @@ export function keepsShapes(matrix) {
   const firstLength = calculateFirstColumnLength(matrix);
   const secondLength = calculateSecondColumnLength(matrix);
 
-  return isClose(dotProduct, 0) && isClose(firstLength, secondLength);
+  return isClose(dotProduct, 0, firstLength * secondLength) && isClose(firstLength, secondLength);
 }

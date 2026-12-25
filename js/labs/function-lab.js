@@ -2,7 +2,7 @@
 // A polynomial is stored as a list of coefficients, lowest power first.
 
 import { COLORS } from "../colors.js";
-import { createLinearExpression, formatNumber } from "../math-text.js";
+import { createLinearExpression, formatNumber } from "../number-format.js";
 import { strokePath } from "../shapes.js";
 import { mathToScreen } from "../view.js";
 import { addLabCanvas } from "./lab-canvas.js";

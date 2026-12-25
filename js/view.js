@@ -1,7 +1,7 @@
 // The view is the part of the plane visible on the canvas.
 // It converts between math coordinates and screen pixels.
 
-const DEFAULT_PIXELS_PER_UNIT = 80;
+export const DEFAULT_PIXELS_PER_UNIT = 80;
 
 // Beyond these limits the numbers in JavaScript are not exact enough to draw.
 const MIN_PIXELS_PER_UNIT = 0.000001;
@@ -20,6 +20,9 @@ export function createView(width, height) {
     width: width,
     height: height,
 
+    // False once the user has moved or zoomed the graph by hand.
+    isAutomatic: true,
+
     // The labs set this to draw the same grid at every size.
     fixedGridStep: null,
 
@@ -36,6 +39,7 @@ export function resetView(view) {
   view.centerX = 0;
   view.centerY = 0;
   view.pixelsPerUnit = DEFAULT_PIXELS_PER_UNIT;
+  view.isAutomatic = true;
 }
 
 /**

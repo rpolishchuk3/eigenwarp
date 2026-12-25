@@ -106,6 +106,18 @@ export const CHECKPOINTS_ONE = {
       [r`It has exactly one solution, $A^{-1}\mathbf{b}$`, r`$A$ is not square, so it has no inverse.`],
       [r`It can have a line of solutions`, r`That needs a free variable, but both columns have a pivot.`],
     ], { isSynthesis: true }),
+    checkpoint("matrix-arithmetic", r`$A$ is $2 \times 3$ and $B$ is $3 \times 2$. How large is $A^TB^T$?`, [
+      [r`$3 \times 3$`, r`$A^T$ is $3 \times 2$ and $B^T$ is $2 \times 3$. The inner sizes match, and the outer ones give $3 \times 3$. It equals $(BA)^T$.`],
+      [r`$2 \times 2$`, r`This is the size of $AB$. The transposes have the sizes $3 \times 2$ and $2 \times 3$.`],
+      [r`$2 \times 3$`, r`A transpose swaps the sizes, so $A^T$ has 3 rows.`],
+      [r`The product does not exist`, r`Each row of $A^T$ has 2 entries, and each column of $B^T$ has 2 entries. So it does exist.`],
+    ], { hasLab: true }),
+    checkpoint("inverse-by-elimination", r`Row reduction turns $[A \mid I]$ into $\left[\begin{array}{cc|cc} 1 & 0 & 2 & -1 \\ 0 & 0 & -3 & 1 \end{array}\right]$. What do you know?`, [
+      [r`$A$ is not invertible`, r`The left half has a row of zeros, so $A$ has only one pivot.`],
+      [r`$A^{-1} = \begin{bmatrix} 2 & -1 \\ -3 & 1 \end{bmatrix}$`, r`The right half is the inverse only when the left half is $I$.`],
+      [r`$A$ is the zero matrix`, r`The zero matrix has no pivots, but here is one.`],
+      [r`You need more row operations`, r`The left half is already fully reduced, and it is not $I$.`],
+    ], { hasLab: true }),
   ],
   determinants: [
     checkpoint("signed-area", r`A shape has area 4, and $\det(A) = -3$. What does $A$ do to it?`, [

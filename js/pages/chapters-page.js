@@ -1,7 +1,8 @@
 // The list of chapters.
 
 import { CHAPTERS, collectCourses, PARTS } from "../chapters/index.js";
-import { createCourseMenu, createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
+import { createCourseMenu } from "../course-menu.js";
+import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
 import { addElement, addLink } from "./elements.js";
 import { addHomeDemo } from "./home-demo.js";
 

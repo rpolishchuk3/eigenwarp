@@ -155,6 +155,12 @@ export const CHECKPOINTS_TWO = {
       [r`$\mathbf{0}$ is an eigenvector`, r`The eigenvalue may be 0, but an eigenvector is never $\mathbf{0}$.`],
       [r`$A$ is not diagonalizable`, r`$\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$ has the eigenvalue 0 and is already diagonal.`],
     ], { isSynthesis: true }),
+    checkpoint("complex-numbers", r`What does multiplying by $2i$ do to the plane?`, [
+      [r`It turns by 90° and doubles every length`, r`$2i$ has length 2 and angle 90°. Lengths multiply and angles add.`],
+      [r`It doubles every length and nothing else`, r`That is multiplying by 2. The factor $i$ adds a quarter turn.`],
+      [r`It moves every point 2 units up`, r`That is adding $2i$, not multiplying by it.`],
+      [r`It turns by 180°`, r`That is multiplying by $i^2 = -1$. One factor $i$ gives only half of it.`],
+    ]),
   ],
   svd: [
     checkpoint("spectral-theorem", r`A symmetric $2 \times 2$ matrix has the eigenvector $(1, 2)$ for $\lambda = 5$. The other eigenvalue is $-1$. Which vector is an eigenvector for it?`, [

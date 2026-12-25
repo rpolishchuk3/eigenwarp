@@ -1,8 +1,10 @@
 // The Practice pages: the list of topics and one topic at a time.
 
 import { CHAPTERS, findChapter, PARTS } from "../chapters/index.js";
-import { createCourseMenu, describeOtherCourses } from "../course-track.js";
+import { createCourseMenu } from "../course-menu.js";
+import { describeOtherCourses } from "../course-track.js";
 import { renderTextWithMath } from "../math-text.js";
+import { describeWrongAnswer, isAnswerCorrect } from "../practice/answers.js";
 import { createProblem, findTopic, getTopicChapter, isTopicInTrack, TOPICS } from "../practice/topics.js";
 import { addButton, addElement, addLink } from "./elements.js";
 import { buildExamPage } from "./exam-page.js";
@@ -56,15 +58,17 @@ function buildTopicPage(topic) {
     }
 
     function checkAnswers() {
-      const values = readAnswers();
+      const answer = readAnswers();
       feedback.className = "feedback";
-      if (values === null) {
-        feedback.textContent = "Fill in every part with a number or a choice.";
+      if (answer.problem) {
+        // This is not a wrong answer, so it does not count as a try.
+        // The sentence can repeat the typed text, so never read it as LaTeX.
+        feedback.textContent = answer.problem;
         return;
       }
-      if (problem.check(values)) {
+      if (isAnswerCorrect(problem, answer)) {
         feedback.classList.add("is-correct");
-        feedback.textContent = "✓ Correct.";
+        renderTextWithMath(feedback, "✓ Correct.");
         if (!isDone) {
           score.solved = score.solved + 1;
           score.firstTry = score.firstTry + Number(!hasTried);
@@ -73,7 +77,7 @@ function buildTopicPage(topic) {
         }
       } else {
         feedback.classList.add("is-wrong");
-        feedback.textContent = "Not yet. Check your steps and try again.";
+        renderTextWithMath(feedback, describeWrongAnswer(problem, answer));
       }
       hasTried = true;
     }
@@ -86,7 +90,7 @@ function buildTopicPage(topic) {
       renderTextWithMath(hint, "Hint. " + problem.hint);
     });
     const solutionButton = addButton(actions, "Step-by-step solution", showSolution);
-    addProblemLinks(actions, problem);
+    addProblemLinks(actions, problem, topic.id);
   }
 
   showNewProblem();

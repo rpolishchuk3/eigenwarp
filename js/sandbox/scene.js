@@ -4,7 +4,7 @@ import { COLORS } from "../colors.js";
 import { drawAxisLabels, drawOriginalGrid, drawTransformedGrid } from "../drawing.js";
 import { addEndlessLine } from "../grid.js";
 import { calculateEigen } from "../math/eigen.js";
-import { isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
+import { transformPoint } from "../math/matrix.js";
 import {
   drawCombination,
   drawEigenvectorLines,
@@ -20,9 +20,9 @@ import { requestRender } from "../render-loop.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
 import { calculateRank, findColumnSpaceDirection } from "../math/subspaces.js";
 import { solveSystem } from "../math/system.js";
-import { calculateLength, scaleVector } from "../math/vector.js";
+import { arePointsClose, calculateLength, scaleVector } from "../math/vector.js";
 import { getHandles } from "./handles.js";
-import { getCurrentMatrix, getDrawnMatrix, getStages, state } from "./state.js";
+import { getCurrentMatrix, getDrawnMatrix, getStages, getSubject, state } from "./state.js";
 
 // How long the eigenvector lines take to appear, in milliseconds.
 const FADE_DURATION = 250;
@@ -93,12 +93,35 @@ function drawMapScene(context, view) {
   }
 }
 
+/**
+ * Returns the vector after the first of two matrices, or null while the first
+ * matrix is still moving.
+ */
+function getMiddleVector() {
+  if (state.progress <= 1) {
+    return null;
+  }
+  return transformPoint(getStages()[0], state.testVector);
+}
+
+/**
+ * Draws the vector between the two steps, paler than the start and the end.
+ */
+function drawMiddleVector(context, view, vector) {
+  context.globalAlpha = 0.5;
+  drawArrow(context, view, vector, COLORS.outputVector);
+  context.globalAlpha = 1;
+}
+
 function drawComposeScene(context, view) {
-  const [first, second] = getStages();
   const drawnMatrix = getDrawnMatrix();
-  drawLayers(context, view, drawnMatrix, multiplyMatrices(second, first));
+  drawLayers(context, view, drawnMatrix, getSubject().matrix);
   drawColumns(context, view, drawnMatrix);
   if (state.layers.testVector) {
+    const middle = getMiddleVector();
+    if (middle !== null) {
+      drawMiddleVector(context, view, middle);
+    }
     drawTestVector(context, view, drawnMatrix, state.testVector);
   }
 }
@@ -249,10 +272,14 @@ export function listTipLabels() {
     const output = { latex: outputLatex, className: "output-vector-value", tip: image };
 
     // One label is enough when both arrows end on the same spot.
-    if (isClose(image.x, state.testVector.x) && isClose(image.y, state.testVector.y)) {
+    if (arePointsClose(image, state.testVector)) {
       labels.push({ ...output, latex: "\\mathbf{x} = " + outputLatex });
     } else {
       labels.push(x, output);
+    }
+    const middle = getMiddleVector();
+    if (state.mode === "compose" && middle !== null && !arePointsClose(middle, state.testVector) && !arePointsClose(middle, image)) {
+      labels.push({ latex: state.order[1] + "\\mathbf{x}", className: "middle-vector-value", tip: middle });
     }
   }
   return labels;

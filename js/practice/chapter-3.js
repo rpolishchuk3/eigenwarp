@@ -13,21 +13,17 @@ import {
   sumLatex,
   toSandboxMatrix,
 } from "./format.js";
-import { createUntil, pick, randomInteger, randomNonzero, randomVector, shuffle } from "./random.js";
+import {
+  createUntil,
+  pick,
+  randomInteger,
+  randomLowerMatrix,
+  randomNonzero,
+  randomVector,
+  shuffle,
+} from "./random.js";
 
 const r = String.raw;
-
-/**
- * Returns a lower triangular matrix with ones on its diagonal. Multiplying by
- * it hides a matrix behind row operations without changing its rank.
- */
-function randomLowerMatrix() {
-  return [
-    [1, 0, 0],
-    [randomInteger(-2, 2), 1, 0],
-    [randomInteger(-2, 2), randomInteger(-2, 2), 1],
-  ];
-}
 
 function createAreaProblem() {
   const matrix = createUntil(
@@ -46,6 +42,10 @@ function createAreaProblem() {
     prompt: [r`A shape has area ${area}. The matrix $A = ${matrixLatex(matrix)}$ acts on it. What is the new area, and is the shape flipped over?`],
     fields: [numberField("New area ="), choiceField("The shape is", ["flipped over", "not flipped over"])],
     solution: [newArea, Number(!isFlipped)],
+    mistakes: [
+      { values: [-newArea, Number(!isFlipped)], text: "An area is never negative. The sign only tells you about the flip." },
+      { values: [newArea, Number(isFlipped)], text: "The area is right. A negative determinant means that the shape is flipped over." },
+    ],
     check: ([value, choice]) => isEqual(value, newArea) && choice === Number(!isFlipped),
     hint: r`The size of $\det(A)$ scales areas. Its sign tells you about flipping.`,
     steps: [
@@ -85,6 +85,7 @@ function createLargeDeterminantProblem() {
     formula: "A = " + matrixLatex(matrix),
     fields: [numberField(r`$\det(A) =$`)],
     solution: [determinant],
+    mistakes: [{ values: [-determinant], text: "The size is right. Count the row swaps again, because each one changes the sign." }],
     check: ([value]) => isEqual(value, dot(matrix[0], cross(matrix[1], matrix[2]))),
     hint: r`Row reduce to a triangular matrix and keep track of swaps.`,
     steps: steps,
@@ -110,6 +111,7 @@ function createRowOperationProblem() {
     ],
     fields: [numberField("Determinant =")],
     solution: [answer],
+    mistakes: [{ values: [-answer], text: "The size is right. Each swap changes the sign once." }],
     check: ([value]) => isEqual(value, answer),
     hint: r`Only swaps and scaling change the determinant.`,
     steps: [
@@ -132,6 +134,10 @@ function createDeterminantRulesProblem() {
     ],
     fields: [numberField("Determinant =")],
     solution: [answer],
+    mistakes: [
+      { values: [(factor * first) / second], text: "The number in front scales every row, not only one." },
+      { values: [Math.pow(factor, size) * first * second], text: r`$\det(B^{-1})$ is $1 / \det(B)$, so you have to divide by $\det(B)$.` },
+    ],
     check: ([value]) => isEqual(value, answer),
     hint: r`The number in front multiplies every one of the ${size} rows.`,
     steps: [

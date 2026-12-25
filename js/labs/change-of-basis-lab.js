@@ -2,8 +2,8 @@
 
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { invertMatrix, isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
+import { invertMatrix, isDiagonalMatrix, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
 import { scaleVector } from "../math/vector.js";
 import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
@@ -27,9 +27,9 @@ export function createChangeOfBasisLab() {
     description: "A vector over the standard grid and over the grid of a second basis.",
     visibleUnits: 8,
     getHandles: () => [
-      { point: vector, move: (point) => { vector = point; update(); } },
-      { point: { x: basis.a, y: basis.c }, move: (point) => { basis = { ...basis, a: point.x, c: point.y }; update(); } },
-      { point: { x: basis.b, y: basis.d }, move: (point) => { basis = { ...basis, b: point.x, d: point.y }; update(); } },
+      { title: "Vector v", point: vector, move: (point) => { vector = point; update(); } },
+      { title: "Basis vector b1", point: { x: basis.a, y: basis.c }, move: (point) => { basis = { ...basis, a: point.x, c: point.y }; update(); } },
+      { title: "Basis vector b2", point: { x: basis.b, y: basis.d }, move: (point) => { basis = { ...basis, b: point.x, d: point.y }; update(); } },
     ],
     getLabels: () => [
       { latex: "\\mathbf{b}_1", className: "i-hat-value", point: { x: basis.a, y: basis.c } },
@@ -75,7 +75,7 @@ export function createChangeOfBasisLab() {
     prompt: "Drag $\\mathbf{b}_1$ and $\\mathbf{b}_2$ until $P^{-1}AP$ is diagonal.",
     isComplete: () => {
       const newMatrix = calculateNewMatrix();
-      return newMatrix !== null && isClose(newMatrix.b, 0) && isClose(newMatrix.c, 0);
+      return newMatrix !== null && isDiagonalMatrix(newMatrix);
     },
     success: "Your basis vectors are eigenvectors of $A$. In that basis the map only stretches along the axes.",
   });

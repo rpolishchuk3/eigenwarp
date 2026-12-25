@@ -1,0 +1,11 @@
+{
+  "name": "eigenwarp",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Interactive linear algebra chapters, labs and a matrix sandbox.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

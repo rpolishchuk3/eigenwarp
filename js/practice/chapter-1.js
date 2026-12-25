@@ -27,25 +27,20 @@ import {
   toSandboxVector,
   vectorField,
 } from "./format.js";
-import { createUntil, pick, randomInteger, randomNonzero, randomVector } from "./random.js";
+import {
+  createUntil,
+  pick,
+  randomInteger,
+  randomLowerMatrix,
+  randomNonzero,
+  randomVector,
+} from "./random.js";
 
 const r = String.raw;
 
 function createSystemLatex(rows, symbols) {
   const lines = rows.map((row) => sumLatex(row.slice(0, -1), symbols) + " &= " + numberLatex(row[row.length - 1]));
   return r`\begin{aligned} ${lines.join(r` \\ `)} \end{aligned}`;
-}
-
-/**
- * Returns a lower triangular matrix with ones on its diagonal. Multiplying by
- * it hides a matrix behind row operations without changing its rank.
- */
-function randomLowerMatrix() {
-  return [
-    [1, 0, 0],
-    [randomInteger(-2, 2), 1, 0],
-    [randomInteger(-2, 2), randomInteger(-2, 2), 1],
-  ];
 }
 
 function createParameterProblem() {
@@ -103,6 +98,7 @@ function createCombinationProblem() {
     ],
     fields: [numberField("$c_1 =$"), numberField("$c_2 =$")],
     solution: factors,
+    mistakes: [{ values: [factors[1], factors[0]], text: r`These are the right numbers in the wrong order. $c_1$ belongs to $\mathbf{u}$.` }],
     check: (values) => areVectorsEqual(values, factors),
     hint: r`The unknowns $c_1$ and $c_2$ solve a system whose columns are $\mathbf{u}$ and $\mathbf{v}$.`,
     steps: [
@@ -112,6 +108,33 @@ function createCombinationProblem() {
       r`Check: $${factorLatex(factors[0])}${pointLatex(first)} + ${factorLatex(factors[1])}${pointLatex(second)} = ${pointLatex(target)}$.`,
     ],
     sandbox: { mode: "system", systemView: "column", matrix: toSandboxMatrix(matrix), target: toSandboxVector(target) },
+  };
+}
+
+function createIndependenceProblem() {
+  const first = randomVector(2, 1, 4);
+  const factor = pick([-3, -2, 2, 3]);
+  const k = factor * first[1];
+  return {
+    prompt: [
+      r`For which $k$ are $\mathbf{u} = ${pointLatex(first)}$ and $\mathbf{v} = (${numberLatex(factor * first[0])}, k)$ linearly dependent?`,
+    ],
+    fields: [numberField("$k =$")],
+    solution: [k],
+    mistakes: [{ values: [-k], text: r`Check the sign. The same factor must multiply both entries of $\mathbf{u}$.` }],
+    check: ([value]) => isEqual(value, k),
+    hint: r`Two vectors are dependent when one is a multiple of the other.`,
+    steps: [
+      r`The first entries give the only possible factor: $${numberLatex(factor * first[0])} = ${factorLatex(factor)} \cdot ${first[0]}$.`,
+      r`So $\mathbf{v} = ${numberLatex(factor)}\mathbf{u}$, and $k = ${factorLatex(factor)} \cdot ${first[1]} = ${numberLatex(k)}$.`,
+      r`Then $${sumLatex([factor, -1], [r`\mathbf{u}`, r`\mathbf{v}`])} = \mathbf{0}$ is a combination with factors that are not 0. For any other $k$ the span is the whole plane.`,
+    ],
+    sandbox: {
+      mode: "system",
+      systemView: "column",
+      matrix: { a: first[0], b: factor * first[0], c: first[1], d: k },
+      target: { x: 0, y: 0 },
+    },
   };
 }
 
@@ -215,6 +238,7 @@ function createOrthogonalParameterProblem() {
     ],
     fields: [numberField("$k =$")],
     solution: [k],
+    mistakes: [{ values: [-k], text: "Check the sign when you move the number to the other side." }],
     check: ([value]) => isEqual(value * c + a * d + b * e, 0),
     hint: r`Perpendicular vectors have dot product 0.`,
     steps: [
@@ -238,6 +262,10 @@ function createCrossProductProblem() {
     ],
     fields: [vectorField(r`$\mathbf{u} \times \mathbf{v} =$`, 3)],
     solution: [normal],
+    mistakes: [
+      { values: [normal.map((entry) => -entry)], text: r`This is $\mathbf{v} \times \mathbf{u}$. Swapping the order changes every sign.` },
+      { values: [[normal[0], -normal[1], normal[2]]], text: r`Check the sign of the second entry. It is $u_3v_1 - u_1v_3$.` },
+    ],
     check: ([vector]) => areVectorsEqual(vector, normal),
     hint: r`$\mathbf{u} \times \mathbf{v} = (u_2v_3 - u_3v_2,\; u_3v_1 - u_1v_3,\; u_1v_2 - u_2v_1)$`,
     steps: [
@@ -252,6 +280,7 @@ function createCrossProductProblem() {
 
 export const CHAPTER_1_TOPICS = [
   { id: "linear-combinations", title: "Write a vector as a combination", places: [["systems", "vectors"]], generate: createCombinationProblem },
+  { id: "independence", title: "Dependent or independent?", places: [["systems", "vectors"]], generate: createIndependenceProblem },
   { id: "in-the-span", title: "Is the vector in the span?", places: [["systems", "vectors"]], generate: createSpanProblem },
   { id: "parameter-systems", title: "Systems with a parameter", places: [["systems", "two-pictures"]], generate: createParameterProblem },
   { id: "row-reduction", title: "Solve by row reduction", places: [["systems", "row-reduction"]], generate: createSolveProblem },

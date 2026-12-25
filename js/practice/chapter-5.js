@@ -51,6 +51,7 @@ function createLineProjectionProblem() {
     prompt: [r`Project $\mathbf{b} = ${pointLatex(vector)}$ onto the line through $\mathbf{a} = ${pointLatex(direction)}$.`],
     fields: [vectorField(r`$\mathbf{p} =$`, 2)],
     solution: [projection],
+    mistakes: [{ values: [addMultiple(vector, -1, projection)], text: r`This is the error $\mathbf{b} - \mathbf{p}$. The projection lies on the line.` }],
     check: ([value]) => areVectorsEqual(value, projection),
     hint: r`$\mathbf{p} = \dfrac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{a} \cdot \mathbf{a}}\,\mathbf{a}$`,
     steps: [
@@ -97,6 +98,7 @@ function createTwoStepProblem() {
     ],
     fields: [vectorField(r`$\mathbf{w}_2 =$`, 3)],
     solution: [second],
+    mistakes: [{ values: [first.map((entry) => entry * factor)], text: r`This is the projection. Subtract it from $\mathbf{a}_2$.` }],
     check: ([value]) => isMultiple(value, second),
     hint: r`Subtract from $\mathbf{a}_2$ its projection on $\mathbf{w}_1$.`,
     steps: [
@@ -167,6 +169,7 @@ function createLeastSquaresProblem() {
     ],
     fields: [numberField("$c =$"), numberField("$m =$")],
     solution: line,
+    mistakes: [{ values: [line[1], line[0]], text: r`You have the right numbers in the wrong order. $c$ is the value at $t = 0$, and $m$ is the slope.` }],
     check: (answer) => areVectorsEqual(apply(left, answer), right),
     hint: r`Each point gives one equation $c + mt = y$. Then solve $A^TA\hat{\mathbf{x}} = A^T\mathbf{b}$.`,
     steps: [
@@ -211,6 +214,7 @@ function createFunctionProblem() {
     ],
     fields: [numberField("$k =$")],
     solution: [variant.answer],
+    mistakes: [{ values: [-variant.answer], text: "Check the sign when you solve for k." }],
     check: ([value]) => isEqual(value, variant.answer),
     hint: r`Multiply $f$ and $g$, integrate, and set the result to 0.`,
     steps: [

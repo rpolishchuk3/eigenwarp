@@ -28,14 +28,36 @@
     <main id="chapters-page" class="reading-page" hidden>
       <header class="hub-header">
         <h1>See what a matrix does to space</h1>
-        <p>Seven interactive chapters on Linear Algebra I and II. Read an idea, move it with your own hands, and then prove it.</p>
+        <p>Interactive Linear Algebra I and II. Move an idea with your own hands, read why it works, and then try it on paper.</p>
+      </header>
+      <nav class="paths" aria-label="Ways to start">
+        <a class="path-card" href="#/chapters/systems">
+          <span class="path-name">Learn</span>
+          <span>Seven chapters with labs and proofs. New to linear algebra? Begin here.</span>
+          <span class="path-action">Start with chapter 1 →</span>
+        </a>
+        <a class="path-card" href="#/sandbox">
+          <span class="path-name">Sandbox</span>
+          <span>Type any 2 × 2 matrix and drag it. Good for checking homework.</span>
+          <span class="path-action">Open the sandbox →</span>
+        </a>
+        <a class="path-card" href="#/practice">
+          <span class="path-name">Practice</span>
+          <span>New questions with hints, full solutions and an exam simulation.</span>
+          <span class="path-action">Choose a topic →</span>
+        </a>
+      </nav>
+      <h2>Try it now</h2>
+      <div id="home-demo" class="home-demo"></div>
+      <div class="chapter-list-header">
+        <h2>All chapters</h2>
         <div class="course-filter">
           <span>Showing topics for</span>
           <div id="chapters-course-menu"></div>
         </div>
-      </header>
-      <div id="home-demo" class="home-demo"></div>
+      </div>
       <div id="chapter-list"></div>
+      <p class="hint">Looking for one topic? <a href="#/faq">Search the questions and lessons</a>. The books behind the chapters are in the <a href="#/references">references</a>.</p>
     </main>
 
     <div id="chapter-page" class="chapter-page" hidden>
@@ -58,10 +80,10 @@
           <h1 class="visually-hidden">Sandbox</h1>
           <div id="mode-bar"></div>
           <div id="editors" class="editors"></div>
+          <p id="editor-message" class="editor-message" role="status" hidden></p>
           <div class="button-row">
-            <button id="copy-latex-button" type="button" data-text="Copy LaTeX">Copy LaTeX</button>
-            <button id="copy-link-button" type="button" data-text="Copy link">Copy link</button>
-            <button id="fractions-button" type="button" aria-pressed="false" title="Show exact fractions">Fractions</button>
+            <button id="undo-button" type="button" title="Ctrl+Z or Cmd+Z">Undo</button>
+            <button id="redo-button" type="button" title="Shift+Ctrl+Z or Shift+Cmd+Z">Redo</button>
             <button id="reset-button" type="button">Reset</button>
           </div>
           <div class="preset-row">
@@ -79,29 +101,24 @@
           </section>
 
           <section>
-            <h2>What <span data-math="A"></span> does</h2>
-            <p id="explanation-summary" class="summary"></p>
-            <ul id="explanation-details" class="details"></ul>
-            <ul id="badges" class="badges"></ul>
-          </section>
-
-          <section id="rotation-section">
-            <h2><label for="rotation-slider">Rotate</label></h2>
-            <div class="slider-row">
-              <input id="rotation-slider" type="range" min="0" max="360" step="1" value="0">
-              <output id="rotation-value" for="rotation-slider"></output>
+            <div id="explanation">
+              <h2>What <span id="subject-name"></span> does</h2>
+              <p id="explanation-summary" class="summary"></p>
+              <ul id="explanation-details" class="details"></ul>
             </div>
+            <ul id="main-badges" class="badges"></ul>
+            <p id="condition-note" class="hint" hidden></p>
           </section>
 
-          <details class="card" open>
+          <details id="determinant-card" class="card">
             <summary>Determinant</summary>
             <div id="determinant-formula" class="determinant-formula" role="math"></div>
           </details>
-          <details id="subspaces-card" class="card" open>
+          <details id="subspaces-card" class="card">
             <summary>Rank and subspaces</summary>
             <ul class="facts"></ul>
           </details>
-          <details id="eigen-card" class="card" open>
+          <details id="eigen-card" class="card">
             <summary>Eigenvalues</summary>
             <ul class="facts"></ul>
           </details>
@@ -109,29 +126,50 @@
             <summary>Singular values</summary>
             <ul class="facts"></ul>
           </details>
-
-          <p class="hint">Decimals are rounded to two places. Numbers without a simple fraction always stay decimals.</p>
+          <details id="properties-card" class="card">
+            <summary>More properties</summary>
+            <ul id="more-badges" class="badges"></ul>
+          </details>
+          <details id="rotation-card" class="card">
+            <summary>Rotate</summary>
+            <div class="slider-row">
+              <input id="rotation-slider" type="range" min="0" max="360" step="1" value="0" aria-label="Rotation in degrees">
+              <output id="rotation-value" for="rotation-slider"></output>
+            </div>
+          </details>
+          <details id="share-card" class="card">
+            <summary>Fractions and sharing</summary>
+            <div class="button-row">
+              <button id="fractions-button" type="button" aria-pressed="false">Fractions</button>
+              <button id="copy-latex-button" type="button" data-text="Copy LaTeX">Copy LaTeX</button>
+              <button id="copy-link-button" type="button" data-text="Copy link">Copy link</button>
+            </div>
+            <p class="hint">Numbers with up to 10 digits are exact. Longer results are rounded and marked with ≈.</p>
+          </details>
         </div>
       </aside>
 
       <main id="canvas-area" class="canvas-area">
-        <canvas id="grid-canvas">Your browser does not support the canvas element.</canvas>
+        <div id="canvas-frame" class="canvas-frame">
+          <canvas id="grid-canvas">Your browser does not support the canvas element.</canvas>
+          <p id="canvas-status" class="canvas-status" role="status" hidden></p>
+        </div>
 
-        <p id="canvas-status" class="canvas-status" role="status" hidden></p>
-
-        <details class="layers">
-          <summary>Layers</summary>
-          <label class="checkbox-row"><input type="checkbox" data-layer="grid"><span>Moved grid</span></label>
-          <label class="checkbox-row"><input type="checkbox" data-layer="area"><span>Determinant area</span></label>
-          <label class="checkbox-row"><input type="checkbox" data-layer="testVector"><span><span data-math="\mathbf{x}"></span> and its image</span></label>
-          <label class="checkbox-row"><input type="checkbox" data-layer="circle"><span>Unit circle</span></label>
-          <label class="checkbox-row"><input type="checkbox" data-layer="eigenvectors"><span>Eigenvector lines</span></label>
-          <label class="checkbox-row"><input type="checkbox" data-layer="subspaces"><span>Column and null space</span></label>
-        </details>
-        <div class="zoom-buttons">
-          <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
-          <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
-          <button id="reset-view-button" type="button" aria-label="Reset the view" title="Reset the view">1:1</button>
+        <div class="canvas-tools">
+          <details class="layers">
+            <summary>Layers</summary>
+            <label class="checkbox-row"><input type="checkbox" data-layer="grid"><span>Moved grid</span></label>
+            <label class="checkbox-row"><input type="checkbox" data-layer="area"><span>Determinant area</span></label>
+            <label class="checkbox-row"><input type="checkbox" data-layer="testVector"><span><span data-math="\mathbf{x}"></span> and its image</span></label>
+            <label class="checkbox-row"><input type="checkbox" data-layer="circle"><span>Unit circle</span></label>
+            <label class="checkbox-row"><input type="checkbox" data-layer="eigenvectors"><span>Eigenvector lines</span></label>
+            <label class="checkbox-row"><input type="checkbox" data-layer="subspaces"><span>Column and null space</span></label>
+          </details>
+          <div class="zoom-buttons">
+            <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+            <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+            <button id="fit-button" type="button" title="Show all arrows">Fit</button>
+          </div>
         </div>
         <div id="playback" class="playback">
           <button id="play-button" type="button">Play</button>

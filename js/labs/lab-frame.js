@@ -4,6 +4,7 @@ import { createSandboxAddress } from "../sandbox/link.js";
 import { createMenu } from "../menu.js";
 import { finishAnimations } from "../motion.js";
 import { renderTextWithMath, showSentences } from "../math-text.js";
+import { speakText } from "../spoken-math.js";
 
 function addElement(parent, tagName, className) {
   const element = document.createElement(tagName);
@@ -20,7 +21,7 @@ export function createLabFrame(title, instructions) {
   element.className = "lab";
 
   addElement(element, "p", "lab-kicker").textContent = "Interactive lab";
-  addElement(element, "h3", "lab-title").textContent = title;
+  renderTextWithMath(addElement(element, "h3", "lab-title"), title);
   renderTextWithMath(addElement(element, "p", "hint"), instructions);
 
   return {
@@ -34,7 +35,10 @@ export function createLabFrame(title, instructions) {
 export function addButton(frame, label, onClick) {
   const button = addElement(frame.controls, "button", "");
   button.type = "button";
-  button.textContent = label;
+  renderTextWithMath(button, label);
+  if (label.includes("$")) {
+    button.setAttribute("aria-label", speakText(label));
+  }
   button.addEventListener("click", () => {
     finishAnimations();
     onClick();
@@ -55,6 +59,7 @@ export function addSlider(frame, options) {
   input.max = options.max;
   input.step = options.step;
   input.value = options.value;
+  input.setAttribute("aria-label", speakText(options.label));
 
   const output = addElement(label, "output", "");
   output.textContent = input.value;
@@ -77,7 +82,7 @@ export function addChoice(frame, labelText, choices, onChoose) {
   const box = addElement(frame.controls, "div", "lab-choice");
   renderTextWithMath(addElement(box, "span", ""), labelText);
   createMenu(box, {
-    label: labelText.replaceAll("$", ""),
+    label: speakText(labelText),
     groups: [{ choices: choices.map((choice, index) => ({ value: index, name: choice.name })) }],
     value: 0,
     onChoose: (index) => {
@@ -92,8 +97,10 @@ export function addChoice(frame, labelText, choices, onChoose) {
  * getSandboxState returns { matrix, layers, testVector }.
  */
 export function addSandboxButton(frame, getSandboxState) {
-  const button = addButton(frame, "Open in full sandbox ↗", () => {
-    location.hash = createSandboxAddress(getSandboxState());
+  const button = addButton(frame, "Open in full sandbox", () => {
+    // js/pages/chapter-page.js writes the name of the lesson on its section.
+    const section = frame.element.closest("[data-lesson]");
+    location.hash = createSandboxAddress({ ...getSandboxState(), origin: section.dataset.lesson });
   });
   button.classList.add("sandbox-button");
 }

@@ -2,13 +2,13 @@
 
 import { calculateEigen } from "../math/eigen.js";
 import { renderTextWithMath } from "../math-text.js";
-import { multiplyMatrices } from "../math/matrix.js";
 import { calculateLabelPosition } from "../shapes.js";
 import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../math/subspaces.js";
 import { mathToScreen } from "../view.js";
 import { describeLimits } from "./handles.js";
+import { placeLabels } from "../label-places.js";
 import { listTipLabels } from "./scene.js";
-import { getCurrentMatrix, getStages, state } from "./state.js";
+import { getSubject, state } from "./state.js";
 
 // How far along a line its label sits, as a fraction of the smaller graph side.
 const EIGENVECTOR_LABEL_REACH = 0.36;
@@ -17,7 +17,7 @@ const SUBSPACE_LABEL_REACH = 0.45;
 // How far beside a line its label sits, in pixels.
 const LINE_LABEL_OFFSET = 22;
 
-const canvasArea = document.getElementById("canvas-area");
+const canvasFrame = document.getElementById("canvas-frame");
 const statusPill = document.getElementById("canvas-status");
 
 // The label elements on the graph. They are used again for every frame.
@@ -50,13 +50,7 @@ function calculateLineLabelPosition(view, direction, reach) {
  */
 function listLineLabels(view) {
   const labels = [];
-  let matrix = getCurrentMatrix();
-  let name = "A";
-  if (state.mode === "compose") {
-    const [first, second] = getStages();
-    matrix = multiplyMatrices(second, first);
-    name = state.order;
-  }
+  const { matrix, name } = getSubject();
 
   if (state.layers.eigenvectors && state.mode !== "system") {
     calculateEigen(matrix).vectors.forEach((vector, index) => {
@@ -85,18 +79,25 @@ function listLineLabels(view) {
 export function updateLabels(view) {
   const labels = listLineLabels(view);
   for (const label of listTipLabels()) {
-    labels.push({ latex: label.latex, className: label.className, pixel: calculateLabelPosition(view, label.tip) });
+    labels.push({
+      latex: label.latex,
+      className: label.className,
+      pixel: calculateLabelPosition(view, label.tip),
+      tip: mathToScreen(view, label.tip),
+    });
   }
+  const places = placeLabels(labels);
 
   while (labelElements.length < labels.length) {
     const element = document.createElement("span");
-    canvasArea.append(element);
+    canvasFrame.append(element);
     labelElements.push(element);
   }
   labelElements.forEach((element, index) => {
     element.hidden = true;
     if (index < labels.length) {
-      const { latex, className, pixel } = labels[index];
+      const { latex, className } = labels[index];
+      const pixel = places[index];
       const isVisible = pixel.x > 0 && pixel.x < view.width && pixel.y > 0 && pixel.y < view.height;
       element.hidden = !isVisible;
       element.className = "graph-label " + className;

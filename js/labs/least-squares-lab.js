@@ -2,8 +2,8 @@
 
 import { COLORS } from "../colors.js";
 import { interpolateVectors } from "../math/vector.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { invertMatrix, transformPoint } from "../math/matrix.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
+import { fitLine } from "../math/orthogonality.js";
 import { animate, GLIDE_DURATION } from "../motion.js";
 import { addLineToPath, drawHandle, strokePath } from "../shapes.js";
 import { mathToScreen } from "../view.js";
@@ -19,32 +19,6 @@ const START_POINTS = [
 ];
 const POINT_RADIUS = 6;
 
-/**
- * Finds the line y = intercept + slope * x with the smallest sum of squared
- * vertical errors. The rows of A are (1, x), and b holds the y values.
- */
-function fitLine(points) {
-  let sumX = 0;
-  let sumY = 0;
-  let sumXX = 0;
-  let sumXY = 0;
-  for (const point of points) {
-    sumX = sumX + point.x;
-    sumY = sumY + point.y;
-    sumXX = sumXX + point.x * point.x;
-    sumXY = sumXY + point.x * point.y;
-  }
-
-  const normalMatrix = { a: points.length, b: sumX, c: sumX, d: sumXX };
-  const rightSide = { x: sumY, y: sumXY };
-  const inverse = invertMatrix(normalMatrix);
-  if (inverse === null) {
-    return { normalMatrix, rightSide, line: null };
-  }
-  const solution = transformPoint(inverse, rightSide);
-  return { normalMatrix, rightSide, line: { intercept: solution.x, slope: solution.y } };
-}
-
 export function createLeastSquaresLab() {
   const frame = createLabFrame(
     "The best line through the data",
@@ -59,6 +33,7 @@ export function createLeastSquaresLab() {
     center: { x: 3, y: 2.6 },
     getHandles: () =>
       points.map((point, index) => ({
+        title: "Data point " + (index + 1),
         point: point,
         move: (newPoint) => {
           points = points.map((oldPoint, position) => {

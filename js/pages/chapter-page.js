@@ -1,10 +1,11 @@
 // One chapter as a readable page, with an outline, labs and proofs.
 
 import { isCheckpointSolved, listCheckpoints } from "../chapters/checkpoints.js";
-import { CHAPTERS, collectCourses, findChapter, PARTS } from "../chapters/index.js";
-import { createCourseMenu, createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
-import { LABS } from "../labs/index.js";
-import { renderFormula } from "../math-text.js";
+import { CHAPTERS, collectCourses, findChapter, listPrerequisites, PARTS } from "../chapters/index.js";
+import { createCourseMenu } from "../course-menu.js";
+import { createCourseTags, describeOtherCourses, getTrackName, isInTrack } from "../course-track.js";
+import { TOPICS } from "../practice/topics.js";
+import { addBlock } from "./chapter-blocks.js";
 import { addCheckpointCard } from "./checkpoint-card.js";
 import { addElement, addLink } from "./elements.js";
 import { BOOKS } from "./sources.js";
@@ -16,58 +17,63 @@ const article = document.getElementById("chapter-article");
 // does not rebuild the labs and lose their state.
 let shownChapter = null;
 
-function addProof(parent, steps) {
-  if (steps.length === 0) {
+/**
+ * Lists the sections that should be read first.
+ */
+function addPrerequisites(parent, section) {
+  const places = listPrerequisites(section);
+  if (places.length === 0) {
     return;
   }
-  const details = addElement(parent, "details", "proof");
-  addElement(details, "summary", "", "Proof");
-  const list = addElement(details, "ol");
-  for (const step of steps) {
-    addElement(list, "li", "", step);
-  }
-}
-
-/**
- * Adds one block of a chapter. js/chapters/blocks.js describes the types.
- */
-function addBlock(parent, block) {
-  if (block.type === "paragraph") {
-    addElement(parent, "p", "", block.text);
-  } else if (block.type === "formula") {
-    renderFormula(addElement(parent, "div", "formula-block"), block.latex, true);
-  } else if (block.type === "theorem") {
-    const box = addElement(parent, "div", "theorem");
-    addElement(box, "h3", "", block.title);
-    addElement(box, "p", "", block.statement);
-    addProof(box, block.proof);
-  } else if (block.type === "example") {
-    const box = addElement(parent, "div", "example");
-    addElement(box, "h3", "", "Example: " + block.title);
-    for (const step of block.steps) {
-      addElement(box, "p", "", step);
+  const line = addElement(parent, "p", "hint", "Builds on: ");
+  places.forEach((place, index) => {
+    if (index > 0) {
+      line.append(", ");
     }
-  } else if (block.type === "mistake") {
-    const box = addElement(parent, "div", "mistake");
-    addElement(box, "h3", "", "Common mistake");
-    addElement(box, "p", "", block.text);
-  } else if (block.type === "question") {
-    const details = addElement(parent, "details", "question");
-    addElement(details, "summary", "", block.text);
-    addElement(details, "p", "", block.answer);
-  } else if (block.type === "lab") {
-    parent.append(LABS[block.name]());
+    addLink(line, "", place.section.title, "#/chapters/" + place.chapter.slug + "/" + place.section.id);
+  });
+}
+
+/**
+ * Returns the sections of the chosen course in this chapter that build on
+ * the given one.
+ */
+function listDependents(chapter, section) {
+  return chapter.sections.filter((other) => {
+    return isInTrack(other.courses) && listPrerequisites(other).some((place) => place.section === section);
+  });
+}
+
+/**
+ * Links to the practice topics of a section.
+ */
+function addPracticeLinks(parent, chapter, section) {
+  const topics = TOPICS.filter((topic) => {
+    return topic.places.some(([slug, sectionId]) => slug === chapter.slug && sectionId === section.id);
+  });
+  if (topics.length === 0) {
+    return;
+  }
+  const box = addElement(parent, "nav", "section-practice");
+  box.setAttribute("aria-label", "Practice for " + section.title);
+  addElement(box, "p", "", "Practice this");
+  const list = addElement(box, "ul");
+  for (const topic of topics) {
+    addLink(addElement(list, "li"), "", topic.title, "#/practice/" + topic.id);
   }
 }
 
 /**
- * Adds a section. Sections outside the chosen course start closed.
+ * Adds a section. Sections outside the chosen course start closed, unless
+ * another section of the course needs them.
  */
-function addSection(section, checkpoints, onSolved) {
+function addSection(chapter, section, checkpoints, onSolved) {
   const element = addElement(article, "section", "chapter-section");
   element.id = "section-" + section.id;
+  element.dataset.lesson = chapter.slug + "/" + section.id;
   addElement(element, "h2", "", section.title);
   element.append(createCourseTags(section.courses));
+  addPrerequisites(element, section);
 
   const content = document.createElement("div");
   content.className = "section-content";
@@ -80,10 +86,18 @@ function addSection(section, checkpoints, onSolved) {
         addCheckpointCard(content, entry, "Pause and check", onSolved);
       }
     }
+    addPracticeLinks(content, chapter, section);
     element.append(content);
   };
 
   if (isInTrack(section.courses)) {
+    addContent();
+    return;
+  }
+  const dependents = listDependents(chapter, section);
+  if (dependents.length > 0) {
+    const names = dependents.map((other) => "\u201c" + other.title + "\u201d").join(" and ");
+    addElement(element, "p", "hint", "The catalogue does not name this topic for " + getTrackName() + ", but " + names + " needs it.");
     addContent();
     return;
   }
@@ -153,7 +167,7 @@ function showOutline(chapter) {
   for (const section of chapter.sections) {
     const item = addElement(list, "li");
     addLink(item, "", section.title, "#/chapters/" + chapter.slug + "/" + section.id);
-    if (!isInTrack(section.courses)) {
+    if (!isInTrack(section.courses) && listDependents(chapter, section).length === 0) {
       item.classList.add("is-outside-track");
     }
   }
@@ -185,7 +199,7 @@ function buildChapter(chapter) {
   showProgress();
 
   for (const section of chapter.sections) {
-    addSection(section, listCheckpoints(chapter), showProgress);
+    addSection(chapter, section, listCheckpoints(chapter), showProgress);
   }
   addSynthesis(checkpoints, showProgress);
   addReferences(chapter);

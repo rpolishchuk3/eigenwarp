@@ -32,6 +32,7 @@ export const ORTHOGONALITY = {
       id: "gram-schmidt",
       title: "Gram-Schmidt and QR",
       courses: ["102", "126", "225", "227"],
+      uses: ["orthogonality/dot-products"],
       blocks: [
         paragraph(r`Gram-Schmidt turns any basis into an orthonormal one, where all vectors have length 1 and are perpendicular to each other. It has one idea: from each new vector, subtract its projections on the vectors you already have.`),
         lab("gram-schmidt"),
@@ -48,6 +49,7 @@ export const ORTHOGONALITY = {
       id: "projections",
       title: "Projections onto subspaces",
       courses: ["126", "225", "227"],
+      uses: ["orthogonality/gram-schmidt", "transformations/matrix-arithmetic"],
       blocks: [
         paragraph(r`With an orthogonal basis $\mathbf{u}_1, \dots, \mathbf{u}_k$ of $W$, you can project onto each basis vector and add the results. No system has to be solved.`),
         formula(r`\mathrm{proj}_W(\mathbf{v}) = \frac{\mathbf{v} \cdot \mathbf{u}_1}{\mathbf{u}_1 \cdot \mathbf{u}_1}\mathbf{u}_1 + \cdots + \frac{\mathbf{v} \cdot \mathbf{u}_k}{\mathbf{u}_k \cdot \mathbf{u}_k}\mathbf{u}_k`),
@@ -71,6 +73,7 @@ export const ORTHOGONALITY = {
       id: "least-squares",
       title: "Least squares and the normal equations",
       courses: ["225"],
+      uses: ["orthogonality/projections"],
       blocks: [
         paragraph(r`Real data rarely fits a model exactly. Five measurements and a line with two unknowns give five equations, and usually no solution. Least squares asks for the $\hat{\mathbf{x}}$ that makes the error $|\mathbf{b} - A\mathbf{x}|$ as small as possible.`),
         lab("least-squares"),

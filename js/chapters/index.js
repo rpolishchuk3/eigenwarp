@@ -43,7 +43,25 @@ export function findChapter(slug) {
  */
 export function findSection(slug, sectionId) {
   const chapter = findChapter(slug);
-  return { chapter: chapter, section: chapter.sections.find((section) => section.id === sectionId) };
+  if (!chapter) {
+    return null;
+  }
+  const section = chapter.sections.find((candidate) => candidate.id === sectionId);
+  if (!section) {
+    return null;
+  }
+  return { chapter: chapter, section: section };
+}
+
+/**
+ * Returns the sections that a section builds on, as { chapter, section }.
+ * Their names are in its list "uses".
+ */
+export function listPrerequisites(section) {
+  return (section.uses || []).map((name) => {
+    const [slug, sectionId] = name.split("/");
+    return findSection(slug, sectionId);
+  });
 }
 
 /**

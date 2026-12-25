@@ -2,6 +2,7 @@
 
 import { updateColors } from "./colors.js";
 import { connectCourseTrack } from "./course-track.js";
+import { createHandleButtons } from "./handle-buttons.js";
 import { redrawLabGraphs } from "./labs/lab-canvas.js";
 import { renderStaticFormulas } from "./math-text.js";
 import { getChapterTitle, resetChapterPage, showChapterPage } from "./pages/chapter-page.js";
@@ -11,18 +12,21 @@ import { showFaqPage } from "./pages/faq-page.js";
 import { showReferencesPage } from "./pages/references-page.js";
 import { requestRender, setRenderFunction } from "./render-loop.js";
 import { readRoute, startRouter } from "./router.js";
-import { createDeterminantFormula } from "./sandbox/determinant-formula.js";
+import { showEditorNote } from "./sandbox/editors.js";
+import { fitView, fitViewIfNeeded } from "./sandbox/fit.js";
+import { saveStep, scheduleStep } from "./sandbox/history.js";
+import { getHandles } from "./sandbox/handles.js";
 import { connectInspector, updateInspector } from "./sandbox/inspector.js";
 import { updateLabels } from "./sandbox/labels.js";
 import { connectLayerCheckboxes, updateLayerCheckboxes } from "./sandbox/layers.js";
-import { cancelAddressUpdate, loadSandboxState, scheduleAddressUpdate } from "./sandbox/link.js";
+import { cancelAddressUpdate, loadSandboxState, readStoredParameters, scheduleAddressUpdate } from "./sandbox/link.js";
 import { connectPlayback, glideFrom, updatePlaybackControls } from "./sandbox/playback.js";
-import { connectPointer } from "./sandbox/pointer.js";
+import { connectPointer, getSnapStep } from "./sandbox/pointer.js";
 import { drawScene } from "./sandbox/scene.js";
-import { getCurrentMatrix, getDrawnMatrix, state } from "./sandbox/state.js";
-import { connectWorkbench, forgetPreset, updatePresets, updateWorkbench } from "./sandbox/workbench.js";
+import { getDrawnMatrix, state } from "./sandbox/state.js";
+import { connectWorkbench, forgetPreset, handleUndoKeys, updatePresets, updateWorkbench } from "./sandbox/workbench.js";
 import { connectThemeMenu } from "./theme-menu.js";
-import { createView, resetView, zoomView } from "./view.js";
+import { createView, zoomView } from "./view.js";
 
 const BUTTON_ZOOM_FACTOR = 1.25;
 
@@ -30,9 +34,17 @@ const canvas = document.getElementById("grid-canvas");
 const context = canvas.getContext("2d");
 const view = createView(canvas.clientWidth, canvas.clientHeight);
 
-// Keep the axis numbers clear of the zoom buttons and the Play bar.
+// Keep the numbers and arrows clear of the zoom buttons and the Play bar.
+const TOOLS_WIDTH = 64;
 const PLAY_BAR_HEIGHT = 68;
-view.coveredWidth = 56;
+
+// The width at which css/style.css moves both out of the graph.
+const narrowScreenQuery = window.matchMedia("(max-width: 700px)");
+
+const updateHandleButtons = createHandleButtons(document.getElementById("canvas-frame"), listMovableHandles, getSnapStep);
+
+// The numbers of the last visit come back only the first time.
+let hasOpenedSandbox = false;
 
 // The six pages. Only one is visible at a time.
 const PAGES = {
@@ -45,6 +57,19 @@ const PAGES = {
 };
 
 /**
+ * Returns the arrow tips for the keyboard. Moving one draws the graph again.
+ */
+function listMovableHandles() {
+  return getHandles().map((handle) => ({
+    ...handle,
+    move: (point) => {
+      handle.move(point);
+      requestRender();
+    },
+  }));
+}
+
+/**
  * Redraws the graph and updates the panel to match the state.
  */
 function render() {
@@ -53,19 +78,26 @@ function render() {
     return;
   }
 
-  // The Play bar is hidden in the modes without an animation.
+  // On phones nothing covers the graph. The Play bar is also hidden in the
+  // modes without an animation.
+  view.coveredWidth = 0;
   view.coveredHeight = 0;
-  if (state.mode === "map" || state.mode === "compose") {
-    view.coveredHeight = PLAY_BAR_HEIGHT;
+  if (!narrowScreenQuery.matches) {
+    view.coveredWidth = TOOLS_WIDTH;
+    if (state.mode === "map" || state.mode === "compose") {
+      view.coveredHeight = PLAY_BAR_HEIGHT;
+    }
   }
 
   drawScene(context, view);
   updateLabels(view);
+  updateHandleButtons(view);
   updatePlaybackControls();
   updateLayerCheckboxes();
   updateWorkbench();
-  updateInspector(getCurrentMatrix());
+  updateInspector();
   scheduleAddressUpdate();
+  scheduleStep(requestRender);
 }
 
 /**
@@ -92,6 +124,7 @@ function handleResize() {
   if (!PAGES.sandbox.hidden) {
     resizeCanvas();
     render();
+    fitGraphIfNeeded();
   }
 }
 
@@ -99,16 +132,18 @@ function handleResize() {
  * Zooms around the centre of the canvas, for the zoom buttons.
  */
 function zoomAtCenter(zoomFactor) {
+  view.isAutomatic = false;
   zoomView(view, zoomFactor, { x: view.width / 2, y: view.height / 2 });
   requestRender();
 }
 
 /**
- * Goes back to the starting view and keeps the matrix.
+ * Shows all arrows after something other than a drag changed them.
  */
-function handleViewReset() {
-  resetView(view);
-  requestRender();
+function fitGraphIfNeeded() {
+  if (!PAGES.sandbox.hidden) {
+    fitViewIfNeeded(view);
+  }
 }
 
 /**
@@ -143,6 +178,19 @@ function showPage(name, title) {
 }
 
 /**
+ * Brings back the numbers of the last visit. Returns a note about it, or null
+ * when there was no earlier visit.
+ */
+function restoreLastVisit() {
+  const parameters = readStoredParameters();
+  if (parameters === null) {
+    return null;
+  }
+  loadSandboxState(parameters);
+  return "These are your numbers from the last visit. Press Reset to start fresh.";
+}
+
+/**
  * Shows the page for an address from js/router.js.
  */
 function showRoute({ names, parameters }) {
@@ -151,10 +199,24 @@ function showRoute({ names, parameters }) {
 
   if (pageName === "sandbox") {
     const oldMatrix = getDrawnMatrix();
-    loadSandboxState(parameters);
+    let note = null;
+    if (!hasOpenedSandbox && !parameters.has("a")) {
+      note = restoreLastVisit();
+    }
+    hasOpenedSandbox = true;
+    const unreadNames = loadSandboxState(parameters);
+
+    // The numbers of the link are the first thing that undo can go back to.
+    saveStep();
     if (parameters.has("a")) {
       forgetPreset();
       glideFrom(oldMatrix);
+    }
+    if (unreadNames.length > 0) {
+      note = "This link has numbers for " + unreadNames.join(", ") + " that the sandbox cannot use. The old numbers are still shown.";
+    }
+    if (note !== null) {
+      showEditorNote(note);
     }
     showPage("sandbox", "Sandbox");
 
@@ -223,11 +285,10 @@ function handleTrackChange() {
 
 setRenderFunction(render);
 renderStaticFormulas();
-createDeterminantFormula();
 
 connectCourseTrack(handleTrackChange);
 connectThemeMenu();
-connectWorkbench(handleViewReset);
+connectWorkbench(fitGraphIfNeeded);
 connectInspector();
 connectLayerCheckboxes();
 connectPlayback();
@@ -235,7 +296,18 @@ connectPointer(canvas, view);
 
 document.getElementById("zoom-in-button").addEventListener("click", () => zoomAtCenter(BUTTON_ZOOM_FACTOR));
 document.getElementById("zoom-out-button").addEventListener("click", () => zoomAtCenter(1 / BUTTON_ZOOM_FACTOR));
-document.getElementById("reset-view-button").addEventListener("click", handleViewReset);
+document.getElementById("fit-button").addEventListener("click", () => fitView(view));
+
+// After a click on the graph the whole page has the focus, so listen there.
+document.addEventListener("keydown", (event) => {
+  if (!PAGES.sandbox.hidden) {
+    handleUndoKeys(event);
+  }
+});
+
+// Typed numbers can move an arrow out of the graph.
+document.getElementById("editors").addEventListener("change", fitGraphIfNeeded);
+document.getElementById("mode-options").addEventListener("click", fitGraphIfNeeded);
 window.addEventListener("resize", handleResize);
 window.addEventListener("themechange", handleThemeChange);
 

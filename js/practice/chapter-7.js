@@ -56,6 +56,7 @@ function createFormMatrixProblem() {
     prompt: [r`Find the symmetric matrix $A$ with $\mathbf{x}^TA\mathbf{x} = ${sumLatex([a, b, c], ["x^2", "xy", "y^2"])}$.`],
     fields: [matrixField("$A =$")],
     solution: [matrix],
+    mistakes: [{ values: [[[a, b], [b, c]]], text: r`The factor of $xy$ is shared by two entries, so each gets half of it.` }],
     check: ([value]) => areMatricesEqual(value, matrix),
     hint: r`The $xy$ term is shared equally between the two entries off the diagonal.`,
     steps: [
@@ -139,6 +140,10 @@ function createSingularValueProblem() {
     prompt: [r`Find the singular values of $A = ${matrixLatex(matrix)}$, the larger one first.`],
     fields: [numberField(r`$\sigma_1 =$`), numberField(r`$\sigma_2 =$`)],
     solution: values,
+    mistakes: [
+      { values: [values[0] * values[0], values[1] * values[1]], text: r`These are the eigenvalues of $A^TA$. Take the square roots.` },
+      { values: [values[1], values[0]], text: "Both numbers are right. The larger one comes first." },
+    ],
     check: (answer) => areVectorsEqual(answer, values),
     hint: r`They are the square roots of the eigenvalues of $A^TA$.`,
     steps: [

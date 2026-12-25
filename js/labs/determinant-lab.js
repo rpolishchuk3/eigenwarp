@@ -2,8 +2,9 @@
 
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
-import { createMatrixLatex, formatNumber, renderTextWithMath } from "../math-text.js";
-import { calculateDeterminant, isClose } from "../math/matrix.js";
+import { renderTextWithMath } from "../math-text.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
+import { calculateDeterminant, isSingular } from "../math/matrix.js";
 import { drawUnitSquare } from "../overlays.js";
 import { drawArrow, drawHandle } from "../shapes.js";
 import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
@@ -50,8 +51,8 @@ export function createDeterminantLab() {
     description: "Two columns and the parallelogram between them, with its area.",
     visibleUnits: 8,
     getHandles: () => [
-      { point: { x: matrix.a, y: matrix.c }, move: (point) => dragTo({ ...matrix, a: point.x, c: point.y }) },
-      { point: { x: matrix.b, y: matrix.d }, move: (point) => dragTo({ ...matrix, b: point.x, d: point.y }) },
+      { title: "Column 1", point: { x: matrix.a, y: matrix.c }, move: (point) => dragTo({ ...matrix, a: point.x, c: point.y }) },
+      { title: "Column 2", point: { x: matrix.b, y: matrix.d }, move: (point) => dragTo({ ...matrix, b: point.x, d: point.y }) },
     ],
     getLabels: () => [
       { latex: "\\mathbf{a}_1", className: "i-hat-value", point: { x: matrix.a, y: matrix.c } },
@@ -86,9 +87,9 @@ export function createDeterminantLab() {
   const checkChallenge = addChallenge(frame, {
     prompt: "Make the determinant 0 without making either column zero.",
     isComplete: () => {
-      const isFirstZero = isClose(matrix.a, 0) && isClose(matrix.c, 0);
-      const isSecondZero = isClose(matrix.b, 0) && isClose(matrix.d, 0);
-      return isClose(calculateDeterminant(matrix), 0) && !isFirstZero && !isSecondZero;
+      const isFirstZero = matrix.a === 0 && matrix.c === 0;
+      const isSecondZero = matrix.b === 0 && matrix.d === 0;
+      return isSingular(matrix) && !isFirstZero && !isSecondZero;
     },
     success: "The columns are dependent, so the parallelogram is flat and has no area.",
   });

@@ -55,6 +55,7 @@ export const VECTOR_SPACES = {
       id: "coordinates",
       title: "Coordinates as translators",
       courses: ["127", "225", "227"],
+      uses: ["transformations/linear-maps"],
       blocks: [
         paragraph(r`A basis $\mathcal{B} = (\mathbf{b}_1, \dots, \mathbf{b}_n)$ translates vectors into lists of numbers. If $\mathbf{v} = c_1\mathbf{b}_1 + \cdots + c_n\mathbf{b}_n$, then $[\mathbf{v}]_{\mathcal{B}} = (c_1, \dots, c_n)$.`),
         paragraph(r`The translation respects sums and multiples, and nothing is lost. So any question about independence, span or dimension can be answered with the lists. This is why every $n$-dimensional real space behaves like $\mathbb{R}^n$.`),
@@ -79,6 +80,7 @@ export const VECTOR_SPACES = {
       id: "change-of-basis",
       title: "Change of basis",
       courses: ["225", "227"],
+      uses: ["vector-spaces/coordinates", "transformations/inverses"],
       blocks: [
         paragraph(r`A vector is not its coordinates. Coordinates are an address, and the address depends on the basis. If the basis vectors are the columns of $P$, then $\mathbf{v} = P[\mathbf{v}]_{\mathcal{B}}$, so $[\mathbf{v}]_{\mathcal{B}} = P^{-1}\mathbf{v}$.`),
         lab("change-of-basis"),

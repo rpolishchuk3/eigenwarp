@@ -1,29 +1,51 @@
 // The parts of a practice question: its text, the answer fields, and the
 // solution.
+//
+// Every answer field gives { value, exactValue } when it is filled in. While
+// it is not, it gives { problem } with a sentence that says what is missing.
 
 import { findSection } from "../chapters/index.js";
-import { convertFractionToNumber, parseFraction } from "../math/fraction.js";
+import { readNumber } from "../math/number-input.js";
 import { renderFormula } from "../math-text.js";
+import { PRECISION_RULE, undoRounding } from "../practice/answers.js";
 import { createSandboxAddress } from "../sandbox/link.js";
 import { addButton, addElement, addLink } from "./elements.js";
 
 /**
- * Reads one number box. Returns null and marks the box if it is not a number.
+ * Reads one number box, and marks it if the text in it is not a number.
  */
 function readInput(input) {
-  const fraction = parseFraction(input.value.replace("\u2212", "-"));
-  input.classList.toggle("is-invalid", fraction === null);
-  if (fraction === null) {
-    return null;
+  const result = readNumber(input.value);
+  if (result.problem) {
+    input.setAttribute("aria-invalid", "true");
+    if (input.value.trim() === "") {
+      return { problem: "Fill in every box first. The empty ones are marked." };
+    }
+    return { problem: result.problem };
   }
-  return convertFractionToNumber(fraction);
+  input.removeAttribute("aria-invalid");
+  return { value: result.value, exactValue: undoRounding(result.value, input.value) };
+}
+
+/**
+ * Joins the results of several boxes. The first problem stands for all.
+ */
+function joinResults(results) {
+  const failure = results.find((result) => result.problem);
+  if (failure) {
+    return failure;
+  }
+  return {
+    value: results.map((result) => result.value),
+    exactValue: results.map((result) => result.exactValue),
+  };
 }
 
 function createInput(parent, label) {
   const input = addElement(parent, "input", "answer-input");
   input.type = "text";
   input.autocomplete = "off";
-  input.maxLength = 12;
+  input.maxLength = 24;
   input.setAttribute("aria-label", label);
   return input;
 }
@@ -44,14 +66,11 @@ function addMatrixInputs(parent, field) {
   }
 
   return () => {
-    const values = rows.map((inputs) => inputs.map(readInput));
-    if (values.flat().includes(null)) {
-      return null;
-    }
+    // A vector has one box in each row, so its rows are plain numbers.
     if (field.type === "vector") {
-      return values.map((row) => row[0]);
+      return joinResults(rows.map((inputs) => readInput(inputs[0])));
     }
-    return values;
+    return joinResults(rows.map((inputs) => joinResults(inputs.map(readInput))));
   };
 }
 
@@ -70,7 +89,12 @@ function addChoices(parent, field) {
     })
   );
   buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
-  return () => chosenIndex;
+  return () => {
+    if (chosenIndex === null) {
+      return { problem: "Choose one of the options first." };
+    }
+    return { value: chosenIndex, exactValue: chosenIndex };
+  };
 }
 
 /**
@@ -114,12 +138,11 @@ function addOrderList(parent, field) {
   }
 
   show();
-  return () => [...order];
+  return () => ({ value: [...order], exactValue: [...order] });
 }
 
 /**
- * Adds one answer field and returns a function that reads its value. The
- * value is null while the field is not filled in.
+ * Adds one answer field and returns a function that reads it.
  */
 function addField(parent, field) {
   const row = addElement(parent, "div", "answer-field");
@@ -141,8 +164,8 @@ function addField(parent, field) {
 
 /**
  * Adds the question and its answer fields. onSubmit runs when the user
- * presses Enter in a box. Returns a function that reads all answers, or gives
- * null while some are missing.
+ * presses Enter in a box. Returns a function that reads all answers. It gives
+ * { values, exactValues }, or { problem } while something is missing.
  */
 export function addQuestion(parent, problem, onSubmit) {
   for (const sentence of problem.prompt) {
@@ -155,7 +178,7 @@ export function addQuestion(parent, problem, onSubmit) {
   const answers = addElement(parent, "div", "answer-fields");
   const readers = problem.fields.map((field) => addField(answers, field));
   if (problem.fields.some((field) => field.type !== "choice" && field.type !== "order")) {
-    addElement(parent, "p", "hint", "Whole numbers, decimals and fractions such as -3/2 all work.");
+    addElement(parent, "p", "hint", PRECISION_RULE);
   }
   answers.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
@@ -164,11 +187,11 @@ export function addQuestion(parent, problem, onSubmit) {
   });
 
   return () => {
-    const values = readers.map((read) => read());
-    if (values.includes(null)) {
-      return null;
+    const result = joinResults(readers.map((read) => read()));
+    if (result.problem) {
+      return result;
     }
-    return values;
+    return { values: result.value, exactValues: result.exactValue };
   };
 }
 
@@ -184,9 +207,9 @@ export function addSolution(parent, problem) {
 /**
  * Adds the links to the sandbox and to the chapter.
  */
-export function addProblemLinks(parent, problem) {
+export function addProblemLinks(parent, problem, topicId) {
   if (problem.sandbox !== null) {
-    addLink(parent, "button", "Visualize in Sandbox ↗", createSandboxAddress(problem.sandbox));
+    addLink(parent, "button", "Visualize in Sandbox", createSandboxAddress({ ...problem.sandbox, origin: "practice/" + topicId }));
   }
   const { chapter, section } = findSection(problem.place[0], problem.place[1]);
   addLink(parent, "button", "Read: " + section.title, "#/chapters/" + chapter.slug + "/" + section.id);

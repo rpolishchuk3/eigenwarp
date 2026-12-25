@@ -4,7 +4,8 @@ import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
 import { addLabCanvas, glideMatrix } from "../labs/lab-canvas.js";
 import { calculateDeterminant } from "../math/matrix.js";
-import { createMatrixLatex, formatNumber, renderTextWithMath } from "../math-text.js";
+import { renderTextWithMath } from "../math-text.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
 import { finishAnimations } from "../motion.js";
 import { drawUnitSquare } from "../overlays.js";
 import { createSandboxAddress } from "../sandbox/link.js";
@@ -46,8 +47,8 @@ export function addHomeDemo(parent) {
     description: "The images of i-hat and j-hat, the moved grid and the area between them.",
     visibleUnits: 6,
     getHandles: () => [
-      { point: { x: matrix.a, y: matrix.c }, move: (point) => showMatrix({ ...matrix, a: point.x, c: point.y }) },
-      { point: { x: matrix.b, y: matrix.d }, move: (point) => showMatrix({ ...matrix, b: point.x, d: point.y }) },
+      { title: "Arrow i-hat", point: { x: matrix.a, y: matrix.c }, move: (point) => showMatrix({ ...matrix, a: point.x, c: point.y }) },
+      { title: "Arrow j-hat", point: { x: matrix.b, y: matrix.d }, move: (point) => showMatrix({ ...matrix, b: point.x, d: point.y }) },
     ],
     getLabels: () => [
       { latex: "\\hat{\\imath}", className: "i-hat-value", point: { x: matrix.a, y: matrix.c } },
@@ -67,7 +68,7 @@ export function addHomeDemo(parent) {
 
   const buttons = addElement(parent, "div", "card-actions");
   const result = addElement(parent, "p", "home-demo-result");
-  const sandboxLink = addLink(parent, "button primary-button", "Open this in the sandbox ↗", "#/sandbox");
+  const sandboxLink = addLink(parent, "button primary-button", "Open this in the sandbox", "#/sandbox");
 
   /**
    * Shows a matrix on the graph, in the formula and in the sandbox link.

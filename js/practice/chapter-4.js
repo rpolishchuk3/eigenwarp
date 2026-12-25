@@ -66,6 +66,7 @@ function createCoordinatesProblem() {
     ],
     fields: [vectorField(r`$[\mathbf{v}]_{\mathcal{B}} =$`, 2)],
     solution: [coordinates],
+    mistakes: [{ values: [apply(basis, vector)], text: r`This is $P\mathbf{v}$. To get coordinates, solve $P[\mathbf{v}]_{\mathcal{B}} = \mathbf{v}$.` }],
     check: ([value]) => areVectorsEqual(apply(basis, value), vector),
     hint: r`Solve $P[\mathbf{v}]_{\mathcal{B}} = \mathbf{v}$, where the columns of $P$ are the basis vectors.`,
     steps: [
@@ -112,6 +113,7 @@ function createChangeMatrixProblem() {
     ],
     fields: [matrixField(r`$P_{\mathcal{C} \leftarrow \mathcal{B}} =$`)],
     solution: [answer],
+    mistakes: [{ values: [inverse2(answer)], text: r`This matrix goes the other way, from $\mathcal{C}$ to $\mathcal{B}$.` }],
     check: ([value]) => areMatricesEqual(multiply(newBasis, value), oldBasis),
     hint: r`Column $j$ holds the $\mathcal{C}$ coordinates of $\mathbf{b}_j$.`,
     steps: [
@@ -139,6 +141,7 @@ function createOperatorProblem() {
     ],
     fields: [matrixField(r`$[T]_{\mathcal{B}} =$`)],
     solution: [inner],
+    mistakes: [{ values: [multiply(multiply(basis, matrix), inverse2(basis))], text: r`This is $PAP^{-1}$. The order here is $P^{-1}AP$.` }],
     check: ([value]) => areMatricesEqual(multiply(basis, value), multiply(matrix, basis)),
     hint: r`$[T]_{\mathcal{B}} = P^{-1}AP$, where the columns of $P$ are the basis vectors.`,
     steps: [
@@ -162,6 +165,7 @@ function createSumDimensionProblem() {
     ],
     fields: [numberField(r`$\dim(U + W) =$`), numberField(r`$\dim(V / U) =$`)],
     solution: [total, quotient],
+    mistakes: [{ values: [first + second, quotient], text: "The intersection was counted twice." }],
     check: (values) => areVectorsEqual(values, [total, quotient]),
     hint: r`Adding $\dim U$ and $\dim W$ counts the intersection twice.`,
     steps: [

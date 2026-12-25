@@ -8,12 +8,13 @@ export const EIGENVALUES = {
   part: 2,
   title: "Eigenvalues, similarity and canonical forms",
   hook: r`Directions that stay in place turn a complicated map into pure scaling, or reveal a shear that no basis can remove.`,
-  facts: ["Characteristic polynomial", "Similarity and diagonalization", "Powers and complex eigenvalues", "Cayley-Hamilton", "Jordan form"],
+  facts: ["Characteristic polynomial", "Similarity and diagonalization", "Complex numbers", "Powers and complex eigenvalues", "Cayley-Hamilton", "Jordan form"],
   sections: [
     {
       id: "eigenvalues",
       title: "Eigenvectors and the characteristic polynomial",
       courses: FIRST_YEAR,
+      uses: ["determinants/signed-area"],
       blocks: [
         paragraph(r`An eigenvector of $A$ is a nonzero vector that stays on its own line: $A\mathbf{v} = \lambda\mathbf{v}$. The number $\lambda$ is its eigenvalue. It stretches the vector, shrinks it, flips it, or sends it to $\mathbf{0}$.`),
         lab("eigenvectors"),
@@ -35,6 +36,7 @@ export const EIGENVALUES = {
       title: "Similarity and diagonalization",
       courses: ["225", "227"],
       blocks: [
+        paragraph(r`$\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ looks like a mix of stretching and slanting. But along $(1, 1)$ it only stretches by 3, and along $(1, -1)$ it changes nothing. If you used these two directions as your axes, the same map would have the simple matrix $\begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$. This section shows how to change the axes.`),
         paragraph(r`Take the vectors of a new basis $\mathcal{B}$ as the columns of $P$. Then $P$ turns $\mathcal{B}$ coordinates into standard ones, and $P^{-1}$ turns them back. A map can be described in either language.`),
         theorem("The matrix of a map in a new basis", r`If $A$ is the matrix of a map in the standard basis, its matrix in the basis $\mathcal{B}$ is $P^{-1}AP$.`, [
           r`Start with the coordinates $[\mathbf{v}]_{\mathcal{B}}$. Multiplying by $P$ gives the actual vector $\mathbf{v}$.`,
@@ -49,20 +51,45 @@ export const EIGENVALUES = {
           r`Now let all eigenvalues be different, and suppose the eigenvectors were dependent. Take a relation $c_1\mathbf{v}_1 + \cdots + c_k\mathbf{v}_k = \mathbf{0}$ with as few terms as possible and all $c_i \neq 0$. Since eigenvectors are not $\mathbf{0}$, $k \geq 2$.`,
           r`Apply $A$ and subtract $\lambda_k$ times the relation. The last term cancels, and $c_1(\lambda_1 - \lambda_k)\mathbf{v}_1 + \cdots + c_{k-1}(\lambda_{k-1} - \lambda_k)\mathbf{v}_{k-1} = \mathbf{0}$ is a shorter relation with nonzero factors. That is impossible, so the eigenvectors are independent.`,
         ]),
+        example("Finding P and D", [
+          r`$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ has the eigenvalue 3 with eigenvector $(1, 1)$, and the eigenvalue 1 with eigenvector $(1, -1)$.`,
+          r`Put the eigenvectors into $P$ and the eigenvalues into $D$ in the same order: $P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$ and $D = \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$.`,
+          r`Check without an inverse: $AP = \begin{bmatrix} 3 & 1 \\ 3 & -1 \end{bmatrix} = PD$.`,
+        ]),
         mistake(r`A repeated eigenvalue does not rule out diagonalization. The identity matrix has the eigenvalue 1 repeated $n$ times, and it is already diagonal.`),
+      ],
+    },
+    {
+      id: "complex-numbers",
+      title: "Complex numbers",
+      courses: ["102", "125", "127"],
+      blocks: [
+        paragraph(r`Turn the plane by 90°, and then once more. Every arrow now points backwards. So a quarter turn is something whose square is $-1$. No real number does this, so we give it a new name, $i$.`),
+        formula(r`z = a + bi, \qquad i^2 = -1`),
+        paragraph(r`You can draw $a + bi$ as the point $(a, b)$. Adding complex numbers adds the arrows. Multiplying by $a + bi$ turns and stretches the whole plane, just like a matrix:`),
+        formula(r`(a + bi)(x + yi) = (ax - by) + (bx + ay)i \quad \longleftrightarrow \quad \begin{bmatrix} a & -b \\ b & a \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}`),
+        paragraph(r`The conjugate of $z = a + bi$ is $\overline{z} = a - bi$. The product $z\overline{z} = a^2 + b^2 = |z|^2$ is real, and $|z|$ is the length of the arrow. In polar form $z = |z|(\cos\theta + i\sin\theta)$. Multiplying complex numbers multiplies their lengths and adds their angles.`),
+        example("Multiply and divide", [
+          r`$(2 + i)(1 + 3i) = 2 + 6i + i + 3i^2 = 2 + 7i - 3 = -1 + 7i$. Treat $i$ like a variable, and then replace $i^2$ by $-1$.`,
+          r`To divide, multiply the top and the bottom by the conjugate of the bottom: $\dfrac{2 + i}{1 + 3i} = \dfrac{(2 + i)(1 - 3i)}{(1 + 3i)(1 - 3i)}$.`,
+          r`The bottom is $1 + 9 = 10$ and the top is $2 - 6i + i - 3i^2 = 5 - 5i$. The result is $\frac{1}{2} - \frac{1}{2}i$.`,
+        ]),
+        theorem("Fundamental theorem of algebra", r`Every polynomial with complex coefficients that is not constant has a complex root. So every square matrix has at least one complex eigenvalue. The proof needs calculus, so it is not given here.`),
+        mistake(r`$|3 + 4i|^2 = 3^2 + 4^2 = 25$. Do not square the $i$ as well. $3^2 + (4i)^2 = -7$ is not a length.`),
+        question(r`What is $i^{10}$?`, r`$-1$. The powers $i, -1, -i, 1$ repeat after four steps, and $10 = 4 + 4 + 2$.`),
       ],
     },
     {
       id: "powers",
       title: "Matrix powers and complex eigenvalues",
       courses: ["102", "125", "127", "225", "227"],
+      uses: ["eigenvalues/diagonalization", "eigenvalues/complex-numbers"],
       blocks: [
         paragraph(r`Taking a power of a diagonal matrix only takes powers of its entries. If $A = PDP^{-1}$, all the inner factors cancel.`),
         formula(r`A^k = (PDP^{-1})(PDP^{-1})\cdots(PDP^{-1}) = PD^kP^{-1}`),
         lab("powers"),
         paragraph(r`After many steps, the eigenvalue with the largest absolute value decides what happens. This is used to predict populations, rank web pages and test if a system is stable.`),
-        paragraph(r`A rotation by 90° leaves no real line in place, so it has no real eigenvectors. Its characteristic polynomial is $\lambda^2 + 1$, with roots $\pm i$. Complex numbers $a + bi$, with $i^2 = -1$, make sure that every polynomial has a root.`),
-        paragraph(r`The conjugate of $z = a + bi$ is $\overline{z} = a - bi$, and $z\overline{z} = a^2 + b^2 = |z|^2$. In polar form $z = |z|(\cos\theta + i\sin\theta)$. Multiplying complex numbers multiplies their lengths and adds their angles.`),
+        paragraph(r`A rotation by 90° leaves no real line in place, so it has no real eigenvectors. Its characteristic polynomial is $\lambda^2 + 1$, with roots $\pm i$. Over the complex numbers every polynomial that is not constant has a root, so every square matrix has an eigenvalue there.`),
         theorem("Complex eigenvalues come in pairs", r`If a real matrix $A$ has the eigenvalue $\lambda$ with eigenvector $\mathbf{v}$, then $\overline{\lambda}$ is an eigenvalue with eigenvector $\overline{\mathbf{v}}$.`, [
           r`Take the conjugate of both sides of $A\mathbf{v} = \lambda\mathbf{v}$. Since $A$ is real, $\overline{A} = A$, and this gives $A\overline{\mathbf{v}} = \overline{\lambda}\,\overline{\mathbf{v}}$.`,
         ]),
@@ -92,6 +119,7 @@ export const EIGENVALUES = {
       id: "jordan-form",
       title: "Defective matrices and Jordan form",
       courses: ["227"],
+      uses: ["eigenvalues/diagonalization", "eigenvalues/cayley-hamilton"],
       blocks: [
         paragraph(r`Some matrices have too few eigenvectors. They cannot be made diagonal, but over $\mathbb{C}$ they can always be brought to Jordan form. This is a matrix made of blocks, with one eigenvalue along the diagonal of each block and ones just above it.`),
         formula(r`J = \begin{bmatrix} \lambda & 1 \\ 0 & \lambda \end{bmatrix}, \qquad J^k = \begin{bmatrix} \lambda^k & k\lambda^{k-1} \\ 0 & \lambda^k \end{bmatrix}`),

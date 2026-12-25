@@ -2,11 +2,12 @@
 // arrows that should add up to b.
 
 import { COLORS } from "../colors.js";
-import { createLinearExpression, formatNumber } from "../math-text.js";
-import { isClose, transformPoint } from "../math/matrix.js";
+import { createLinearExpression, formatNumber } from "../number-format.js";
+import { transformPoint } from "../math/matrix.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
 import { calculateRank } from "../math/subspaces.js";
-import { addVectors, calculateCrossProduct, scaleVector } from "../math/vector.js";
+import { solveSystem } from "../math/system.js";
+import { addVectors, arePointsClose, isZeroVector, scaleVector } from "../math/vector.js";
 import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
@@ -18,7 +19,7 @@ const LONG_LINE_LENGTH = 100;
  */
 function drawEquationLine(context, view, a, b, right, color) {
   const squaredLength = a * a + b * b;
-  if (isClose(squaredLength, 0)) {
+  if (squaredLength === 0) {
     return;
   }
 
@@ -51,7 +52,7 @@ export function createRowColumnLab() {
     caption: "Row picture",
     description: "Two lines, one for each equation. A solution is a point on both lines.",
     visibleUnits: 13,
-    getHandles: () => [{ point: guess, move: (point) => { guess = point; update(); } }],
+    getHandles: () => [{ title: "Guess x", point: guess, move: (point) => { guess = point; update(); } }],
     getLabels: () => [{ latex: "\\mathbf{x}", className: "input-vector-value", point: guess }],
     draw: (context, view) => {
       drawEquationLine(context, view, matrix.a, matrix.b, target.x, COLORS.mutedText);
@@ -68,9 +69,9 @@ export function createRowColumnLab() {
     description: "The two columns as arrows, their combination, and the target b.",
     visibleUnits: 13,
     getHandles: () => [
-      { point: target, move: (point) => { target = point; update(); } },
-      { point: { x: matrix.a, y: matrix.c }, move: (point) => { matrix = { ...matrix, a: point.x, c: point.y }; update(); } },
-      { point: { x: matrix.b, y: matrix.d }, move: (point) => { matrix = { ...matrix, b: point.x, d: point.y }; update(); } },
+      { title: "Target b", point: target, move: (point) => { target = point; update(); } },
+      { title: "Column 1", point: { x: matrix.a, y: matrix.c }, move: (point) => { matrix = { ...matrix, a: point.x, c: point.y }; update(); } },
+      { title: "Column 2", point: { x: matrix.b, y: matrix.d }, move: (point) => { matrix = { ...matrix, b: point.x, d: point.y }; update(); } },
     ],
     getLabels: () => [
       { latex: "\\mathbf{a}_1", className: "i-hat-value", point: { x: matrix.a, y: matrix.c } },
@@ -102,17 +103,14 @@ export function createRowColumnLab() {
     if (rank === 2) {
       return "The columns point in different directions, so there is exactly one solution.";
     }
-    const isTargetZero = isClose(target.x, 0) && isClose(target.y, 0);
+    const isTargetZero = isZeroVector(target);
     if (rank === 0) {
       if (isTargetZero) {
         return "Every $\\mathbf{x}$ is a solution.";
       }
       return "$A$ sends everything to $\\mathbf{0}$, so there is no solution.";
     }
-    const isReachable =
-      isClose(calculateCrossProduct({ x: matrix.a, y: matrix.c }, target), 0) &&
-      isClose(calculateCrossProduct({ x: matrix.b, y: matrix.d }, target), 0);
-    if (isReachable) {
+    if (solveSystem(matrix, target).type === "line") {
       return "Both columns lie on one line and $\\mathbf{b}$ is on it, so there are infinitely many solutions.";
     }
     return "Both columns lie on one line and $\\mathbf{b}$ is not on it, so there is no solution.";
@@ -122,7 +120,7 @@ export function createRowColumnLab() {
     prompt: "Drag $\\mathbf{x}$ to the point where the two lines cross. What happens to $A\\mathbf{x}$ on the right?",
     isComplete: () => {
       const image = transformPoint(matrix, guess);
-      return calculateRank(matrix) === 2 && isClose(image.x, target.x) && isClose(image.y, target.y);
+      return calculateRank(matrix) === 2 && arePointsClose(image, target);
     },
     success: "$A\\mathbf{x}$ lands exactly on $\\mathbf{b}$. The crossing point and the right mix of columns are the same answer.",
   });

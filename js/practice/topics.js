@@ -9,6 +9,7 @@
 //   check      function that receives one value per field and returns true or
 //              false. It tests the math, so every correct answer counts.
 //   solution   one correct value per field
+//   mistakes   [{ values, text }] for common wrong answers, optional
 //   hint, steps
 //   sandbox    what to open in the sandbox, or null for problems outside 2D
 //   place      the section to read about it

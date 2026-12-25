@@ -11,6 +11,7 @@ import {
   inverse2,
   isMultiple,
   multiply,
+  transpose,
 } from "../math/rows.js";
 import {
   factorLatex,
@@ -24,21 +25,16 @@ import {
   toSandboxVector,
   vectorField,
 } from "./format.js";
-import { createUntil, pick, randomInteger, randomNonzero, randomVector } from "./random.js";
+import {
+  createUntil,
+  pick,
+  randomInteger,
+  randomLowerMatrix,
+  randomNonzero,
+  randomVector,
+} from "./random.js";
 
 const r = String.raw;
-
-/**
- * Returns a lower triangular matrix with ones on its diagonal. Multiplying by
- * it hides a matrix behind row operations without changing its rank.
- */
-function randomLowerMatrix() {
-  return [
-    [1, 0, 0],
-    [randomInteger(-2, 2), 1, 0],
-    [randomInteger(-2, 2), randomInteger(-2, 2), 1],
-  ];
-}
 
 function createImagesProblem() {
   const matrix = createUntil(
@@ -55,6 +51,10 @@ function createImagesProblem() {
     ],
     fields: [matrixField("$A =$")],
     solution: [matrix],
+    mistakes: [
+      { values: [transpose([firstImage, secondImage])], text: r`Your second column is $T${pointLatex(secondInput)}$. It has to be $T(0, 1)$.` },
+      { values: [transpose(matrix)], text: "The images go into the columns, not into the rows." },
+    ],
     check: ([value]) => areMatricesEqual(value, matrix),
     hint: r`You need $T(0, 1)$. Write $(0, 1)$ as a combination of the two inputs.`,
     steps: [
@@ -78,6 +78,10 @@ function createProductProblem() {
     ],
     fields: [matrixField("")],
     solution: [product],
+    mistakes: [
+      { values: [multiply(first, second)], text: r`This is $AB$, where $B$ acts first.` },
+      { values: [first.map((row, i) => row.map((entry, j) => entry * second[i][j]))], text: "Do not multiply matching entries. Each entry of a product is a row times a column." },
+    ],
     check: ([value]) => areMatricesEqual(value, product),
     hint: r`The matrix that acts first stands on the right, next to $\mathbf{x}$.`,
     steps: [
@@ -141,6 +145,10 @@ function createInverseProblem() {
     prompt: [r`Find the inverse of $A = ${matrixLatex(matrix)}$.`],
     fields: [matrixField("$A^{-1} =$")],
     solution: [inverse],
+    mistakes: [
+      { values: [swapped], text: r`Good start. Now divide every entry by $\det(A) = ${numberLatex(determinant)}$.` },
+      { values: [matrix.map((row) => row.map((entry) => 1 / entry))], text: "The inverse of a matrix is not found by inverting each entry." },
+    ],
     check: ([value]) => areMatricesEqual(multiply(matrix, value), [[1, 0], [0, 1]]),
     hint: r`For a $2 \times 2$ matrix, swap the diagonal entries, change the sign of the other two, and divide by the determinant.`,
     steps: [
@@ -158,6 +166,83 @@ function createInverseProblem() {
   };
 }
 
+function createArithmeticProblem() {
+  const [first, second] = createUntil(
+    () => [[randomVector(2, -4, 4), randomVector(2, -4, 4)], [randomVector(2, -4, 4), randomVector(2, -4, 4)]],
+    ([, b]) => b[0][1] !== b[1][0]
+  );
+  const factor = pick([-3, -2, 2, 3]);
+  const flipped = transpose(second);
+  const combine = (other) => first.map((row, i) => row.map((entry, j) => factor * entry + other[i][j]));
+  const answer = combine(flipped);
+  return {
+    prompt: [r`Let $A = ${matrixLatex(first)}$ and $B = ${matrixLatex(second)}$. Compute $${numberLatex(factor)}A + B^T$.`],
+    fields: [matrixField("")],
+    solution: [answer],
+    mistakes: [{ values: [combine(second)], text: r`This is $${numberLatex(factor)}A + B$. Turn the rows of $B$ into columns first.` }],
+    check: ([value]) => areMatricesEqual(value, answer),
+    hint: r`The rows of $B$ are the columns of $B^T$. Then work entry by entry.`,
+    steps: [
+      r`$${numberLatex(factor)}A = ${matrixLatex(first.map((row) => row.map((entry) => factor * entry)))}$`,
+      r`$B^T = ${matrixLatex(flipped)}$`,
+      r`Add matching entries: $${numberLatex(factor)}A + B^T = ${matrixLatex(answer)}$.`,
+    ],
+    sandbox: null,
+  };
+}
+
+function createLargeProductProblem() {
+  const left = [randomVector(3, -2, 3), randomVector(3, -2, 3)];
+  const right = [randomVector(2, -2, 3), randomVector(2, -2, 3), randomVector(2, -2, 3)];
+  const answer = multiply(left, right);
+  const describeEntry = (row, column) => {
+    const terms = left[row].map((entry, index) => factorLatex(entry) + r` \cdot ` + factorLatex(right[index][column]));
+    return r`Row ${row + 1} times column ${column + 1}: $${terms.join(" + ")} = ${numberLatex(answer[row][column])}$`;
+  };
+  return {
+    prompt: [r`Compute $AB$.`],
+    formula: r`A = ${matrixLatex(left)}, \qquad B = ${matrixLatex(right)}`,
+    fields: [matrixField("$AB =$")],
+    solution: [answer],
+    mistakes: [{ values: [transpose(answer)], text: r`These are the right numbers in the wrong places. Row $i$ of $A$ and column $j$ of $B$ give the entry in row $i$ and column $j$.` }],
+    check: ([value]) => areMatricesEqual(value, answer),
+    hint: r`$(2 \times 3)(3 \times 2)$ gives a $2 \times 2$ matrix. Each entry is a row of $A$ times a column of $B$.`,
+    steps: [describeEntry(0, 0), describeEntry(0, 1), describeEntry(1, 0), describeEntry(1, 1), r`$AB = ${matrixLatex(answer)}$`],
+    sandbox: null,
+  };
+}
+
+function createLargeInverseProblem() {
+  // Both factors have determinant 1, so the inverse has whole numbers.
+  const lower = randomLowerMatrix();
+  const upper = [[1, randomInteger(-2, 2), randomInteger(-2, 2)], [0, 1, randomNonzero(-2, 2)], [0, 0, 1]];
+  const matrix = multiply(lower, upper);
+  const invertLower = ([, [a], [b, c]]) => [[1, 0, 0], [-a, 1, 0], [a * c - b, -c, 1]];
+  const inverse = multiply(transpose(invertLower(transpose(upper))), invertLower(lower));
+  const identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const halfway = invertLower(lower);
+  const attach = (left, right) => {
+    const rows = left.map((row, index) => [...row, ...right[index]].map(numberLatex).join(" & "));
+    return r`\left[\begin{array}{rrr|rrr} ${rows.join(r` \\ `)} \end{array}\right]`;
+  };
+  return {
+    prompt: [r`Find the inverse of $A$ by row reduction of $[A \mid I]$.`],
+    formula: "A = " + matrixLatex(matrix),
+    fields: [matrixField("$A^{-1} =$", 3, 3)],
+    solution: [inverse],
+    mistakes: [{ values: [transpose(inverse)], text: "This is the transpose of the inverse. Check which numbers are rows and which are columns." }],
+    check: ([value]) => areMatricesEqual(multiply(matrix, value), identity),
+    hint: r`Clear below the pivots first, from left to right. Then clear above them, from right to left.`,
+    steps: [
+      r`Start with $${attach(matrix, identity)}$.`,
+      r`Clearing below the pivots gives $${attach(upper, halfway)}$.`,
+      r`Clearing above the pivots gives $${attach(identity, inverse)}$. The right half is $A^{-1}$.`,
+      r`Check by multiplying: $AA^{-1} = I$.`,
+    ],
+    sandbox: null,
+  };
+}
+
 function createNullSpaceProblem() {
   const row = [randomNonzero(-3, 3), randomNonzero(-3, 3)];
   const factors = [1, randomNonzero(-3, 3)];
@@ -167,6 +252,10 @@ function createNullSpaceProblem() {
     prompt: [r`Find a nonzero vector in the null space of $A = ${matrixLatex(matrix)}$.`],
     fields: [vectorField(r`$\mathbf{v} =$`, 2)],
     solution: [direction],
+    mistakes: [
+      { values: [[0, 0]], text: r`$\mathbf{0}$ is always in the null space. The question asks for a nonzero vector.` },
+      { values: [row], text: "This is the row itself. The null space is perpendicular to it." },
+    ],
     check: ([vector]) => isMultiple(vector, direction),
     hint: r`Solve $A\mathbf{v} = \mathbf{0}$. One of the two rows is redundant.`,
     steps: [
@@ -209,6 +298,10 @@ function createRankProblem() {
     formula: "A = " + matrixLatex(matrix),
     fields: [numberField("rank ="), numberField("nullity =")],
     solution: [rank, columnCount - rank],
+    mistakes: [
+      { values: [rank, 3 - rank], text: "The nullity counts the columns without a pivot, not the rows." },
+      { values: [columnCount - rank, rank], text: "You have the right numbers in the wrong order. The rank is the number of pivots." },
+    ],
     check: (values) => areVectorsEqual(values, [rank, columnCount - rank]),
     hint: r`Row reduce and count pivots. The nullity is the number of columns without a pivot.`,
     steps: [
@@ -224,7 +317,10 @@ export const CHAPTER_2_TOPICS = [
   { id: "matrix-from-images", title: "Find the matrix of a map", places: [["transformations", "linear-maps"]], generate: createImagesProblem },
   { id: "composition", title: "Compose two maps", places: [["transformations", "composition"]], generate: createProductProblem },
   { id: "commuting-matrices", title: "Make two matrices commute", places: [["transformations", "composition"]], generate: createCommutingProblem },
-  { id: "inverse", title: "Invert a matrix", places: [["transformations", "inverses"]], generate: createInverseProblem },
+  { id: "matrix-arithmetic", title: "Add, scale and transpose", places: [["transformations", "matrix-arithmetic"]], generate: createArithmeticProblem },
+  { id: "matrix-product", title: "Multiply matrices of different sizes", places: [["transformations", "matrix-arithmetic"]], generate: createLargeProductProblem },
+  { id: "inverse", title: "Invert a 2 × 2 matrix", places: [["transformations", "inverses"]], generate: createInverseProblem },
+  { id: "inverse-by-elimination", title: "Invert a 3 × 3 matrix", places: [["transformations", "inverse-by-elimination"]], generate: createLargeInverseProblem },
   { id: "null-space", title: "Find a null space vector", places: [["transformations", "four-subspaces"]], generate: createNullSpaceProblem },
   { id: "rank-nullity", title: "Rank and nullity", places: [["transformations", "rank-nullity"]], generate: createRankProblem },
 ];

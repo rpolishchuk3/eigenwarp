@@ -1,5 +1,8 @@
 // The building blocks of a chapter. Text between $ signs is LaTeX.
 // Chapters use String.raw, so that LaTeX needs only one backslash.
+//
+// A section is { id, title, courses, uses, blocks }. The optional list uses
+// has the sections it builds on, such as "systems/row-reduction".
 
 /** One paragraph. */
 export function paragraph(text) {

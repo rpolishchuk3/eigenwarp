@@ -359,6 +359,11 @@ button[aria-pressed="true"]:not(.segments button) {
   font-weight: 600;
 }
 
+/* The vector between the two steps of a composition. */
+.middle-vector-value {
+  color: var(--muted-text-color);
+}
+
 .input-vector-value {
   color: var(--input-vector-color);
 }
@@ -399,7 +404,8 @@ button[aria-pressed="true"]:not(.segments button) {
 
 /* The numbers of a matrix or vector, in as many columns as it has. */
 .matrix {
-  --entry-width: 62px;
+  --entry-width: 6.5ch;
+  max-width: 100%;
   position: relative;
   display: grid;
   gap: 2px 4px;
@@ -426,6 +432,29 @@ button[aria-pressed="true"]:not(.segments button) {
   font-size: 1rem;
   font-weight: 600;
   text-align: right;
+}
+
+/* A box whose text is not a number, and one whose number is rounded. */
+input[aria-invalid="true"],
+.editor .matrix input[aria-invalid="true"] {
+  border-color: var(--wrong-color);
+  outline: 1px solid var(--wrong-color);
+  background-color: var(--page-color);
+}
+
+.matrix input.is-rounded {
+  text-decoration: underline dotted var(--muted-text-color);
+  text-underline-offset: 4px;
+}
+
+.editor-message {
+  color: var(--wrong-color);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.editor-message.is-note {
+  color: var(--muted-text-color);
 }
 
 .matrix input:hover {
@@ -537,6 +566,28 @@ button[aria-pressed="true"]:not(.segments button) {
   min-width: 0;
 }
 
+.canvas-frame {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* A ring around an arrow tip that is moved with the keyboard. The mouse goes
+   through it to the graph. */
+.handle-button,
+.panel .handle-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  pointer-events: none;
+}
+
 /* Turn off touch scrolling so a finger can drag the graph. */
 #grid-canvas {
   display: block;
@@ -561,29 +612,34 @@ button[aria-pressed="true"]:not(.segments button) {
     0 2px var(--graph-background-color);
 }
 
-.zoom-buttons {
+/* The layer list and the zoom buttons float over the top right corner. */
+.canvas-tools {
   position: absolute;
   top: 16px;
   right: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.zoom-buttons {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .zoom-buttons button {
-  width: 40px;
+  width: 44px;
   height: 40px;
   font-size: 1.25rem;
 }
 
-.zoom-buttons #reset-view-button {
-  font-size: 0.85rem;
+.zoom-buttons #fit-button {
+  font-size: 0.9rem;
 }
 
 .layers {
-  position: absolute;
-  top: 16px;
-  right: 68px;
+  position: relative;
   border: 1px solid var(--control-border-color);
   border-radius: 6px;
   background-color: var(--page-color);
@@ -815,6 +871,82 @@ button[aria-pressed="true"]:not(.segments button) {
   max-width: 640px;
   margin-bottom: 32px;
   font-size: 1.1rem;
+}
+
+/* The three ways to start, at the top of the first page. */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.path-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 12px;
+  background-color: var(--graph-background-color);
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.path-card:hover {
+  border-color: var(--text-color);
+}
+
+.path-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.path-action {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.chapter-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.reading-page .chapter-list-header h2 {
+  margin: 0;
+}
+
+.chapter-section > .hint {
+  margin-bottom: 12px;
+}
+
+/* The practice links at the end of a section. */
+.section-practice {
+  margin-top: 8px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.section-practice p {
+  font-weight: 600;
+}
+
+.section-practice ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-practice a {
+  display: inline-block;
+  padding: 3px 0;
 }
 
 .chapter-cards {
@@ -1166,6 +1298,18 @@ button[aria-pressed="true"]:not(.segments button) {
   padding: 8px 12px;
 }
 
+.faq-lessons ul {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.reading-page .faq-lessons h2 {
+  margin-top: 16px;
+}
+
 .faq-list {
   margin-top: 8px;
 }
@@ -1296,7 +1440,7 @@ button[aria-pressed="true"]:not(.segments button) {
 }
 
 .answer-field .matrix {
-  --entry-width: 76px;
+  --entry-width: 9ch;
 }
 
 .answer-field .answer-input {
@@ -1614,6 +1758,35 @@ tbody .course-tags {
   font-weight: 700;
 }
 
+/* The numbers that make the chosen entry of a product. */
+.entry-grid .is-used {
+  border-color: var(--text-color);
+  background-color: var(--soft-background-color);
+}
+
+.entry-grid button {
+  padding: 8px 6px;
+  font-family: var(--number-font);
+  font-size: 0.95rem;
+}
+
+.entry-grid button[aria-pressed="true"] {
+  border-color: var(--text-color);
+  font-weight: 700;
+}
+
+.product-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.product-matrix {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
 .reduction-steps {
   display: grid;
   gap: 12px;
@@ -1750,8 +1923,8 @@ details[open]::details-content {
     display: inline;
   }
 
-  /* The name already links to the chapters, so save the space on phones. */
-  .top-bar a[data-page="chapters"] {
+  /* The first page also links to the references, so save the space here. */
+  .top-bar a[data-page="references"] {
     display: none;
   }
 
@@ -1785,8 +1958,50 @@ details[open]::details-content {
     border-right: none;
   }
 
+  /* On phones nothing covers the graph, so every arrow can be reached. */
   .canvas-area {
+    display: flex;
     flex: none;
-    height: 55vh;
+    flex-direction: column;
+  }
+
+  .canvas-frame {
+    order: 1;
+    height: 50vh;
+    min-height: 260px;
+  }
+
+  .canvas-tools {
+    position: relative;
+    z-index: 1;
+    inset: auto;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .zoom-buttons {
+    flex-direction: row;
+  }
+
+  .layers[open] {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+  }
+
+  .layers[open] + .zoom-buttons {
+    margin-left: auto;
+  }
+
+  .playback {
+    position: static;
+    order: 2;
+    width: 100%;
+    max-width: none;
+    border-width: 1px 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
   }
 }

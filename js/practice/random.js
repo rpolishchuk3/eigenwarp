@@ -62,3 +62,15 @@ export function createUntil(create, isGood) {
   }
   return result;
 }
+
+/**
+ * Returns a lower triangular matrix with ones on its diagonal. Multiplying by
+ * it hides a matrix behind row operations without changing its rank.
+ */
+export function randomLowerMatrix() {
+  return [
+    [1, 0, 0],
+    [randomInteger(-2, 2), 1, 0],
+    [randomInteger(-2, 2), randomInteger(-2, 2), 1],
+  ];
+}

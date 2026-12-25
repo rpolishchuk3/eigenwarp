@@ -1,6 +1,7 @@
 // The exam simulation: six questions, handed in together.
 
 import { getTrackName } from "../course-track.js";
+import { isAnswerCorrect } from "../practice/answers.js";
 import { createProblem, pickExamTopics } from "../practice/topics.js";
 import { addButton, addElement, addLink } from "./elements.js";
 import { addProblemLinks, addQuestion, addSolution } from "./problem.js";
@@ -32,11 +33,36 @@ export function buildExamPage(page) {
     question.readAnswers = addQuestion(question.card, question.problem, () => {});
   }
 
+  const warning = addElement(column, "p", "feedback is-wrong");
+  warning.setAttribute("role", "status");
+  let hasWarned = false;
+
+  /**
+   * Hands the exam in. The first time, it only warns when some answers are
+   * missing or are not numbers.
+   */
   function handIn() {
+    const openNumbers = [];
+    questions.forEach((question, index) => {
+      if (question.readAnswers().problem) {
+        openNumbers.push(index + 1);
+      }
+    });
+    if (openNumbers.length > 0 && !hasWarned) {
+      hasWarned = true;
+      warning.textContent =
+        "Not finished: question " + openNumbers.join(", ") + ". Something is empty, or a marked box is not a number. Press the button again to hand in anyway.";
+      return;
+    }
+    warning.remove();
+    showResults();
+  }
+
+  function showResults() {
     let correctCount = 0;
     questions.forEach((question) => {
-      const values = question.readAnswers();
-      const isCorrect = values !== null && question.problem.check(values);
+      const answer = question.readAnswers();
+      const isCorrect = !answer.problem && isAnswerCorrect(question.problem, answer);
       correctCount = correctCount + Number(isCorrect);
 
       let resultClass = "is-wrong";
@@ -44,7 +70,7 @@ export function buildExamPage(page) {
       if (isCorrect) {
         resultClass = "is-correct";
         resultText = "✓ Correct";
-      } else if (values === null) {
+      } else if (answer.problem) {
         resultText = "✕ Not finished";
       }
       addElement(question.card, "p", "feedback " + resultClass, resultText);
@@ -52,7 +78,7 @@ export function buildExamPage(page) {
         control.disabled = true;
       }
       addSolution(question.card, question.problem);
-      addProblemLinks(addElement(question.card, "div", "card-actions"), question.problem);
+      addProblemLinks(addElement(question.card, "div", "card-actions"), question.problem, question.topic.id);
       question.isCorrect = isCorrect;
     });
     handInButton.remove();

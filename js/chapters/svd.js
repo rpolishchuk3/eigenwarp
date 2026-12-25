@@ -13,6 +13,7 @@ export const SVD = {
       id: "spectral-theorem",
       title: "The spectral theorem",
       courses: ["126", "225", "227"],
+      uses: ["eigenvalues/diagonalization", "orthogonality/gram-schmidt"],
       blocks: [
         paragraph(r`Symmetric matrices, with $A = A^T$, are the best behaved matrices there are. All their eigenvalues are real, and there is always a full set of perpendicular eigenvectors.`),
         lab("spectral"),
@@ -34,6 +35,7 @@ export const SVD = {
       id: "quadratic-forms",
       title: "Quadratic forms and definiteness",
       courses: ["225"],
+      uses: ["svd/spectral-theorem"],
       blocks: [
         paragraph(r`A quadratic form is a function such as $2x^2 + xy + y^2$, where every term has degree 2. Each one can be written as $q(\mathbf{x}) = \mathbf{x}^TA\mathbf{x}$ with a symmetric $A$. The mixed term is shared equally between the two entries off the diagonal.`),
         formula(r`ax^2 + 2bxy + cy^2 = \begin{bmatrix} x & y \end{bmatrix}\begin{bmatrix} a & b \\ b & c \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}`),
@@ -49,6 +51,7 @@ export const SVD = {
       id: "complex-inner-products",
       title: "Hermitian and unitary operators",
       courses: ["227"],
+      uses: ["eigenvalues/complex-numbers", "svd/spectral-theorem"],
       blocks: [
         paragraph(r`In $\mathbb{C}^n$ the usual dot product fails: $(1, i) \cdot (1, i) = 1 - 1 = 0$, although the vector is not zero. The fix is to conjugate one side: $\langle \mathbf{u}, \mathbf{v} \rangle = \overline{u_1}v_1 + \cdots + \overline{u_n}v_n$. Some books conjugate the second vector instead.`),
         paragraph(r`The transpose is replaced by the conjugate transpose $A^* = \overline{A}^T$. A matrix with $A^* = A$ is Hermitian, the complex version of symmetric. A square matrix with $U^*U = I$ is unitary, the complex version of orthogonal.`),
@@ -63,6 +66,7 @@ export const SVD = {
       id: "singular-values",
       title: "The singular value decomposition",
       courses: ["227"],
+      uses: ["svd/spectral-theorem"],
       blocks: [
         paragraph(r`Most matrices are not symmetric, and many are not even square. The SVD works for all of them. It says that every matrix is a turn, then a stretch along perpendicular axes, then another turn. A turn may include a reflection.`),
         lab("svd"),

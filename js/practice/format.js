@@ -1,6 +1,6 @@
 // LaTeX and answer fields for the practice problems.
 
-import { createNumberLatexExact } from "../math-text.js";
+import { createNumberLatexExact } from "../number-format.js";
 
 export function numberLatex(value) {
   return createNumberLatexExact(value);

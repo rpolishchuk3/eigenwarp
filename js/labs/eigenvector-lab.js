@@ -2,7 +2,7 @@
 
 import { COLORS } from "../colors.js";
 import { calculateEigen } from "../math/eigen.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
 import { transformPoint } from "../math/matrix.js";
 import { drawEigenvectorLines } from "../overlays.js";
 import { drawArrow, drawHandle } from "../shapes.js";
@@ -61,7 +61,7 @@ function createLab(title, instructions, choices, challenge) {
     caption: "$\\mathbf{x}$ and its image $A\\mathbf{x}$",
     description: "A vector x and its image under A, with the eigenvector lines if they are turned on.",
     visibleUnits: 9,
-    getHandles: () => [{ point: vector, move: (point) => { vector = point; update(); } }],
+    getHandles: () => [{ title: "Vector x", point: vector, move: (point) => { vector = point; update(); } }],
     getLabels: () => [
       { latex: "\\mathbf{x}", className: "input-vector-value", point: vector },
       { latex: "A\\mathbf{x}", className: "output-vector-value", point: transformPoint(matrix, vector) },

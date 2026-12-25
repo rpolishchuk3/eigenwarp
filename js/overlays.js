@@ -4,7 +4,7 @@ import { clipPolygon } from "./clipping.js";
 import { COLORS } from "./colors.js";
 import { calculateEigen } from "./math/eigen.js";
 import { addEndlessLine, getVisibleCorners } from "./grid.js";
-import { formatNumber } from "./math-text.js";
+import { formatNumber } from "./number-format.js";
 import { calculateDeterminant, invertMatrix, transformPoint } from "./math/matrix.js";
 import { addLineToPath, drawArrow, drawOutlinedText, strokePath } from "./shapes.js";
 import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "./math/subspaces.js";

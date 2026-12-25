@@ -1,8 +1,7 @@
 // Level curves of a quadratic form and its principal axes.
 
 import { COLORS } from "../colors.js";
-import { createLinearExpression, createMatrixLatex } from "../math-text.js";
-import { isClose } from "../math/matrix.js";
+import { createLinearExpression, createMatrixLatex } from "../number-format.js";
 import { drawLongLine } from "../overlays.js";
 import { strokePath } from "../shapes.js";
 import { diagonalizeSymmetric } from "../math/svd.js";
@@ -71,10 +70,10 @@ export function createQuadraticFormLab() {
   });
 
   function describeType([larger, smaller]) {
-    if (isClose(larger, 0) && isClose(smaller, 0)) {
+    if (larger === 0 && smaller === 0) {
       return "The form is zero everywhere.";
     }
-    if (isClose(larger, 0) || isClose(smaller, 0)) {
+    if (larger === 0 || smaller === 0) {
       return "One eigenvalue is 0, so the form is semidefinite. Its graph is a trough, constant along one axis.";
     }
     if (smaller > 0) {

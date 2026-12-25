@@ -2,12 +2,12 @@
 // output space on the right.
 
 import { COLORS } from "../colors.js";
-import { formatNumber } from "../math-text.js";
-import { calculateDeterminant, isClose, transformPoint, transposeMatrix } from "../math/matrix.js";
+import { formatNumber } from "../number-format.js";
+import { calculateDeterminant, transformPoint, transposeMatrix } from "../math/matrix.js";
 import { drawLongLine } from "../overlays.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
 import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "../math/subspaces.js";
-import { addVectors, scaleVector } from "../math/vector.js";
+import { addVectors, isZeroVector, scaleVector } from "../math/vector.js";
 import { addLabCanvas, glideMatrix } from "./lab-canvas.js";
 import { addButton, addChallenge, addSandboxButton, createLabFrame, showFacts } from "./lab-frame.js";
 
@@ -25,7 +25,7 @@ export function createSubspacesLab() {
     caption: "Input space: where $\\mathbf{x}$ lives",
     description: "The input vector x, the null space and the row space.",
     visibleUnits: 9,
-    getHandles: () => [{ point: input, move: (point) => { input = point; update(); } }],
+    getHandles: () => [{ title: "Vector x", point: input, move: (point) => { input = point; update(); } }],
     getLabels: () => {
       const labels = [{ latex: "\\mathbf{x}", className: "input-vector-value", point: input }];
       if (calculateRank(matrix) === 1) {
@@ -61,8 +61,8 @@ export function createSubspacesLab() {
     description: "The two columns, the image Ax, the column space and the left null space.",
     visibleUnits: 9,
     getHandles: () => [
-      { point: { x: matrix.a, y: matrix.c }, move: (point) => { matrix = { ...matrix, a: point.x, c: point.y }; update(); } },
-      { point: { x: matrix.b, y: matrix.d }, move: (point) => { matrix = { ...matrix, b: point.x, d: point.y }; update(); } },
+      { title: "Column 1", point: { x: matrix.a, y: matrix.c }, move: (point) => { matrix = { ...matrix, a: point.x, c: point.y }; update(); } },
+      { title: "Column 2", point: { x: matrix.b, y: matrix.d }, move: (point) => { matrix = { ...matrix, b: point.x, d: point.y }; update(); } },
     ],
     getLabels: () => {
       const labels = [
@@ -107,8 +107,7 @@ export function createSubspacesLab() {
     prompt: "Keep the columns dependent. Drag $\\mathbf{x}$ to a place other than $\\mathbf{0}$ where $A\\mathbf{x} = \\mathbf{0}$.",
     isComplete: () => {
       const image = transformPoint(matrix, input);
-      const isInputZero = isClose(input.x, 0) && isClose(input.y, 0);
-      return calculateRank(matrix) === 1 && !isInputZero && isClose(image.x, 0) && isClose(image.y, 0);
+      return calculateRank(matrix) === 1 && !isZeroVector(input) && isZeroVector(image);
     },
     success: "You are on $\\mathrm{Null}(A)$. It is perpendicular to $\\mathrm{Row}(A)$, because each row has dot product 0 with $\\mathbf{x}$.",
   });

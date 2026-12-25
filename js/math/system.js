@@ -1,16 +1,10 @@
 // Solving Ax = b for 2x2 matrices, including the singular ones.
 
-import { invertMatrix, isClose, transformPoint } from "./matrix.js";
+import { calculateDeterminant, invertMatrix, transformPoint } from "./matrix.js";
+import { projectOntoLine } from "./orthogonality.js";
+import { addExactly, isRoundingError } from "./precision.js";
 import { calculateRank, findColumnSpaceDirection, findNullSpaceDirection } from "./subspaces.js";
-import { addVectors, calculateDotProduct, calculateLength, scaleVector, subtractVectors } from "./vector.js";
-
-/**
- * Returns the closest point to the given one on the line through the origin.
- */
-function projectOntoLine(point, direction) {
-  const factor = calculateDotProduct(point, direction) / calculateDotProduct(direction, direction);
-  return scaleVector(direction, factor);
-}
+import { addVectors, calculateDotProduct, scaleVector, subtractVectors } from "./vector.js";
 
 /**
  * Returns the point closest to the given one that A can reach.
@@ -51,18 +45,53 @@ export function findPreimage(matrix, image, startVector) {
 }
 
 /**
+ * Returns true when the target is in the column space.
+ */
+function isReachable(matrix, target) {
+  const rank = calculateRank(matrix);
+  if (rank === 2) {
+    return true;
+  }
+  if (rank === 0) {
+    return target.x === 0 && target.y === 0;
+  }
+
+  // The target is on the line when its cross product with the line is 0.
+  const direction = findColumnSpaceDirection(matrix);
+  const firstProduct = direction.x * target.y;
+  const secondProduct = direction.y * target.x;
+  return isRoundingError(firstProduct - secondProduct, Math.abs(firstProduct) + Math.abs(secondProduct));
+}
+
+/**
+ * Solves Ax = b with an invertible matrix by Cramer's rule. For matrices that
+ * are almost singular this is more exact than multiplying by the inverse.
+ */
+function solveUniquely(matrix, target) {
+  const determinant = calculateDeterminant(matrix);
+  return {
+    x: addExactly(target.x * matrix.d, -matrix.b * target.y) / determinant,
+    y: addExactly(matrix.a * target.y, -target.x * matrix.c) / determinant,
+  };
+}
+
+/**
  * Solves Ax = b. The type is "unique", "line", "plane" or "none".
  * With type "none", closest is the reachable point nearest to b.
  */
 export function solveSystem(matrix, target) {
-  const closest = findClosestImage(matrix, target);
-  if (!isClose(calculateLength(subtractVectors(target, closest)), 0)) {
-    return { type: "none", closest: closest };
+  if (!isReachable(matrix, target)) {
+    return { type: "none", closest: findClosestImage(matrix, target) };
   }
-
-  const solution = findPreimage(matrix, target, { x: 0, y: 0 });
-  const types = ["plane", "line", "unique"];
-  return { type: types[calculateRank(matrix)], solution: solution };
+  const rank = calculateRank(matrix);
+  if (rank === 2) {
+    return { type: "unique", solution: solveUniquely(matrix, target) };
+  }
+  let type = "line";
+  if (rank === 0) {
+    type = "plane";
+  }
+  return { type: type, solution: findPreimage(matrix, target, { x: 0, y: 0 }) };
 }
 
 /**

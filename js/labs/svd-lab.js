@@ -3,7 +3,7 @@
 import { COLORS } from "../colors.js";
 import { drawTransformedGrid } from "../drawing.js";
 import { interpolateFromIdentity } from "../math/interpolation.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
 import { calculateDeterminant, multiplyMatrices, transformPoint, transposeMatrix } from "../math/matrix.js";
 import { animate } from "../motion.js";
 import { drawUnitCircle } from "../overlays.js";
@@ -108,7 +108,7 @@ export function createSvdLab() {
       "$A = " + createMatrixLatex(matrix) + "$, with $\\sigma_1 \\approx " + formatNumber(singularValues[0]) + "$ and $\\sigma_2 \\approx " + formatNumber(singularValues[1]) + "$",
       "$U \\approx " + createMatrixLatex(u) + "$, $V \\approx " + createMatrixLatex(v) + "$",
     ];
-    if (singularValues[1] > 0.000001) {
+    if (singularValues[1] > 0) {
       facts.push("Condition number: $\\sigma_1 / \\sigma_2 \\approx " + formatNumber(singularValues[0] / singularValues[1]) + "$");
     } else {
       facts.push("$\\sigma_2 = 0$, so the rank is 1 and the ellipse is flat.");

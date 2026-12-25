@@ -2,7 +2,8 @@
 
 import { renderTextWithMath } from "../math-text.js";
 import { invertMatrix } from "../math/matrix.js";
-import { createSegments } from "./editors.js";
+import { createSegments } from "../segments.js";
+import { speakText } from "../spoken-math.js";
 import { playFromStart } from "./playback.js";
 import { getCurrentMatrix, setSecondMatrix, showFullMatrix, state } from "./state.js";
 
@@ -22,7 +23,7 @@ function addModeOption(mode, text, choices, onChoose) {
   renderTextWithMath(label, text);
   row.append(label);
   modeOptions.append(row);
-  modeControls[mode] = createSegments(row, text.replaceAll("$", ""), choices, onChoose);
+  modeControls[mode] = createSegments(row, speakText(text), choices, onChoose);
   return row;
 }
 
@@ -53,6 +54,7 @@ export function createModeOptions() {
   inverseButton.type = "button";
   inverseButton.id = "inverse-button";
   renderTextWithMath(inverseButton, "Set $B = A^{-1}$");
+  inverseButton.setAttribute("aria-label", "Set B to the inverse of A");
   inverseButton.addEventListener("click", () => {
     setSecondMatrix(invertMatrix(getCurrentMatrix()));
     playFromStart();

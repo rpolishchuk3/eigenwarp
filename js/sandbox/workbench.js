@@ -1,13 +1,15 @@
 // The top of the panel: the mode, the buttons and the presets.
 
-import { findSection } from "../chapters/index.js";
-import { createCourseMenu } from "../course-track.js";
-import { areFractionsChosen, setFractionsShown, showSentences } from "../math-text.js";
+import { createCourseMenu } from "../course-menu.js";
+import { findPage } from "../lesson-links.js";
+import { showSentences } from "../math-text.js";
+import { areFractionsChosen, setFractionsShown } from "../number-format.js";
 import { areMatricesClose, createIdentityMatrix } from "../math/matrix.js";
 import { createMenu } from "../menu.js";
 import { requestRender } from "../render-loop.js";
+import { createSegments } from "../segments.js";
 import { copyFromButton, createModeLatex } from "./copy.js";
-import { createSegments } from "./editors.js";
+import { canRedo, canUndo, redo, undo } from "./history.js";
 import { createLink } from "./link.js";
 import { describeMode } from "./mode-facts.js";
 import { createModeOptions, updateModeOptions } from "./mode-options.js";
@@ -36,11 +38,11 @@ const MODES = [
 ];
 
 // The chapter section that explains each mode, used until a preset is chosen.
-const MODE_PLACES = {
-  map: ["transformations", "linear-maps"],
-  system: ["systems", "two-pictures"],
-  compose: ["transformations", "composition"],
-  basis: ["vector-spaces", "change-of-basis"],
+const MODE_PAGES = {
+  map: "transformations/linear-maps",
+  system: "systems/two-pictures",
+  compose: "transformations/composition",
+  basis: "vector-spaces/change-of-basis",
 };
 
 // The preset that opens with a mode while A is still the identity.
@@ -52,10 +54,13 @@ const MODE_EXAMPLES = {
 
 const modeFacts = document.getElementById("mode-facts");
 const chapterLink = document.getElementById("chapter-link");
+const undoButton = document.getElementById("undo-button");
+const redoButton = document.getElementById("redo-button");
 const fractionsButton = document.getElementById("fractions-button");
 
 let markMode = null;
 let presetMenu = null;
+let fitGraph = () => {};
 let chosenPreset = null;
 
 /**
@@ -63,6 +68,7 @@ let chosenPreset = null;
  */
 function loadPreset(preset) {
   chosenPreset = preset;
+  state.origin = null;
   const oldMatrix = getDrawnMatrix();
   const toMatrix = (entries) => ({ a: entries[0], b: entries[1], c: entries[2], d: entries[3] });
 
@@ -88,6 +94,7 @@ function loadPreset(preset) {
     showOnlyLayers(preset.layers);
   }
   glideFrom(oldMatrix);
+  fitGraph();
 }
 
 /**
@@ -115,6 +122,12 @@ function handleModeChoice(mode) {
   }
   setMode(mode);
   forgetPreset();
+
+  // Both of these modes are about what happens to x, so it has to be visible.
+  if (mode === "compose" || mode === "basis") {
+    state.layers.testVector = true;
+  }
+  fitGraph();
 }
 
 /**
@@ -123,6 +136,56 @@ function handleModeChoice(mode) {
 export function forgetPreset() {
   chosenPreset = null;
   presetMenu.setValue(null);
+}
+
+/**
+ * Links to the lesson that opened the sandbox. Without one, it links to the
+ * lesson about the open preset or mode.
+ */
+function updateChapterLink() {
+  if (state.origin !== null) {
+    const page = findPage(state.origin);
+    chapterLink.href = page.address;
+    chapterLink.textContent = "← Back to " + page.title;
+    return;
+  }
+  let name = MODE_PAGES[state.mode];
+  if (chosenPreset !== null) {
+    name = chosenPreset.place.join("/");
+  }
+  const page = findPage(name);
+  chapterLink.href = page.address;
+  chapterLink.textContent = "Read: " + page.title;
+}
+
+/**
+ * Goes one step back or forward and shows the result.
+ */
+function travel(changeState) {
+  const oldMatrix = getDrawnMatrix();
+  changeState();
+  forgetPreset();
+  glideFrom(oldMatrix);
+  fitGraph();
+}
+
+/**
+ * Undoes with Ctrl+Z or Cmd+Z, and redoes with the Shift key as well.
+ */
+export function handleUndoKeys(event) {
+  if (event.key.toLowerCase() !== "z" || !(event.ctrlKey || event.metaKey)) {
+    return;
+  }
+  // A box with a problem keeps the browser's own undo for its text.
+  if (event.target.getAttribute && event.target.getAttribute("aria-invalid") === "true") {
+    return;
+  }
+  event.preventDefault();
+  if (event.shiftKey) {
+    travel(redo);
+  } else {
+    travel(undo);
+  }
 }
 
 /**
@@ -136,19 +199,16 @@ export function updateWorkbench() {
   showSentences(modeFacts, describeMode());
   fractionsButton.setAttribute("aria-pressed", String(areFractionsChosen()));
 
-  let place = MODE_PLACES[state.mode];
-  if (chosenPreset !== null) {
-    place = chosenPreset.place;
-  }
-  const { chapter, section } = findSection(place[0], place[1]);
-  chapterLink.href = "#/chapters/" + chapter.slug + "/" + section.id;
-  chapterLink.textContent = "Read: " + section.title + " ↗";
+  undoButton.disabled = !canUndo();
+  redoButton.disabled = !canRedo();
+  updateChapterLink();
 }
 
 /**
- * Builds the controls. onReset goes back to the starting view.
+ * Builds the controls. onChange fits the graph to the new numbers.
  */
-export function connectWorkbench(onReset) {
+export function connectWorkbench(onChange) {
+  fitGraph = onChange;
   markMode = createSegments(document.getElementById("mode-bar"), "Mode", MODES, handleModeChoice);
   createObjectEditors();
   createModeOptions();
@@ -176,6 +236,8 @@ export function connectWorkbench(onReset) {
     resetState();
     forgetPreset();
     glideFrom(oldMatrix);
-    onReset();
+    fitGraph();
   });
+  undoButton.addEventListener("click", () => travel(undo));
+  redoButton.addEventListener("click", () => travel(redo));
 }

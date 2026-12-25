@@ -55,29 +55,6 @@ export function isZeroFraction(fraction) {
 }
 
 /**
- * Reads text such as "3", "-0.25" or "2/3". Returns null if it is not a number.
- */
-export function parseFraction(text) {
-  const match = text.trim().match(/^([+-]?)(\d*)(?:\.(\d*))?(?:\/(\d+))?$/);
-  if (match === null) {
-    return null;
-  }
-
-  const [, sign, wholeDigits, decimalDigits = "", bottomDigits = "1"] = match;
-  if (wholeDigits + decimalDigits === "" || BigInt(bottomDigits) === 0n) {
-    return null;
-  }
-
-  // For example, 1.25 is 125 / 100.
-  let top = BigInt(wholeDigits + decimalDigits);
-  if (sign === "-") {
-    top = -top;
-  }
-  const bottom = 10n ** BigInt(decimalDigits.length) * BigInt(bottomDigits);
-  return createFraction(top, bottom);
-}
-
-/**
  * Returns a fraction as text, such as "2/3" or "4".
  */
 export function formatFraction(fraction) {
@@ -109,12 +86,31 @@ export function convertFractionToNumber(fraction) {
  * Returns null when there is none, for example for the square root of 2.
  */
 export function findSimpleFraction(value) {
-  const LARGEST_BOTTOM = 200;
+  const LARGEST_BOTTOM = 1000;
+
+  // The number can carry a small rounding error, so allow for one that is
+  // relative to its size.
+  const allowedDifference = Math.abs(value) * 1e-11;
   for (let bottom = 1; bottom <= LARGEST_BOTTOM; bottom++) {
     const top = Math.round(value * bottom);
-    if (Math.abs(top / bottom - value) < 1e-9) {
+    if (Math.abs(top / bottom - value) <= allowedDifference) {
       return createFraction(BigInt(top), BigInt(bottom));
     }
   }
   return null;
+}
+
+/**
+ * Returns the fraction that a short decimal stands for, such as 1001/1000 for
+ * 1.001.
+ */
+export function findExactFraction(value) {
+  const [digits, exponentText] = value.toExponential().split("e");
+  const [wholeDigits, decimalDigits = ""] = digits.split(".");
+  const top = BigInt(wholeDigits + decimalDigits);
+  const exponent = BigInt(exponentText) - BigInt(decimalDigits.length);
+  if (exponent < 0n) {
+    return createFraction(top, 10n ** -exponent);
+  }
+  return createFraction(top * 10n ** exponent);
 }

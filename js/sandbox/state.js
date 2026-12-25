@@ -6,9 +6,10 @@ import { createIdentityMatrix, createRotationMatrix, multiplyMatrices } from "..
 export const LAYER_NAMES = ["grid", "area", "testVector", "circle", "eigenvectors", "subspaces"];
 export const MODE_NAMES = ["map", "system", "compose", "basis"];
 
-// Larger numbers would not fit in the panel. This also limits what a shared
-// link can load.
-const MAX_NUMBER_SIZE = 10000;
+// Numbers outside these limits are refused, with a message. They would not fit
+// in the panel, and squares of them would lose digits.
+export const LARGEST_NUMBER = 10000;
+export const SMALLEST_NUMBER = 0.000000001;
 
 /**
  * Returns the values the sandbox starts with, except the open mode.
@@ -56,6 +57,9 @@ export const state = {
   progress: 1,
   isPlaying: false,
 
+  // The page that opened the sandbox, such as "determinants/signed-area".
+  origin: null,
+
   // While a loaded matrix glides into place: { from, share }. Otherwise null.
   transition: null,
 
@@ -68,29 +72,27 @@ export const state = {
 };
 
 /**
- * Returns the number, or the closest limit when it is too large.
+ * Returns true when the sandbox can work with all these numbers.
  */
-function limitNumber(value) {
-  return Math.min(Math.max(value, -MAX_NUMBER_SIZE), MAX_NUMBER_SIZE);
+export function areAllowed(numbers) {
+  return numbers.every((number) => {
+    const size = Math.abs(number);
+    return size === 0 || (size >= SMALLEST_NUMBER && size <= LARGEST_NUMBER);
+  });
 }
 
-function limitMatrix(matrix) {
-  return {
-    a: limitNumber(matrix.a),
-    b: limitNumber(matrix.b),
-    c: limitNumber(matrix.c),
-    d: limitNumber(matrix.d),
-  };
-}
-
-function limitVector(vector) {
-  return { x: limitNumber(vector.x), y: limitNumber(vector.y) };
+function isAllowedMatrix(matrix) {
+  return areAllowed([matrix.a, matrix.b, matrix.c, matrix.d]);
 }
 
 /**
  * Returns the matrix A in the panel, with the slider rotation applied last.
  */
 export function getCurrentMatrix() {
+  // Without a rotation, return the typed numbers without any calculation.
+  if (state.rotationAngle === 0) {
+    return state.baseMatrix;
+  }
   return multiplyMatrices(createRotationMatrix(state.rotationAngle), state.baseMatrix);
 }
 
@@ -102,6 +104,18 @@ export function getStages() {
     return [getCurrentMatrix(), state.secondMatrix];
   }
   return [state.secondMatrix, getCurrentMatrix()];
+}
+
+/**
+ * Returns the matrix that the panel describes, with its name. When two
+ * matrices are composed, this is their product and not A alone.
+ */
+export function getSubject() {
+  if (state.mode === "compose") {
+    const [first, second] = getStages();
+    return { name: state.order, matrix: multiplyMatrices(second, first) };
+  }
+  return { name: "A", matrix: getCurrentMatrix() };
 }
 
 /**
@@ -160,29 +174,40 @@ export function setMode(mode) {
 }
 
 /**
- * Replaces A and turns the rotation slider back to zero.
+ * Replaces A and sets the rotation slider. Like the other functions that set
+ * a matrix or vector, it changes nothing when a number is not allowed.
  */
-export function setMatrix(newMatrix) {
-  state.baseMatrix = limitMatrix(newMatrix);
-  state.rotationAngle = 0;
-  showFullMatrix();
+export function setMatrix(newMatrix, rotationAngle = 0) {
+  if (isAllowedMatrix(newMatrix)) {
+    state.baseMatrix = newMatrix;
+    state.rotationAngle = rotationAngle;
+    showFullMatrix();
+  }
 }
 
 export function setSecondMatrix(newMatrix) {
-  state.secondMatrix = limitMatrix(newMatrix);
-  showFullMatrix();
+  if (isAllowedMatrix(newMatrix)) {
+    state.secondMatrix = newMatrix;
+    showFullMatrix();
+  }
 }
 
 export function setBasis(newMatrix) {
-  state.basis = limitMatrix(newMatrix);
+  if (isAllowedMatrix(newMatrix)) {
+    state.basis = newMatrix;
+  }
 }
 
 export function setTestVector(point) {
-  state.testVector = limitVector(point);
+  if (areAllowed([point.x, point.y])) {
+    state.testVector = point;
+  }
 }
 
 export function setTarget(point) {
-  state.target = limitVector(point);
+  if (areAllowed([point.x, point.y])) {
+    state.target = point;
+  }
 }
 
 /**
@@ -192,6 +217,19 @@ export function showOnlyLayers(names) {
   for (const name of LAYER_NAMES) {
     state.layers[name] = names.includes(name);
   }
+}
+
+/**
+ * Returns a copy of everything that undo brings back.
+ */
+export function copyState() {
+  const { mode, baseMatrix, rotationAngle, testVector, target, secondMatrix, order, basis, systemView } = state;
+  return structuredClone({ mode, baseMatrix, rotationAngle, testVector, target, secondMatrix, order, basis, systemView });
+}
+
+export function restoreState(copy) {
+  Object.assign(state, structuredClone(copy));
+  showFullMatrix();
 }
 
 /**

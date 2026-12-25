@@ -13,7 +13,7 @@ Only the latest version on the `main` branch gets fixes.
 - It is only static files. There is no server, account, API key or tracking.
 - It reads a matrix and a few settings from the page address. Every number is checked and limited before it is used.
 - It never puts text from the address or from an input box into the page as HTML or LaTeX.
-- It stores only the chosen course, the theme and the solved Pause and Check questions, in the browser of the visitor.
+- It stores only the chosen course, the theme, the solved Pause and Check questions and the last sandbox address, in the browser of the visitor.
 - A Content Security Policy in `index.html` blocks scripts from other sites and all network requests from scripts.
 
 ## Libraries

@@ -1,6 +1,6 @@
 // Copying the objects of the sandbox as LaTeX.
 
-import { createMatrixLatex, createNumberLatex } from "../math-text.js";
+import { createEntryLatex, createMatrixEqualityLatex, createMatrixLatex } from "../number-format.js";
 import { multiplyMatrices } from "../math/matrix.js";
 import { getCurrentMatrix, state } from "./state.js";
 
@@ -13,14 +13,14 @@ const COPY_MESSAGE_DURATION = 1500;
 export function createModeLatex() {
   const matrix = getCurrentMatrix();
   const createVectorLatex = (vector) =>
-    "\\begin{bmatrix} " + createNumberLatex(vector.x) + " \\\\ " + createNumberLatex(vector.y) + " \\end{bmatrix}";
+    "\\begin{bmatrix} " + createEntryLatex(vector.x) + " \\\\ " + createEntryLatex(vector.y) + " \\end{bmatrix}";
 
   if (state.mode === "system") {
     return createMatrixLatex(matrix) + " \\mathbf{x} = " + createVectorLatex(state.target);
   }
   if (state.mode === "compose") {
     const product = multiplyMatrices(state.secondMatrix, matrix);
-    return createMatrixLatex(state.secondMatrix) + createMatrixLatex(matrix) + " = " + createMatrixLatex(product);
+    return createMatrixLatex(state.secondMatrix) + createMatrixLatex(matrix) + " " + createMatrixEqualityLatex(product);
   }
   if (state.mode === "basis") {
     return "P = " + createMatrixLatex(state.basis);

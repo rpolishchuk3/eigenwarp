@@ -1,0 +1,5874 @@
+[
+ {
+  "entries": [
+   "1",
+   "1",
+   "1",
+   "1.001"
+  ],
+  "determinant": 0.001,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.0005001249999923,
+   0.0004998750000078125
+  ],
+  "singularValues": [
+   2.0005001249999923,
+   0.0004998750000078125
+  ],
+  "target": [
+   "-4",
+   "-4.005"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0002",
+   "0.0001",
+   "0.0001",
+   "0.0002"
+  ],
+  "determinant": 3e-08,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0003,
+   0.0001
+  ],
+  "singularValues": [
+   0.0003,
+   0.0001
+  ],
+  "target": [
+   "3",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   36666.666666666664,
+   -43333.333333333336
+  ]
+ },
+ {
+  "entries": [
+   "1000",
+   "2000",
+   "2000",
+   "4000"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   5000.0,
+   0.0
+  ],
+  "singularValues": [
+   5000.0,
+   0.0
+  ],
+  "target": [
+   "-1",
+   "1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "10000",
+   "9999",
+   "9999",
+   "9998"
+  ],
+  "determinant": -1.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   19998.000050005,
+   -5.00050003750125e-05
+  ],
+  "singularValues": [
+   19998.000050005,
+   5.00050003750125e-05
+  ],
+  "target": [
+   "3",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   20001.0,
+   -20003.0
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "0",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 0,
+  "kind": "scalar",
+  "eigenvalues": [
+   0.0,
+   0.0
+  ],
+  "singularValues": [
+   0.0,
+   0.0
+  ],
+  "target": [
+   "2",
+   "-2"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "1",
+   "0",
+   "0",
+   "1"
+  ],
+  "determinant": 1.0,
+  "rank": 2,
+  "kind": "scalar",
+  "eigenvalues": [
+   1.0,
+   1.0
+  ],
+  "singularValues": [
+   1.0,
+   1.0
+  ],
+  "target": [
+   "1",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "-1",
+   "1",
+   "0"
+  ],
+  "determinant": 1.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.0,
+   1.0
+  ],
+  "singularValues": [
+   1.0,
+   1.0
+  ],
+  "target": [
+   "-3",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   3.0
+  ]
+ },
+ {
+  "entries": [
+   "1",
+   "1",
+   "0",
+   "1"
+  ],
+  "determinant": 1.0,
+  "rank": 2,
+  "kind": "defective",
+  "eigenvalues": [
+   1.0,
+   1.0
+  ],
+  "singularValues": [
+   1.618033988749895,
+   0.6180339887498949
+  ],
+  "target": [
+   "-4",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "3",
+   "0",
+   "0",
+   "3"
+  ],
+  "determinant": 9.0,
+  "rank": 2,
+  "kind": "scalar",
+  "eigenvalues": [
+   3.0,
+   3.0
+  ],
+  "singularValues": [
+   3.0,
+   3.0
+  ],
+  "target": [
+   "4",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.3333333333333333,
+   0.3333333333333333
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "1",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "defective",
+  "eigenvalues": [
+   0.0,
+   0.0
+  ],
+  "singularValues": [
+   1.0,
+   0.0
+  ],
+  "target": [
+   "2",
+   "5"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.1",
+   "0.2",
+   "0.3",
+   "0.6"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.7,
+   0.0
+  ],
+  "singularValues": [
+   0.7071067811865476,
+   0.0
+  ],
+  "target": [
+   "-5",
+   "-1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.1",
+   "0.3",
+   "0.7",
+   "2.1"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.2,
+   0.0
+  ],
+  "singularValues": [
+   2.23606797749979,
+   0.0
+  ],
+  "target": [
+   "-1.3",
+   "-9.1"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "1.1",
+   "3.3",
+   "2.2",
+   "6.6"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.7,
+   0.0
+  ],
+  "singularValues": [
+   7.7781745930520225,
+   0.0
+  ],
+  "target": [
+   "-1",
+   "2"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "1",
+   "0.000001",
+   "0",
+   "1"
+  ],
+  "determinant": 1.0,
+  "rank": 2,
+  "kind": "defective",
+  "eigenvalues": [
+   1.0,
+   1.0
+  ],
+  "singularValues": [
+   1.000000500000125,
+   0.999999500000125
+  ],
+  "target": [
+   "-3.000002",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "10000",
+   "0",
+   "0",
+   "0.000001"
+  ],
+  "determinant": 0.01,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   10000.0,
+   1e-06
+  ],
+  "singularValues": [
+   10000.0,
+   1e-06
+  ],
+  "target": [
+   "-1",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0001,
+   -5000000.0
+  ]
+ },
+ {
+  "entries": [
+   "1",
+   "7",
+   "7",
+   "-6"
+  ],
+  "determinant": -55.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   5.326237921249264,
+   -10.326237921249264
+  ],
+  "singularValues": [
+   10.326237921249264,
+   5.326237921249264
+  ],
+  "target": [
+   "12",
+   "-26"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "800",
+   "400",
+   "900",
+   "800"
+  ],
+  "determinant": 280000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1400.0,
+   200.0
+  ],
+  "singularValues": [
+   1488.1527307120105,
+   188.1527307120105
+  ],
+  "target": [
+   "0",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0014285714285714286,
+   0.002857142857142857
+  ]
+ },
+ {
+  "entries": [
+   "0.0009",
+   "0.0005",
+   "0.0005",
+   "-0.0009"
+  ],
+  "determinant": -1.06e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0010295630140987001,
+   -0.0010295630140987001
+  ],
+  "singularValues": [
+   0.0010295630140987001,
+   0.0010295630140987001
+  ],
+  "target": [
+   "-5",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4245.2830188679245,
+   -2358.490566037736
+  ]
+ },
+ {
+  "entries": [
+   "5",
+   "-9",
+   "-5",
+   "9"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   14.0,
+   0.0
+  ],
+  "singularValues": [
+   14.560219778561036,
+   0.0
+  ],
+  "target": [
+   "-4",
+   "-1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.003",
+   "0.007",
+   "0.003",
+   "0.007"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.01,
+   0.0
+  ],
+  "singularValues": [
+   0.010770329614269008,
+   0.0
+  ],
+  "target": [
+   "-0.006",
+   "-0.006"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-0.0005",
+   "0.0009",
+   "0",
+   "-0.0009"
+  ],
+  "determinant": 4.5e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -0.0005,
+   -0.0009
+  ],
+  "singularValues": [
+   0.0013246087389444672,
+   0.00033972295876485666
+  ],
+  "target": [
+   "-1",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4000.0,
+   -3333.3333333333335
+  ]
+ },
+ {
+  "entries": [
+   "0.0004",
+   "-0.0007",
+   "0.0003",
+   "0.0009"
+  ],
+  "determinant": 5.7e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.00065,
+   0.0003840572873934304
+  ],
+  "singularValues": [
+   0.0011402171852144787,
+   0.0004999047614711938
+  ],
+  "target": [
+   "3",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -175.43859649122808,
+   -4385.964912280701
+  ]
+ },
+ {
+  "entries": [
+   "0.0007",
+   "0.0006",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0007,
+   0.0
+  ],
+  "singularValues": [
+   0.0009219544457292888,
+   0.0
+  ],
+  "target": [
+   "0.0032",
+   "0"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.0007",
+   "0.0007",
+   "-0.0014",
+   "-0.0014"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.0007
+  ],
+  "singularValues": [
+   0.0022135943621178654,
+   0.0
+  ],
+  "target": [
+   "-0.0042",
+   "0.0084"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "7000",
+   "-6000",
+   "-14000",
+   "12000"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   19000.0,
+   0.0
+  ],
+  "singularValues": [
+   20615.528128088303,
+   0.0
+  ],
+  "target": [
+   "3",
+   "-1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "5",
+   "6",
+   "8",
+   "-1"
+  ],
+  "determinant": -53.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9.54983443527075,
+   -5.54983443527075
+  ],
+  "singularValues": [
+   9.851841083363698,
+   5.379705128364119
+  ],
+  "target": [
+   "1",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.09433962264150944,
+   0.24528301886792453
+  ]
+ },
+ {
+  "entries": [
+   "0.008",
+   "0.007",
+   "0.006",
+   "0.003"
+  ],
+  "determinant": -1.8e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.012446221994724902,
+   -0.0014462219947249022
+  ],
+  "singularValues": [
+   0.01248687464718569,
+   0.0014415136299984292
+  ],
+  "target": [
+   "0.016",
+   "0.012"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.009",
+   "-0.008",
+   "-0.005",
+   "0.005"
+  ],
+  "determinant": -8.5e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.007433981132056604,
+   -0.011433981132056605
+  ],
+  "singularValues": [
+   0.0120524865872714,
+   0.0070524865872714
+  ],
+  "target": [
+   "0.027",
+   "0.015"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.003",
+   "-0.001",
+   "0.006",
+   "0.005"
+  ],
+  "determinant": -9e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.004162277660168379,
+   -0.0021622776601683794
+  ],
+  "singularValues": [
+   0.008357045510668562,
+   0.0010769356213880428
+  ],
+  "target": [
+   "-0.019",
+   "0.05"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0008",
+   "-0.0008",
+   "0",
+   "0.0001"
+  ],
+  "determinant": 8e-08,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0008,
+   0.0001
+  ],
+  "singularValues": [
+   0.0011335870195763472,
+   7.05724383028823e-05
+  ],
+  "target": [
+   "-0.0032",
+   "0.0003"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   3.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0007",
+   "-0.0001",
+   "0.0005",
+   "-0.0004"
+  ],
+  "determinant": -2.3e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0006524937810560445,
+   -0.0003524937810560445
+  ],
+  "singularValues": [
+   0.0009206451921609497,
+   0.0002498247989110128
+  ],
+  "target": [
+   "3",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5217.391304347826,
+   6521.739130434783
+  ]
+ },
+ {
+  "entries": [
+   "-0.0007",
+   "-0.0001",
+   "-0.0014",
+   "-0.0002"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.0009
+  ],
+  "singularValues": [
+   0.0015811388300841897,
+   0.0
+  ],
+  "target": [
+   "0.0015",
+   "0.003"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.5",
+   "-0.9",
+   "-0.7",
+   "-0.9"
+  ],
+  "determinant": -1.08,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.8583005244258363,
+   -1.2583005244258363
+  ],
+  "singularValues": [
+   1.286621379023444,
+   0.839407783523486
+  ],
+  "target": [
+   "-1.6",
+   "4.4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "-3",
+   "-2",
+   "-6",
+   "-8"
+  ],
+  "determinant": 12.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -1.2279981273412344,
+   -9.772001872658766
+  ],
+  "singularValues": [
+   10.569340521388115,
+   1.1353593893315106
+  ],
+  "target": [
+   "2",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.1666666666666667,
+   0.75
+  ]
+ },
+ {
+  "entries": [
+   "2000",
+   "-5000",
+   "-9000",
+   "1000"
+  ],
+  "determinant": -43000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8226.812023536855,
+   -5226.812023536855
+  ],
+  "singularValues": [
+   9517.8344238091,
+   4517.8344238090995
+  ],
+  "target": [
+   "2000",
+   "34000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.0005",
+   "0.0008",
+   "-0.0002",
+   "0.0006"
+  ],
+  "determinant": -1.4e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0004274917217635375,
+   -0.00032749172176353746
+  ],
+  "singularValues": [
+   0.0011289919853631279,
+   0.00012400442325103889
+  ],
+  "target": [
+   "-1",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   32857.142857142855,
+   19285.714285714286
+  ]
+ },
+ {
+  "entries": [
+   "7000",
+   "0",
+   "-7000",
+   "4000"
+  ],
+  "determinant": 28000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7000.0,
+   4000.0
+  ],
+  "singularValues": [
+   10327.088958134604,
+   2711.3158522706944
+  ],
+  "target": [
+   "-28000",
+   "36000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "700",
+   "400",
+   "300"
+  ],
+  "determinant": -280000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   700.0,
+   -400.0
+  ],
+  "singularValues": [
+   782.2197469055333,
+   357.95567819360474
+  ],
+  "target": [
+   "-1",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0064285714285714285,
+   -0.0014285714285714286
+  ]
+ },
+ {
+  "entries": [
+   "0.3",
+   "-0.9",
+   "-0.9",
+   "0.3"
+  ],
+  "determinant": -0.72,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.2,
+   -0.6
+  ],
+  "singularValues": [
+   1.2,
+   0.6
+  ],
+  "target": [
+   "2.1",
+   "3.3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "0.002",
+   "-0.009",
+   "-0.009",
+   "0.007"
+  ],
+  "determinant": -6.7e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.013840770846134703,
+   -0.0048407708461347025
+  ],
+  "singularValues": [
+   0.013840770846134703,
+   0.0048407708461347025
+  ],
+  "target": [
+   "1",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   432.8358208955224,
+   -14.925373134328359
+  ]
+ },
+ {
+  "entries": [
+   "0.0001",
+   "-0.0006",
+   "0.0006",
+   "0.0005"
+  ],
+  "determinant": 4.1e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.0003,
+   0.000565685424949238
+  ],
+  "singularValues": [
+   0.0008708203932499369,
+   0.0004708203932499369
+  ],
+  "target": [
+   "5",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3170.731707317073,
+   -7804.878048780488
+  ]
+ },
+ {
+  "entries": [
+   "0.9",
+   "0.7",
+   "-0.3",
+   "0.4"
+  ],
+  "determinant": 0.57,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.65,
+   0.3840572873934304
+  ],
+  "singularValues": [
+   1.1402171852144787,
+   0.49990476147119384
+  ],
+  "target": [
+   "-5",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.6315789473684212,
+   -10.526315789473685
+  ]
+ },
+ {
+  "entries": [
+   "-0.7",
+   "0.8",
+   "0.8",
+   "-1.6"
+  ],
+  "determinant": 0.48,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -0.23212201246570904,
+   -2.067877987534291
+  ],
+  "singularValues": [
+   2.067877987534291,
+   0.23212201246570904
+  ],
+  "target": [
+   "-2",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   15.0,
+   10.625
+  ]
+ },
+ {
+  "entries": [
+   "-800",
+   "500",
+   "-300",
+   "600"
+  ],
+  "determinant": -330000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   483.09518948453007,
+   -683.09518948453
+  ],
+  "singularValues": [
+   1119.4173437483137,
+   294.7962186247815
+  ],
+  "target": [
+   "-2000",
+   "-2400"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "0.7",
+   "-0.3",
+   "-0.3",
+   "-0.9"
+  ],
+  "determinant": -0.72,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.7544003745317531,
+   -0.9544003745317531
+  ],
+  "singularValues": [
+   0.9544003745317531,
+   0.7544003745317531
+  ],
+  "target": [
+   "3",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.3333333333333335,
+   -2.2222222222222223
+  ]
+ },
+ {
+  "entries": [
+   "0.004",
+   "0.008",
+   "0.008",
+   "-0.007"
+  ],
+  "determinant": -9.2e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0082082439194738,
+   -0.011208243919473799
+  ],
+  "singularValues": [
+   0.011208243919473799,
+   0.0082082439194738
+  ],
+  "target": [
+   "0.044",
+   "-0.004"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.1",
+   "0.5",
+   "0.2",
+   "-1"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -1.1
+  ],
+  "singularValues": [
+   1.140175425099138,
+   0.0
+  ],
+  "target": [
+   "0",
+   "5"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.0005",
+   "-0.0006",
+   "0.0007",
+   "0.0007"
+  ],
+  "determinant": 7.7e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.0006,
+   0.0006403124237432849
+  ],
+  "singularValues": [
+   0.0009963936995226962,
+   0.0007727869017727172
+  ],
+  "target": [
+   "-0.002",
+   "0.0049"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.2",
+   "-0.9",
+   "-0.7",
+   "0.5"
+  ],
+  "determinant": -0.73,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.0174675786448737,
+   -0.7174675786448736
+  ],
+  "singularValues": [
+   1.0534900236018485,
+   0.6929348960554496
+  ],
+  "target": [
+   "1",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.47945205479452,
+   -2.328767123287671
+  ]
+ },
+ {
+  "entries": [
+   "-4000",
+   "-9000",
+   "2000",
+   "-4000"
+  ],
+  "determinant": 34000000.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -4000.0,
+   4242.640687119285
+  ],
+  "singularValues": [
+   10300.735254367723,
+   3300.7352543677216
+  ],
+  "target": [
+   "0",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "-300",
+   "-600",
+   "-100",
+   "800"
+  ],
+  "determinant": -300000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   852.0797289396148,
+   -352.07972893961477
+  ],
+  "singularValues": [
+   1005.4736311135387,
+   298.3668499269911
+  ],
+  "target": [
+   "-1",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0033333333333333335,
+   0.0033333333333333335
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "900",
+   "0",
+   "2700"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   2700.0,
+   0.0
+  ],
+  "singularValues": [
+   2846.0498941515416,
+   0.0
+  ],
+  "target": [
+   "0",
+   "1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "-0.0004",
+   "-0.0006",
+   "-0.0006",
+   "0.0002"
+  ],
+  "determinant": -4.4e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0005708203932499369,
+   -0.0007708203932499369
+  ],
+  "singularValues": [
+   0.0007708203932499369,
+   0.0005708203932499369
+  ],
+  "target": [
+   "-4",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5000.0,
+   10000.0
+  ]
+ },
+ {
+  "entries": [
+   "-6000",
+   "7000",
+   "7000",
+   "-1000"
+  ],
+  "determinant": -43000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   3933.0343736592527,
+   -10933.034373659253
+  ],
+  "singularValues": [
+   10933.034373659253,
+   3933.0343736592527
+  ],
+  "target": [
+   "37000",
+   "-36000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.004",
+   "-0.001",
+   "-0.012",
+   "-0.003"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.007
+  ],
+  "singularValues": [
+   0.013038404810405297,
+   0.0
+  ],
+  "target": [
+   "5",
+   "-5"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.004",
+   "-0.009",
+   "-0.009",
+   "0.009"
+  ],
+  "determinant": -4.5e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0158407708461347,
+   -0.002840770846134702
+  ],
+  "singularValues": [
+   0.0158407708461347,
+   0.002840770846134702
+  ],
+  "target": [
+   "-0.038",
+   "0.063"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "8000",
+   "9000",
+   "2000",
+   "1000"
+  ],
+  "determinant": -10000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   10000.0,
+   -1000.0
+  ],
+  "singularValues": [
+   12220.079530698338,
+   818.3252797069588
+  ],
+  "target": [
+   "58000",
+   "12000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "-8000",
+   "3000",
+   "1000",
+   "-3000"
+  ],
+  "determinant": 21000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -2458.61873485089,
+   -8541.38126514911
+  ],
+  "singularValues": [
+   8791.732062465899,
+   2388.6078250330497
+  ],
+  "target": [
+   "5",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0007142857142857143,
+   -0.0002380952380952381
+  ]
+ },
+ {
+  "entries": [
+   "-6000",
+   "2000",
+   "7000",
+   "-1000"
+  ],
+  "determinant": -8000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1000.0,
+   -8000.0
+  ],
+  "singularValues": [
+   9448.977704014813,
+   846.6524369721868
+  ],
+  "target": [
+   "-2000",
+   "-3000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.008",
+   "0.004",
+   "-0.009",
+   "0"
+  ],
+  "determinant": 3.6e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.004,
+   0.00447213595499958
+  ],
+  "singularValues": [
+   0.012349159327265175,
+   0.002915178195208572
+  ],
+  "target": [
+   "0.036",
+   "0.018"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "4",
+   "1",
+   "9"
+  ],
+  "determinant": -4.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9.424428900898052,
+   -0.42442890089805235
+  ],
+  "singularValues": [
+   9.89123156074607,
+   0.40439858024093117
+  ],
+  "target": [
+   "-2",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   6.5,
+   -0.5
+  ]
+ },
+ {
+  "entries": [
+   "-0.003",
+   "0.008",
+   "0.008",
+   "-0.024"
+  ],
+  "determinant": 8e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -0.0002996212175559144,
+   -0.026700378782444086
+  ],
+  "singularValues": [
+   0.026700378782444086,
+   0.0002996212175559144
+  ],
+  "target": [
+   "-0.017",
+   "0.056"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "0.7",
+   "0.2",
+   "0.2",
+   "-0.9"
+  ],
+  "determinant": -0.67,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.7246211251235322,
+   -0.9246211251235321
+  ],
+  "singularValues": [
+   0.9246211251235321,
+   0.7246211251235322
+  ],
+  "target": [
+   "2.5",
+   "-1.2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0003",
+   "0.0003",
+   "-0.0002",
+   "0.0004"
+  ],
+  "determinant": 1.8e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.00035,
+   0.00023979157616563598
+  ],
+  "singularValues": [
+   0.0005008269414707861,
+   0.00035940558523347657
+  ],
+  "target": [
+   "0.0018",
+   "0.0018"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "0.8",
+   "-0.9",
+   "0.8",
+   "0.8"
+  ],
+  "determinant": 1.36,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.8,
+   0.848528137423857
+  ],
+  "singularValues": [
+   1.2172617529928753,
+   1.1172617529928752
+  ],
+  "target": [
+   "-5.2",
+   "1.6"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.2",
+   "-0.9",
+   "-0.9",
+   "-0.1"
+  ],
+  "determinant": -0.79,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.7513878188659974,
+   -1.0513878188659973
+  ],
+  "singularValues": [
+   1.0513878188659973,
+   0.7513878188659974
+  ],
+  "target": [
+   "-0.7",
+   "0.8"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.005",
+   "0.009",
+   "-0.007",
+   "-0.004"
+  ],
+  "determinant": 8.3e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.0045,
+   0.00792148975887743
+  ],
+  "singularValues": [
+   0.010296813864092804,
+   0.008060745886593015
+  ],
+  "target": [
+   "0.022",
+   "-0.019"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   3.0
+  ]
+ },
+ {
+  "entries": [
+   "-100",
+   "100",
+   "100",
+   "300"
+  ],
+  "determinant": -40000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   323.60679774997897,
+   -123.60679774997897
+  ],
+  "singularValues": [
+   323.60679774997897,
+   123.60679774997897
+  ],
+  "target": [
+   "500",
+   "-100"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "0.6",
+   "-0.8",
+   "-0.2",
+   "0.7"
+  ],
+  "determinant": 0.26,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.0531128874149276,
+   0.2468871125850725
+  ],
+  "singularValues": [
+   1.2183848342198622,
+   0.21339727210777315
+  ],
+  "target": [
+   "0",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -6.153846153846154,
+   -4.615384615384615
+  ]
+ },
+ {
+  "entries": [
+   "0.0002",
+   "-0.0002",
+   "0.0008",
+   "-0.0001"
+  ],
+  "determinant": 1.4e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   5e-05,
+   0.00037080992435478314
+  ],
+  "singularValues": [
+   0.000837903977681013,
+   0.00016708358443107607
+  ],
+  "target": [
+   "4",
+   "4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2857.1428571428573,
+   -17142.85714285714
+  ]
+ },
+ {
+  "entries": [
+   "0.005",
+   "0.005",
+   "0.008",
+   "0.006"
+  ],
+  "determinant": -1e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.01184428877022476,
+   -0.0008442887702247602
+  ],
+  "singularValues": [
+   0.01222007953069834,
+   0.0008183252797069588
+  ],
+  "target": [
+   "2",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1700.0,
+   2100.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.003",
+   "-0.004",
+   "-0.004",
+   "-0.005"
+  ],
+  "determinant": -1e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.00012310562561766055,
+   -0.00812310562561766
+  ],
+  "singularValues": [
+   0.00812310562561766,
+   0.00012310562561766055
+  ],
+  "target": [
+   "-2",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -10000.0,
+   8000.0
+  ]
+ },
+ {
+  "entries": [
+   "0.007",
+   "0.004",
+   "-0.007",
+   "-0.004"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.003,
+   0.0
+  ],
+  "singularValues": [
+   0.01140175425099138,
+   0.0
+  ],
+  "target": [
+   "-0.018",
+   "0.018"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-0.005",
+   "-0.006",
+   "-0.015",
+   "-0.018"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.023
+  ],
+  "singularValues": [
+   0.024698178070456937,
+   0.0
+  ],
+  "target": [
+   "0.008",
+   "0.024"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.009",
+   "-0.008",
+   "0.003",
+   "0.003"
+  ],
+  "determinant": 5.1e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.006,
+   0.003872983346207417
+  ],
+  "singularValues": [
+   0.012044535136003181,
+   0.004234285460096526
+  ],
+  "target": [
+   "-2",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -274.5098039215686,
+   -58.8235294117647
+  ]
+ },
+ {
+  "entries": [
+   "-4000",
+   "7000",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -4000.0
+  ],
+  "singularValues": [
+   8062.25774829855,
+   0.0
+  ],
+  "target": [
+   "6000",
+   "0"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0",
+   "-0.008",
+   "0",
+   "0.008"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.008,
+   0.0
+  ],
+  "singularValues": [
+   0.01131370849898476,
+   0.0
+  ],
+  "target": [
+   "-1",
+   "-1"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.002",
+   "-0.005",
+   "0.003",
+   "-0.003"
+  ],
+  "determinant": 9e-06,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.0005,
+   0.002958039891549808
+  ],
+  "singularValues": [
+   0.006723711277716527,
+   0.0013385464705820227
+  ],
+  "target": [
+   "0.035",
+   "0.03"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "600",
+   "400",
+   "400",
+   "400"
+  ],
+  "determinant": 80000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   912.310562561766,
+   87.68943743823395
+  ],
+  "singularValues": [
+   912.310562561766,
+   87.68943743823395
+  ],
+  "target": [
+   "2",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.01,
+   -0.01
+  ]
+ },
+ {
+  "entries": [
+   "0.008",
+   "-0.005",
+   "-0.004",
+   "-0.009"
+  ],
+  "determinant": -9.2e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.009104686356149272,
+   -0.010104686356149273
+  ],
+  "singularValues": [
+   0.01032479881202222,
+   0.008910585249649125
+  ],
+  "target": [
+   "-4",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -445.6521739130435,
+   86.95652173913044
+  ]
+ },
+ {
+  "entries": [
+   "-9000",
+   "2000",
+   "-7000",
+   "2000"
+  ],
+  "determinant": -4000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   531.1288741492748,
+   -7531.128874149274
+  ],
+  "singularValues": [
+   11742.400112292977,
+   340.64586130159614
+  ],
+  "target": [
+   "3",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.001,
+   -0.003
+  ]
+ },
+ {
+  "entries": [
+   "-200",
+   "-500",
+   "-600",
+   "100"
+  ],
+  "determinant": -320000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   517.8908345800273,
+   -617.8908345800273
+  ],
+  "singularValues": [
+   640.7983906682238,
+   499.37703443091425
+  ],
+  "target": [
+   "1800",
+   "-1000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-7000",
+   "3000",
+   "-1000",
+   "0"
+  ],
+  "determinant": 3000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -458.6187348508902,
+   -6541.38126514911
+  ],
+  "singularValues": [
+   7671.183818789534,
+   391.07392950901567
+  ],
+  "target": [
+   "-38000",
+   "-5000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.0006",
+   "0.0008",
+   "0.0007",
+   "-0.0002"
+  ],
+  "determinant": -4.4e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0003745966692414834,
+   -0.0011745966692414834
+  ],
+  "singularValues": [
+   0.0011793216222279286,
+   0.0003730958473980737
+  ],
+  "target": [
+   "-5",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3181.818181818182,
+   -3863.6363636363635
+  ]
+ },
+ {
+  "entries": [
+   "0.0009",
+   "0.0002",
+   "0.0002",
+   "-0.0007"
+  ],
+  "determinant": -6.7e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0009246211251235321,
+   -0.0007246211251235321
+  ],
+  "singularValues": [
+   0.0009246211251235321,
+   0.0007246211251235321
+  ],
+  "target": [
+   "-2",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2089.5522388059703,
+   -597.0149253731344
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "-0.0001",
+   "-0.0002",
+   "-0.0004"
+  ],
+  "determinant": -2e-08,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   4.494897427831781e-05,
+   -0.0004449489742783178
+  ],
+  "singularValues": [
+   0.00045615528128088305,
+   4.384471871911697e-05
+  ],
+  "target": [
+   "0.0002",
+   "0.0008"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.001",
+   "0.006",
+   "0.003",
+   "0.018"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.019,
+   0.0
+  ],
+  "singularValues": [
+   0.019235384061671346,
+   0.0
+  ],
+  "target": [
+   "-0.001",
+   "-0.003"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "2000",
+   "2000",
+   "2000",
+   "9000"
+  ],
+  "determinant": 14000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9531.128874149275,
+   1468.871125850725
+  ],
+  "singularValues": [
+   9531.128874149275,
+   1468.871125850725
+  ],
+  "target": [
+   "-1",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.00021428571428571427,
+   -0.00028571428571428574
+  ]
+ },
+ {
+  "entries": [
+   "9000",
+   "-5000",
+   "-5000",
+   "-1000"
+  ],
+  "determinant": -34000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   11071.067811865476,
+   -3071.067811865475
+  ],
+  "singularValues": [
+   11071.067811865476,
+   3071.067811865475
+  ],
+  "target": [
+   "-19000",
+   "3000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.005",
+   "-0.001",
+   "-0.005",
+   "0.008"
+  ],
+  "determinant": 3.5e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.009192582403567252,
+   0.003807417596432748
+  ],
+  "singularValues": [
+   0.010154837220617406,
+   0.003446633288118037
+  ],
+  "target": [
+   "3",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   571.4285714285714,
+   -142.85714285714286
+  ]
+ },
+ {
+  "entries": [
+   "0.8",
+   "-0.6",
+   "-0.1",
+   "0"
+  ],
+  "determinant": -0.06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.869041575982343,
+   -0.06904157598234295
+  ],
+  "singularValues": [
+   1.0032063472395627,
+   0.05980823403390228
+  ],
+  "target": [
+   "-3",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   10.0,
+   18.333333333333332
+  ]
+ },
+ {
+  "entries": [
+   "-0.0009",
+   "0.0008",
+   "0.0001",
+   "0.0004"
+  ],
+  "determinant": -4.4e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0004588723439378913,
+   -0.0009588723439378912
+  ],
+  "singularValues": [
+   0.0012206856783942262,
+   0.0003604531516899635
+  ],
+  "target": [
+   "-0.0049",
+   "-0.0019"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0008",
+   "0.0007",
+   "-0.0003",
+   "0.0004"
+  ],
+  "determinant": 5.3e-07,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.0006,
+   0.00041231056256176604
+  ],
+  "singularValues": [
+   0.0010638676800652845,
+   0.0004981822551160465
+  ],
+  "target": [
+   "-0.0004",
+   "0.0028"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.0004",
+   "-0.0009",
+   "-0.0009",
+   "0.0008"
+  ],
+  "determinant": -1.13e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0012816653826391968,
+   -0.0008816653826391968
+  ],
+  "singularValues": [
+   0.0012816653826391968,
+   0.0008816653826391968
+  ],
+  "target": [
+   "3",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1858.4070796460178,
+   -4159.29203539823
+  ]
+ },
+ {
+  "entries": [
+   "400",
+   "600",
+   "1200",
+   "1800"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   2200.0,
+   0.0
+  ],
+  "singularValues": [
+   2280.350850198276,
+   0.0
+  ],
+  "target": [
+   "-4400",
+   "-13200"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-1",
+   "1",
+   "-9",
+   "-3"
+  ],
+  "determinant": 12.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -2.0,
+   2.8284271247461903
+  ],
+  "singularValues": [
+   9.508270432752164,
+   1.2620591815168434
+  ],
+  "target": [
+   "-5",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.6666666666666667,
+   -3.3333333333333335
+  ]
+ },
+ {
+  "entries": [
+   "200",
+   "-700",
+   "-700",
+   "-300"
+  ],
+  "determinant": -550000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   693.3034373659252,
+   -793.3034373659252
+  ],
+  "singularValues": [
+   793.3034373659252,
+   693.3034373659252
+  ],
+  "target": [
+   "3100",
+   "-2600"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   -3.0
+  ]
+ },
+ {
+  "entries": [
+   "-5",
+   "1",
+   "1",
+   "2"
+  ],
+  "determinant": -11.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.140054944640259,
+   -5.1400549446402595
+  ],
+  "singularValues": [
+   5.1400549446402595,
+   2.140054944640259
+  ],
+  "target": [
+   "2",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.8181818181818182,
+   -2.090909090909091
+  ]
+ },
+ {
+  "entries": [
+   "-0.007",
+   "0.009",
+   "0.004",
+   "0.007"
+  ],
+  "determinant": -8.5e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.009219544457292887,
+   -0.009219544457292887
+  ],
+  "singularValues": [
+   0.0120524865872714,
+   0.0070524865872714
+  ],
+  "target": [
+   "-0.064",
+   "-0.012"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   4.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-9",
+   "-1",
+   "-18",
+   "-2"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -11.0
+  ],
+  "singularValues": [
+   20.248456731316587,
+   0.0
+  ],
+  "target": [
+   "-5",
+   "-2"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.6",
+   "0.1",
+   "0.1",
+   "0.2"
+  ],
+  "determinant": 0.11,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.623606797749979,
+   0.17639320225002103
+  ],
+  "singularValues": [
+   0.623606797749979,
+   0.17639320225002103
+  ],
+  "target": [
+   "2.1",
+   "-0.2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   4.0,
+   -3.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0001",
+   "-0.0001",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0001,
+   0.0
+  ],
+  "singularValues": [
+   0.0001414213562373095,
+   0.0
+  ],
+  "target": [
+   "0.0003",
+   "0"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.005",
+   "-0.003",
+   "0.002",
+   "-0.001"
+  ],
+  "determinant": 1e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0037320508075688774,
+   0.0002679491924311227
+  ],
+  "singularValues": [
+   0.006242943383865534,
+   0.0001601808535673145
+  ],
+  "target": [
+   "-0.019",
+   "-0.008"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.003",
+   "0.009",
+   "-0.008",
+   "0.004"
+  ],
+  "determinant": 6e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.0005,
+   0.007729812416870153
+  ],
+  "singularValues": [
+   0.012050227088895938,
+   0.004979159277030463
+  ],
+  "target": [
+   "0.018",
+   "-0.012"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   3.0
+  ]
+ },
+ {
+  "entries": [
+   "7000",
+   "8000",
+   "0",
+   "6000"
+  ],
+  "determinant": 42000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7000.0,
+   6000.0
+  ],
+  "singularValues": [
+   11663.297635386149,
+   3601.0398870875993
+  ],
+  "target": [
+   "3",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0011904761904761906,
+   -0.0006666666666666666
+  ]
+ },
+ {
+  "entries": [
+   "100",
+   "600",
+   "600",
+   "100"
+  ],
+  "determinant": -350000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   700.0,
+   -500.0
+  ],
+  "singularValues": [
+   700.0,
+   500.0
+  ],
+  "target": [
+   "1",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.007142857142857143,
+   0.002857142857142857
+  ]
+ },
+ {
+  "entries": [
+   "-400",
+   "-100",
+   "700",
+   "700"
+  ],
+  "determinant": -210000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   632.1825380496477,
+   -332.18253804964775
+  ],
+  "singularValues": [
+   1053.69839157296,
+   199.29801704120683
+  ],
+  "target": [
+   "300",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-300",
+   "-900",
+   "-300",
+   "-900"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -1200.0
+  ],
+  "singularValues": [
+   1341.640786499874,
+   0.0
+  ],
+  "target": [
+   "4800",
+   "4800"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.7",
+   "-0.3",
+   "1.4",
+   "-0.6"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.1,
+   0.0
+  ],
+  "singularValues": [
+   1.7029386365926402,
+   0.0
+  ],
+  "target": [
+   "-5",
+   "-2"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.002",
+   "0.003",
+   "0.002",
+   "0.003"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.005,
+   0.0
+  ],
+  "singularValues": [
+   0.005099019513592785,
+   0.0
+  ],
+  "target": [
+   "-5",
+   "-5"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-0.5",
+   "-0.5",
+   "0.9",
+   "-0.8"
+  ],
+  "determinant": 0.85,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.65,
+   0.653834841531101
+  ],
+  "singularValues": [
+   1.20524865872714,
+   0.70524865872714
+  ],
+  "target": [
+   "0",
+   "-8.5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "-0.004",
+   "-0.005",
+   "-0.001"
+  ],
+  "determinant": -2e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.004,
+   -0.005
+  ],
+  "singularValues": [
+   0.005234799350255255,
+   0.0038205857878821606
+  ],
+  "target": [
+   "0.004",
+   "0.026"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "0.5",
+   "-0.4",
+   "-0.4",
+   "-0.8"
+  ],
+  "determinant": -0.56,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.6132168761236874,
+   -0.9132168761236874
+  ],
+  "singularValues": [
+   0.9132168761236874,
+   0.6132168761236874
+  ],
+  "target": [
+   "-2",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.285714285714286,
+   -0.35714285714285715
+  ]
+ },
+ {
+  "entries": [
+   "0.0006",
+   "0.0008",
+   "-0.0006",
+   "-0.0008"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.0002
+  ],
+  "singularValues": [
+   0.001414213562373095,
+   0.0
+  ],
+  "target": [
+   "0.0022",
+   "-0.0022"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "5",
+   "4",
+   "4",
+   "4"
+  ],
+  "determinant": 4.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.531128874149275,
+   0.46887112585072516
+  ],
+  "singularValues": [
+   8.531128874149275,
+   0.46887112585072516
+  ],
+  "target": [
+   "0",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   -3.75
+  ]
+ },
+ {
+  "entries": [
+   "-8",
+   "-6",
+   "2",
+   "9"
+  ],
+  "determinant": -60.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.262087348130011,
+   -7.262087348130012
+  ],
+  "singularValues": [
+   12.763253472435766,
+   4.700995724137216
+  ],
+  "target": [
+   "46",
+   "-49"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "0.001",
+   "-0.009",
+   "-0.009",
+   "-0.027"
+  ],
+  "determinant": -0.000108,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.003643316977093238,
+   -0.02964331697709324
+  ],
+  "singularValues": [
+   0.02964331697709324,
+   0.003643316977093238
+  ],
+  "target": [
+   "-0.012",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "4000",
+   "-3000",
+   "0",
+   "0"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   4000.0,
+   0.0
+  ],
+  "singularValues": [
+   5000.0,
+   0.0
+  ],
+  "target": [
+   "3",
+   "-4"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.8",
+   "0.4",
+   "0.4",
+   "0.5"
+  ],
+  "determinant": 0.24,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.0772001872658765,
+   0.22279981273412344
+  ],
+  "singularValues": [
+   1.0772001872658765,
+   0.22279981273412344
+  ],
+  "target": [
+   "4",
+   "2.6"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   4.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.005",
+   "0.008",
+   "0.006",
+   "-0.007"
+  ],
+  "determinant": -8.3e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.00816515138991168,
+   -0.01016515138991168
+  ],
+  "singularValues": [
+   0.010633758019665982,
+   0.007805330894919792
+  ],
+  "target": [
+   "0",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   192.7710843373494,
+   -120.48192771084338
+  ]
+ },
+ {
+  "entries": [
+   "-0.6",
+   "-0.7",
+   "1.2",
+   "1.4"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.8,
+   0.0
+  ],
+  "singularValues": [
+   2.0615528128088303,
+   0.0
+  ],
+  "target": [
+   "-3",
+   "4"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.4",
+   "-0.9",
+   "0.8",
+   "-0.5"
+  ],
+  "determinant": 0.52,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.05,
+   0.719374728496908
+  ],
+  "singularValues": [
+   1.3042385752031909,
+   0.39870006138944925
+  ],
+  "target": [
+   "-3",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.5769230769230769,
+   3.076923076923077
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "0.002",
+   "0.003",
+   "-0.009"
+  ],
+  "determinant": -6e-06,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0006234753829797992,
+   -0.0096234753829798
+  ],
+  "singularValues": [
+   0.009675507639562209,
+   0.0006201225014247918
+  ],
+  "target": [
+   "3",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3166.6666666666665,
+   1500.0
+  ]
+ },
+ {
+  "entries": [
+   "0.002",
+   "0.006",
+   "-0.005",
+   "-0.006"
+  ],
+  "determinant": 1.8e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.002,
+   0.0037416573867739412
+  ],
+  "singularValues": [
+   0.009883478829509088,
+   0.0018212210812105377
+  ],
+  "target": [
+   "-0.016",
+   "0.022"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.005",
+   "0.003",
+   "0.009",
+   "-0.008"
+  ],
+  "determinant": -6.7e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.006821658488546619,
+   -0.009821658488546619
+  ],
+  "singularValues": [
+   0.01220000497272675,
+   0.0054918010402273815
+  ],
+  "target": [
+   "-3",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -268.65671641791045,
+   -552.2388059701492
+  ]
+ },
+ {
+  "entries": [
+   "-0.001",
+   "-0.007",
+   "0.005",
+   "0.005"
+  ],
+  "determinant": 3e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.002,
+   0.005099019513592785
+  ],
+  "singularValues": [
+   0.009486832980505138,
+   0.0031622776601683794
+  ],
+  "target": [
+   "-0.017",
+   "-0.005"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   3.0
+  ]
+ },
+ {
+  "entries": [
+   "700",
+   "-600",
+   "-600",
+   "-600"
+  ],
+  "determinant": -780000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   934.5903006477066,
+   -834.5903006477066
+  ],
+  "singularValues": [
+   934.5903006477066,
+   834.5903006477066
+  ],
+  "target": [
+   "0",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.002307692307692308,
+   -0.002692307692307692
+  ]
+ },
+ {
+  "entries": [
+   "500",
+   "900",
+   "-600",
+   "300"
+  ],
+  "determinant": 690000.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   400.0,
+   728.0109889280518
+  ],
+  "singularValues": [
+   1030.2775637731995,
+   669.7224362268005
+  ],
+  "target": [
+   "-3",
+   "4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.006521739130434782,
+   0.0002898550724637681
+  ]
+ },
+ {
+  "entries": [
+   "0.0006",
+   "0.0008",
+   "0.0008",
+   "-0.0005"
+  ],
+  "determinant": -9.4e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.00102082439194738,
+   -0.0009208243919473799
+  ],
+  "singularValues": [
+   0.00102082439194738,
+   0.0009208243919473799
+  ],
+  "target": [
+   "0.0056",
+   "0.0012"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   4.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "3",
+   "-7",
+   "-7",
+   "8"
+  ],
+  "determinant": -25.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   12.933034373659252,
+   -1.9330343736592528
+  ],
+  "singularValues": [
+   12.933034373659252,
+   1.9330343736592528
+  ],
+  "target": [
+   "-1",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.24,
+   0.04
+  ]
+ },
+ {
+  "entries": [
+   "-7",
+   "7",
+   "-6",
+   "1"
+  ],
+  "determinant": 35.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -3.0,
+   5.0990195135927845
+  ],
+  "singularValues": [
+   11.190039405787452,
+   3.1277816574889017
+  ],
+  "target": [
+   "-28",
+   "-29"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-0.0002",
+   "0.0001",
+   "0.0005",
+   "-0.0002"
+  ],
+  "determinant": -1e-08,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.360679774997897e-05,
+   -0.00042360679774997896
+  ],
+  "singularValues": [
+   0.000582842712474619,
+   1.715728752538099e-05
+  ],
+  "target": [
+   "0",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "0.004",
+   "-0.008",
+   "0.006",
+   "-0.002"
+  ],
+  "determinant": 4e-05,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.001,
+   0.006244997998398398
+  ],
+  "singularValues": [
+   0.010233345472033854,
+   0.0039087901516970955
+  ],
+  "target": [
+   "0.04",
+   "0.01"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "9",
+   "6",
+   "6",
+   "3"
+  ],
+  "determinant": -9.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   12.70820393249937,
+   -0.7082039324993691
+  ],
+  "singularValues": [
+   12.70820393249937,
+   0.7082039324993691
+  ],
+  "target": [
+   "-18",
+   "-12"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "0.3",
+   "-0.8",
+   "0.7",
+   "0.5"
+  ],
+  "determinant": 0.71,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.4,
+   0.7416198487095663
+  ],
+  "singularValues": [
+   0.9618033988749894,
+   0.7381966011250105
+  ],
+  "target": [
+   "2",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.535211267605634,
+   -1.5492957746478873
+  ]
+ },
+ {
+  "entries": [
+   "100",
+   "-100",
+   "100",
+   "-100"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "defective",
+  "eigenvalues": [
+   0.0,
+   0.0
+  ],
+  "singularValues": [
+   200.0,
+   0.0
+  ],
+  "target": [
+   "3",
+   "-3"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "0.7",
+   "-0.6",
+   "0.9",
+   "0.2"
+  ],
+  "determinant": 0.68,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.45,
+   0.6910137480542626
+  ],
+  "singularValues": [
+   1.1661903789690602,
+   0.5830951894845301
+  ],
+  "target": [
+   "-2.4",
+   "0.8"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "-400",
+   "500",
+   "300",
+   "-600"
+  ],
+  "determinant": 90000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -100.0,
+   -900.0
+  ],
+  "singularValues": [
+   922.2125139210445,
+   97.59138879751242
+  ],
+  "target": [
+   "-1",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.01,
+   -0.01
+  ]
+ },
+ {
+  "entries": [
+   "0.0003",
+   "-0.0009",
+   "0.0009",
+   "-0.0027"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -0.0024
+  ],
+  "singularValues": [
+   0.003,
+   0.0
+  ],
+  "target": [
+   "0",
+   "0"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-100",
+   "200",
+   "300",
+   "-600"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -700.0
+  ],
+  "singularValues": [
+   707.1067811865476,
+   0.0
+  ],
+  "target": [
+   "5",
+   "5"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "8000",
+   "-6000",
+   "5000",
+   "8000"
+  ],
+  "determinant": 94000000.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   8000.0,
+   5477.2255750516615
+  ],
+  "singularValues": [
+   10208.2439194738,
+   9208.2439194738
+  ],
+  "target": [
+   "14000",
+   "-3000"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "5000",
+   "7000",
+   "-8000",
+   "-3000"
+  ],
+  "determinant": 41000000.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   1000.0,
+   6324.555320336759
+  ],
+  "singularValues": [
+   11597.501849360053,
+   3535.244101061503
+  ],
+  "target": [
+   "1",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.00024390243902439024,
+   0.00031707317073170733
+  ]
+ },
+ {
+  "entries": [
+   "0",
+   "-7",
+   "0",
+   "21"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   21.0,
+   0.0
+  ],
+  "singularValues": [
+   22.135943621178654,
+   0.0
+  ],
+  "target": [
+   "3",
+   "-3"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "-8000",
+   "6000",
+   "-1000",
+   "-7000"
+  ],
+  "determinant": 62000000.0,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -7500.0,
+   2397.91576165636
+  ],
+  "singularValues": [
+   10825.982435419817,
+   5726.962921827032
+  ],
+  "target": [
+   "5",
+   "4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.0009516129032258064,
+   -0.00043548387096774196
+  ]
+ },
+ {
+  "entries": [
+   "0.8",
+   "0.7",
+   "0.7",
+   "2.1"
+  ],
+  "determinant": 1.19,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.40524865872714,
+   0.49475134127285997
+  ],
+  "singularValues": [
+   2.40524865872714,
+   0.49475134127285997
+  ],
+  "target": [
+   "-3",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -2.3529411764705883,
+   -1.596638655462185
+  ]
+ },
+ {
+  "entries": [
+   "-0.002",
+   "0.008",
+   "0.008",
+   "-0.024"
+  ],
+  "determinant": -1.6e-05,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0006014705087354433,
+   -0.026601470508735445
+  ],
+  "singularValues": [
+   0.026601470508735445,
+   0.0006014705087354433
+  ],
+  "target": [
+   "-0.002",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "0.0008",
+   "-0.0007",
+   "-0.0016",
+   "0.0014"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0022,
+   0.0
+  ],
+  "singularValues": [
+   0.0023769728648009424,
+   0.0
+  ],
+  "target": [
+   "-3",
+   "-5"
+  ],
+  "solutionType": "none"
+ },
+ {
+  "entries": [
+   "100",
+   "300",
+   "300",
+   "-400"
+  ],
+  "determinant": -130000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   240.5124837953327,
+   -540.5124837953327
+  ],
+  "singularValues": [
+   540.5124837953327,
+   240.5124837953327
+  ],
+  "target": [
+   "0",
+   "-1300"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-5",
+   "9",
+   "7",
+   "-2"
+  ],
+  "determinant": -53.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   4.577747210701756,
+   -11.577747210701755
+  ],
+  "singularValues": [
+   11.779465242690112,
+   4.4993553534095945
+  ],
+  "target": [
+   "-2",
+   "2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.2641509433962264,
+   -0.07547169811320754
+  ]
+ },
+ {
+  "entries": [
+   "-5000",
+   "1000",
+   "1000",
+   "6000"
+  ],
+  "determinant": -31000000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   6090.169943749474,
+   -5090.169943749474
+  ],
+  "singularValues": [
+   6090.169943749474,
+   5090.169943749474
+  ],
+  "target": [
+   "-5",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0011290322580645162,
+   0.0006451612903225806
+  ]
+ },
+ {
+  "entries": [
+   "-0.0007",
+   "0.0006",
+   "0.0004",
+   "0.0009"
+  ],
+  "determinant": -8.7e-07,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0010380831519646858,
+   -0.0008380831519646859
+  ],
+  "singularValues": [
+   0.0010848194694429698,
+   0.0008019767569683509
+  ],
+  "target": [
+   "-0.0035",
+   "0.002"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "9",
+   "-9",
+   "-18",
+   "18"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   27.0,
+   0.0
+  ],
+  "singularValues": [
+   28.460498941515414,
+   0.0
+  ],
+  "target": [
+   "-90",
+   "180"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "900",
+   "900",
+   "900",
+   "0"
+  ],
+  "determinant": -810000.0,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1456.2305898749053,
+   -556.2305898749054
+  ],
+  "singularValues": [
+   1456.2305898749053,
+   556.2305898749054
+  ],
+  "target": [
+   "3",
+   "4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0044444444444444444,
+   -0.0011111111111111111
+  ]
+ },
+ {
+  "entries": [
+   "1",
+   "-4",
+   "2",
+   "-8"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.0,
+   -7.0
+  ],
+  "singularValues": [
+   9.219544457292887,
+   0.0
+  ],
+  "target": [
+   "22",
+   "44"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "0.7",
+   "0.6",
+   "0.7",
+   "0.6"
+  ],
+  "determinant": 0.0,
+  "rank": 1,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.3,
+   0.0
+  ],
+  "singularValues": [
+   1.3038404810405297,
+   0.0
+  ],
+  "target": [
+   "-2.4",
+   "-2.4"
+  ],
+  "solutionType": "line"
+ },
+ {
+  "entries": [
+   "-7.047",
+   "8.806",
+   "-9.594",
+   "2.17"
+  ],
+  "determinant": 69.192774,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -2.4385,
+   7.952766295447138
+  ],
+  "singularValues": [
+   14.142994301427722,
+   4.892370917028161
+  ],
+  "target": [
+   "3",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.7304230930241358,
+   0.9251977670385061
+  ]
+ },
+ {
+  "entries": [
+   "8.968",
+   "-2.377",
+   "2.507",
+   "-1.118"
+  ],
+  "determinant": -4.067085,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.337789367282332,
+   -0.4877893672823316
+  ],
+  "singularValues": [
+   9.666079261294286,
+   0.42075849887614286
+  ],
+  "target": [
+   "-2",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.6191166400505522,
+   3.177214147233215
+  ]
+ },
+ {
+  "entries": [
+   "-7.57",
+   "-5.452",
+   "-3.505",
+   "6.194"
+  ],
+  "determinant": -65.99784,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.464986201386582,
+   -8.840986201386581
+  ],
+  "singularValues": [
+   9.402976897752687,
+   7.0188240083598945
+  ],
+  "target": [
+   "-3",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.2815546690618966,
+   0.1593233960384158
+  ]
+ },
+ {
+  "entries": [
+   "6.916",
+   "9.065",
+   "-1.224",
+   "-1.12"
+  ],
+  "determinant": 3.34964,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   5.144945482204675,
+   0.6510545177953249
+  ],
+  "singularValues": [
+   11.518389110114509,
+   0.29080802601629596
+  ],
+  "target": [
+   "43.176",
+   "-5.704"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "8.805",
+   "-4.052",
+   "-1.081",
+   "2.441"
+  ],
+  "determinant": 17.112793,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9.431587139609649,
+   1.814412860390352
+  ],
+  "singularValues": [
+   9.903949557399208,
+   1.727875621823527
+  ],
+  "target": [
+   "1",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.33092201839874996,
+   -0.9658855804543419
+  ]
+ },
+ {
+  "entries": [
+   "-0.61",
+   "7.2",
+   "6.361",
+   "-7.967"
+  ],
+  "determinant": -40.93933,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   3.4141334620050565,
+   -11.991133462005056
+  ],
+  "singularValues": [
+   12.023017230066365,
+   3.405079541732805
+  ],
+  "target": [
+   "2",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.9168200847449139,
+   0.35545281273533297
+  ]
+ },
+ {
+  "entries": [
+   "0.958",
+   "-5.908",
+   "9.779",
+   "-4.111"
+  ],
+  "determinant": 53.835994,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -1.5765,
+   7.1659362088983185
+  ],
+  "singularValues": [
+   11.18938557701693,
+   4.811344968805032
+  ],
+  "target": [
+   "-14.69",
+   "-37.559"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "9.574",
+   "9.903",
+   "-5.503",
+   "3.847"
+  ],
+  "determinant": 91.327387,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   6.7105,
+   6.804158783420622
+  ],
+  "singularValues": [
+   13.827060875692,
+   6.60497468124652
+  ],
+  "target": [
+   "-5",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.7527862370572367,
+   0.22287947425890986
+  ]
+ },
+ {
+  "entries": [
+   "-3.491",
+   "6.002",
+   "-5.403",
+   "-7.431"
+  ],
+  "determinant": 58.370427,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -5.461,
+   5.343024050104959
+  ],
+  "singularValues": [
+   9.888269936551227,
+   5.902996922064013
+  ],
+  "target": [
+   "37.972",
+   "-8.112"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   4.0
+  ]
+ },
+ {
+  "entries": [
+   "-3.295",
+   "0.73",
+   "-5.847",
+   "0.982"
+  ],
+  "determinant": 1.03262,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -0.604347620669801,
+   -1.708652379330199
+  ],
+  "singularValues": [
+   6.820464497791587,
+   0.15140024558948356
+  ],
+  "target": [
+   "10.99",
+   "20.442"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   -3.0
+  ]
+ },
+ {
+  "entries": [
+   "8.24",
+   "0.764",
+   "-2.439",
+   "-4.727"
+  ],
+  "determinant": -37.087084,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.094668209348818,
+   -4.581668209348818
+  ],
+  "singularValues": [
+   8.914360600115323,
+   4.160375114230875
+  ],
+  "target": [
+   "24.72",
+   "-7.317"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "7.313",
+   "-0.957",
+   "-6.487",
+   "-3.96"
+  ],
+  "determinant": -35.167539,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.839144825884419,
+   -4.486144825884419
+  ],
+  "singularValues": [
+   9.988065701212768,
+   3.5209559139894218
+  ],
+  "target": [
+   "19.411",
+   "6.826"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "4.699",
+   "6.496",
+   "-3.994",
+   "6.955"
+  ],
+  "determinant": 58.626569,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   5.827,
+   4.967156128007252
+  ],
+  "singularValues": [
+   9.524348942253656,
+   6.155441107361167
+  ],
+  "target": [
+   "-3",
+   "-2"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.13429064900591403,
+   -0.36468107147801876
+  ]
+ },
+ {
+  "entries": [
+   "3.403",
+   "-7.499",
+   "9.735",
+   "2.727"
+  ],
+  "determinant": 82.282746,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   3.065,
+   8.53747743774471
+  ],
+  "singularValues": [
+   10.313844711972822,
+   7.977892657670337
+  ],
+  "target": [
+   "4",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.22370425022033175,
+   -0.43188884337914535
+  ]
+ },
+ {
+  "entries": [
+   "3.618",
+   "2.237",
+   "4.758",
+   "5.993"
+  ],
+  "determinant": 11.039028,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.277358616072952,
+   1.3336413839270471
+  ],
+  "singularValues": [
+   8.661664579936822,
+   1.2744695777726038
+  ],
+  "target": [
+   "-4.474",
+   "-11.986"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "0.277",
+   "1.235",
+   "6.728",
+   "-5.483"
+  ],
+  "determinant": -9.827871,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.4717368013161292,
+   -6.677736801316129
+  ],
+  "singularValues": [
+   8.697961922438596,
+   1.1299050384029063
+  ],
+  "target": [
+   "1.639",
+   "-31.15"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "3.823",
+   "7.637",
+   "7.636",
+   "8.954"
+  ],
+  "determinant": -24.08499,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   14.444424667597135,
+   -1.6674246675971345
+  ],
+  "singularValues": [
+   14.444424702680074,
+   1.6674246635472565
+  ],
+  "target": [
+   "1",
+   "0"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.3717668141028915,
+   0.3170439348324413
+  ]
+ },
+ {
+  "entries": [
+   "0.217",
+   "6.021",
+   "6.621",
+   "2.285"
+  ],
+  "determinant": -39.369196,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.648983823049258,
+   -5.146983823049258
+  ],
+  "singularValues": [
+   7.691481848683914,
+   5.118545005308236
+  ],
+  "target": [
+   "-25.169",
+   "-42.245"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-2.997",
+   "9.8",
+   "5.025",
+   "0.515"
+  ],
+  "determinant": -50.788455,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   5.9928465562935465,
+   -8.474846556293546
+  ],
+  "singularValues": [
+   10.308425507139733,
+   4.926887715764482
+  ],
+  "target": [
+   "-39.2",
+   "-2.06"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-9.73",
+   "0.514",
+   "-2.252",
+   "7.846"
+  ],
+  "determinant": -75.184052,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.779892913811772,
+   -9.663892913811772
+  ],
+  "singularValues": [
+   10.504196833077868,
+   7.157525053533301
+  ],
+  "target": [
+   "49.164",
+   "19.106"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-2.716",
+   "8.903",
+   "-5.12",
+   "1.692"
+  ],
+  "determinant": 40.987888,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.512,
+   6.381672508049908
+  ],
+  "singularValues": [
+   9.934542991696816,
+   4.1257950198874
+  ],
+  "target": [
+   "2",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.9514030095915164,
+   0.5148838115298842
+  ]
+ },
+ {
+  "entries": [
+   "-2.875",
+   "4.862",
+   "7.432",
+   "-7.86"
+  ],
+  "determinant": -13.536884,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.139952669824038,
+   -11.874952669824038
+  ],
+  "singularValues": [
+   12.152285244246606,
+   1.1139373153217351
+  ],
+  "target": [
+   "2",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.27539572622473535,
+   0.24850622935086095
+  ]
+ },
+ {
+  "entries": [
+   "-5.694",
+   "-0.189",
+   "-2.128",
+   "9.95"
+  ],
+  "determinant": -57.057492,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9.97566691444024,
+   -5.71966691444024
+  ],
+  "singularValues": [
+   10.245768810145215,
+   5.5688834149275825
+  ],
+  "target": [
+   "-4",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.7074793963954813,
+   -0.15019938135381064
+  ]
+ },
+ {
+  "entries": [
+   "-6.854",
+   "0.261",
+   "-2.52",
+   "0.907"
+  ],
+  "determinant": -5.558858,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   0.8213070109031896,
+   -6.7683070109031895
+  ],
+  "singularValues": [
+   7.324099443920399,
+   0.7589817755156651
+  ],
+  "target": [
+   "6.332",
+   "0.706"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "9.637",
+   "-7.662",
+   "-2.049",
+   "-0.853"
+  ],
+  "determinant": -23.919799,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   10.965390525444231,
+   -2.181390525444232
+  ],
+  "singularValues": [
+   12.359551964760607,
+   1.9353289721342504
+  ],
+  "target": [
+   "30.648",
+   "3.412"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-3.06",
+   "0.319",
+   "7.63",
+   "-8.031"
+  ],
+  "determinant": 22.14089,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -2.610933549908948,
+   -8.480066450091051
+  ],
+  "singularValues": [
+   11.329613015848198,
+   1.954249449564488
+  ],
+  "target": [
+   "-9.18",
+   "22.89"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   0.0
+  ]
+ },
+ {
+  "entries": [
+   "-5.3",
+   "-3.788",
+   "-9.931",
+   "7.81"
+  ],
+  "determinant": -79.011628,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   10.232006906536276,
+   -7.722006906536276
+  ],
+  "singularValues": [
+   12.805929338838494,
+   6.169925345470196
+  ],
+  "target": [
+   "-34.84",
+   "9.257"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "5.235",
+   "3.178",
+   "-0.781",
+   "-1.723"
+  ],
+  "determinant": -6.537887,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   4.857841872178529,
+   -1.3458418721785288
+  ],
+  "singularValues": [
+   6.325773580830506,
+   1.033531617352268
+  ],
+  "target": [
+   "3",
+   "-5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.6398264454555425,
+   3.645214424782808
+  ]
+ },
+ {
+  "entries": [
+   "2.873",
+   "6.535",
+   "-6.186",
+   "5.955"
+  ],
+  "determinant": 57.534225,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   4.414,
+   6.168535401535765
+  ],
+  "singularValues": [
+   9.292899723598522,
+   6.191202607502238
+  ],
+  "target": [
+   "-6.535",
+   "-5.955"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -1.0
+  ]
+ },
+ {
+  "entries": [
+   "7.197",
+   "-3.182",
+   "-6.378",
+   "-8.268"
+  ],
+  "determinant": -79.799592,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   8.413597845593152,
+   -9.484597845593152
+  ],
+  "singularValues": [
+   10.77599015804813,
+   7.405314113098096
+  ],
+  "target": [
+   "19.925",
+   "26.694"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-5.266",
+   "-1.133",
+   "9.01",
+   "8.317"
+  ],
+  "determinant": -33.588992,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.518507779904845,
+   -4.467507779904845
+  ],
+  "singularValues": [
+   13.146842659571437,
+   2.5549094082711825
+  ],
+  "target": [
+   "-20.665",
+   "3.465"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   5.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "8.363",
+   "1.015",
+   "9.632",
+   "5.072"
+  ],
+  "determinant": 32.640656,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   10.250791701798763,
+   3.184208298201237
+  ],
+  "singularValues": [
+   13.552487257430284,
+   2.4084624010330233
+  ],
+  "target": [
+   "-5.075",
+   "-25.36"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -5.0
+  ]
+ },
+ {
+  "entries": [
+   "-7.381",
+   "-9.588",
+   "-0.725",
+   "7.528"
+  ],
+  "determinant": -62.515468,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.980513990755297,
+   -7.833513990755296
+  ],
+  "singularValues": [
+   13.49627312686632,
+   4.632054153939264
+  ],
+  "target": [
+   "28.764",
+   "-22.584"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   -3.0
+  ]
+ },
+ {
+  "entries": [
+   "-8.746",
+   "-0.043",
+   "-1.024",
+   "-2.969"
+  ],
+  "determinant": 25.922842,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -2.9613880805466097,
+   -8.753611919453391
+  ],
+  "singularValues": [
+   8.815356080985483,
+   2.9406460455879904
+  ],
+  "target": [
+   "35.156",
+   "15.972"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   -4.0
+  ]
+ },
+ {
+  "entries": [
+   "-8.029",
+   "-9.059",
+   "-6.372",
+   "2.806"
+  ],
+  "determinant": -80.253322,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   6.719805066816753,
+   -11.942805066816753
+  ],
+  "singularValues": [
+   12.36434817814081,
+   6.490703823908933
+  ],
+  "target": [
+   "-3",
+   "4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.3466273956858758,
+   0.6383785583355664
+  ]
+ },
+ {
+  "entries": [
+   "-4.885",
+   "0.901",
+   "-5.039",
+   "-7.82"
+  ],
+  "determinant": 42.740839,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -6.3525,
+   1.544856870392853
+  ],
+  "singularValues": [
+   9.549095602377328,
+   4.475904397622672
+  ],
+  "target": [
+   "-4",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.6686111145361465,
+   -0.8144669317324351
+  ]
+ },
+ {
+  "entries": [
+   "9.024",
+   "-9.781",
+   "-7.167",
+   "2.128"
+  ],
+  "determinant": -50.897355,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   14.630784978120683,
+   -3.478784978120684
+  ],
+  "singularValues": [
+   14.875757827329581,
+   3.421496611519981
+  ],
+  "target": [
+   "-1",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.8104939834299837,
+   0.8500048774636717
+  ]
+ },
+ {
+  "entries": [
+   "-3.849",
+   "5.52",
+   "-1.307",
+   "-7.953"
+  ],
+  "determinant": 37.825737,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -5.901,
+   1.7331866604610133
+  ],
+  "singularValues": [
+   9.757924339839256,
+   3.8764122043421283
+  ],
+  "target": [
+   "3",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.19296385421386503,
+   0.4089279212193539
+  ]
+ },
+ {
+  "entries": [
+   "-5.471",
+   "8.654",
+   "-8.484",
+   "7.524"
+  ],
+  "determinant": 32.256732,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   1.0265,
+   5.58596721705382
+  ],
+  "singularValues": [
+   15.128320338201844,
+   2.132208419631736
+  ],
+  "target": [
+   "3",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.43147582340331314,
+   0.6194365876865642
+  ]
+ },
+ {
+  "entries": [
+   "-8.345",
+   "5.366",
+   "-4.716",
+   "-1.462"
+  ],
+  "determinant": 37.506446,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -4.9035,
+   3.6690780517726793
+  ],
+  "singularValues": [
+   10.489307238259396,
+   3.575683803330357
+  ],
+  "target": [
+   "22.648",
+   "21.788"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -4.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "2.299",
+   "1.568",
+   "-5.321",
+   "6.496"
+  ],
+  "determinant": 23.277632,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   4.3975,
+   1.9848490496760705
+  ],
+  "singularValues": [
+   8.401057112329786,
+   2.770797970869244
+  ],
+  "target": [
+   "-3",
+   "-4"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.567755345560923,
+   -1.080822997803213
+  ]
+ },
+ {
+  "entries": [
+   "0.475",
+   "0.551",
+   "-4.939",
+   "1.11"
+  ],
+  "determinant": 3.248639,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   0.7925,
+   1.6188214076914105
+  ],
+  "singularValues": [
+   5.073964780816688,
+   0.6402565134630498
+  ],
+  "target": [
+   "-3.078",
+   "11.487"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -3.0,
+   -3.0
+  ]
+ },
+ {
+  "entries": [
+   "-4.965",
+   "-0.798",
+   "-1.732",
+   "7.046"
+  ],
+  "determinant": -36.365526,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.1599906855064335,
+   -5.078990685506434
+  ],
+  "singularValues": [
+   7.277779206330184,
+   4.996788851243166
+  ],
+  "target": [
+   "-2",
+   "3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.32167828398797255,
+   0.5048462656638047
+  ]
+ },
+ {
+  "entries": [
+   "-4.788",
+   "4.155",
+   "5.465",
+   "1.811"
+  ],
+  "determinant": -31.378143,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   4.307513737906424,
+   -7.284513737906424
+  ],
+  "singularValues": [
+   7.459146891524701,
+   4.206666453459008
+  ],
+  "target": [
+   "-13.098",
+   "1.843"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "-6.74",
+   "6.295",
+   "-3.821",
+   "-4.69"
+  ],
+  "determinant": 55.663795,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -5.715,
+   4.796099456850327
+  ],
+  "singularValues": [
+   9.23829924941976,
+   6.025329283796055
+  ],
+  "target": [
+   "-7.63",
+   "-20.843"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   3.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "-7.794",
+   "2.128",
+   "-9.961",
+   "-6.038"
+  ],
+  "determinant": 68.25718,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -6.916,
+   4.519526966398143
+  ],
+  "singularValues": [
+   13.198861574303399,
+   5.171444492825696
+  ],
+  "target": [
+   "-5",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.4734739993653415,
+   -0.6154810380387822
+  ]
+ },
+ {
+  "entries": [
+   "1.899",
+   "3.943",
+   "4.56",
+   "9.201"
+  ],
+  "determinant": -0.507381,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   11.145523299924681,
+   -0.04552329992468175
+  ],
+  "singularValues": [
+   11.16258863171034,
+   0.045453704041251465
+  ],
+  "target": [
+   "0",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -7.771280359335489,
+   3.742749531417219
+  ]
+ },
+ {
+  "entries": [
+   "-7.544",
+   "-3.271",
+   "2.939",
+   "2.245"
+  ],
+  "determinant": -7.322811,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   1.1376706127398064,
+   -6.436670612739806
+  ],
+  "singularValues": [
+   8.979087729612855,
+   0.8155406451648214
+  ],
+  "target": [
+   "-1",
+   "1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.14011012983948376,
+   0.6288568693087941
+  ]
+ },
+ {
+  "entries": [
+   "2.175",
+   "3.513",
+   "9.514",
+   "7.388"
+  ],
+  "determinant": -17.353782,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   11.123149962746288,
+   -1.5601499627462883
+  ],
+  "singularValues": [
+   12.66063777614021,
+   1.370687820538103
+  ],
+  "target": [
+   "0",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.2024342589989894,
+   0.1253329101402795
+  ]
+ },
+ {
+  "entries": [
+   "9.854",
+   "5.113",
+   "-0.942",
+   "-3.511"
+  ],
+  "determinant": -29.780948,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   9.483342856884192,
+   -3.140342856884192
+  ],
+  "singularValues": [
+   11.384902887588748,
+   2.6158280219030856
+  ],
+  "target": [
+   "-1",
+   "-3"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.6329550019697157,
+   1.0242790122060588
+  ]
+ },
+ {
+  "entries": [
+   "-2.452",
+   "-9.711",
+   "-2.876",
+   "4.71"
+  ],
+  "determinant": -39.477756,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.51276041217087,
+   -5.25476041217087
+  ],
+  "singularValues": [
+   10.840133157949468,
+   3.6418146737477586
+  ],
+  "target": [
+   "1",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.12667893281472228,
+   -0.13496207839168975
+  ]
+ },
+ {
+  "entries": [
+   "5.847",
+   "5.647",
+   "-9.8",
+   "-1.733"
+  ],
+  "determinant": 45.207749,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   2.057,
+   6.401288932707224
+  ],
+  "singularValues": [
+   12.314296285817274,
+   3.6711597602265793
+  ],
+  "target": [
+   "-4",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.47122452391956077,
+   -0.22042681222637295
+  ]
+ },
+ {
+  "entries": [
+   "-9.12",
+   "-9.537",
+   "4.18",
+   "0.808"
+  ],
+  "determinant": 32.4957,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -4.156,
+   3.9017129571509996
+  ],
+  "singularValues": [
+   13.659973333394584,
+   2.3788992267325773
+  ],
+  "target": [
+   "4",
+   "5"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   1.5668842339140256,
+   -1.9177922001987955
+  ]
+ },
+ {
+  "entries": [
+   "0.894",
+   "-8.907",
+   "5.393",
+   "-1.365"
+  ],
+  "determinant": 46.815141,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -0.2355,
+   6.838105055496003
+  ],
+  "singularValues": [
+   9.242613568502035,
+   5.065141007251632
+  ],
+  "target": [
+   "-1",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -0.1611017256147963,
+   0.09610138736952645
+  ]
+ },
+ {
+  "entries": [
+   "-2.321",
+   "8.29",
+   "9.05",
+   "-4.853"
+  ],
+  "determinant": -63.760687,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   5.166699560757155,
+   -12.340699560757155
+  ],
+  "singularValues": [
+   12.369015701339078,
+   5.154871538654222
+  ],
+  "target": [
+   "3.648",
+   "13.247"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   2.0,
+   1.0
+  ]
+ },
+ {
+  "entries": [
+   "-5.875",
+   "-8.847",
+   "-5.422",
+   "-9.005"
+  ],
+  "determinant": 4.935941,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   -0.3394606542882955,
+   -14.540539345711704
+  ],
+  "singularValues": [
+   14.938673630881624,
+   0.33041360444452655
+  ],
+  "target": [
+   "-11.819",
+   "-12.588"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.0,
+   2.0
+  ]
+ },
+ {
+  "entries": [
+   "-2.658",
+   "7.389",
+   "2.376",
+   "-0.877"
+  ],
+  "determinant": -15.225198,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   2.5161029519552813,
+   -6.051102951955281
+  ],
+  "singularValues": [
+   8.030060919790127,
+   1.8960252172530123
+  ],
+  "target": [
+   "-25.41",
+   "11.258"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   4.0,
+   -2.0
+  ]
+ },
+ {
+  "entries": [
+   "3.517",
+   "0.731",
+   "2.656",
+   "-8.913"
+  ],
+  "determinant": -33.288557,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   3.67128261266526,
+   -9.06728261266526
+  ],
+  "singularValues": [
+   9.306140275557413,
+   3.5770530009559853
+  ],
+  "target": [
+   "-13.93",
+   "-57.845"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -5.0,
+   5.0
+  ]
+ },
+ {
+  "entries": [
+   "-7.461",
+   "7.484",
+   "-5.412",
+   "3.895"
+  ],
+  "determinant": 11.442813,
+  "rank": 2,
+  "kind": "complex",
+  "eigenvalues": [
+   -1.783,
+   2.874669372293099
+  ],
+  "singularValues": [
+   12.461716827640744,
+   0.9182372828934162
+  ],
+  "target": [
+   "-5",
+   "-1"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   -1.047906664209229,
+   -1.7127781429269184
+  ]
+ },
+ {
+  "entries": [
+   "-8.664",
+   "-7.902",
+   "5.856",
+   "9.977"
+  ],
+  "determinant": -40.166616,
+  "rank": 2,
+  "kind": "distinct",
+  "eigenvalues": [
+   7.028125244001722,
+   -5.7151252440017215
+  ],
+  "singularValues": [
+   16.28672883494106,
+   2.46621752023204
+  ],
+  "target": [
+   "-15.804",
+   "19.954"
+  ],
+  "solutionType": "unique",
+  "solution": [
+   0.0,
+   2.0
+  ]
+ }
+]

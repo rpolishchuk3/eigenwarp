@@ -1,15 +1,10 @@
-// Shows LaTeX on the page with KaTeX, and turns matrices into LaTeX.
+// Shows LaTeX on the page with KaTeX.
 // index.html loads KaTeX before this file and makes it a global object.
-
-import { createFractionLatex, findSimpleFraction, formatFraction } from "./math/fraction.js";
 
 const katex = window.katex;
 
 // Stops LaTeX that would expand forever.
 const MAX_MACRO_EXPANSIONS = 100;
-
-// When true, numbers such as 0.5 are written as 1/2 where possible.
-let areFractionsShown = false;
 
 // The text now shown in each element, kept to notice when it changes.
 const shownTexts = new WeakMap();
@@ -88,123 +83,4 @@ export function showSentences(list, sentences) {
   for (let index = 0; index < sentences.length; index++) {
     renderTextWithMath(list.children[index], sentences[index]);
   }
-}
-
-/**
- * Chooses between fractions and decimals for all numbers.
- */
-export function setFractionsShown(isShown) {
-  areFractionsShown = isShown;
-}
-
-export function areFractionsChosen() {
-  return areFractionsShown;
-}
-
-/**
- * Returns a number as text, rounded to two decimals or as an exact fraction.
- */
-export function formatNumber(value) {
-  if (areFractionsShown) {
-    const fraction = findSimpleFraction(value);
-    if (fraction !== null) {
-      return formatFraction(fraction);
-    }
-  }
-  return formatDecimal(value);
-}
-
-/**
- * Returns a number as LaTeX. Fractions are stacked, so 4/3 next to a symbol
- * cannot be misread.
- */
-export function createNumberLatex(value) {
-  if (areFractionsShown) {
-    const fraction = findSimpleFraction(value);
-    if (fraction !== null) {
-      return createFractionLatex(fraction);
-    }
-  }
-  return formatDecimal(value);
-}
-
-/**
- * Returns a number as LaTeX and always writes simple fractions as fractions.
- * The practice problems use it, because their answers are exact.
- */
-export function createNumberLatexExact(value) {
-  const fraction = findSimpleFraction(value);
-  if (fraction !== null) {
-    return createFractionLatex(fraction);
-  }
-  return formatDecimal(value);
-}
-
-/**
- * Rounds a number to two decimals and returns it as text.
- */
-export function formatDecimal(value) {
-  const rounded = Math.round(value * 100) / 100;
-
-  // JavaScript has a negative zero, which would look odd on the page.
-  if (rounded === 0) {
-    return "0";
-  }
-  return String(rounded);
-}
-
-/**
- * Returns true when formatNumber shows the number without rounding it.
- */
-export function isShownExactly(value) {
-  if (areFractionsShown && findSimpleFraction(value) !== null) {
-    return true;
-  }
-  return Math.abs(value - Number(formatDecimal(value))) < 0.000001;
-}
-
-/**
- * Returns "= 0.5" for an exact number and "\approx 0.87" for a rounded one.
- */
-export function createEqualityLatex(value) {
-  if (isShownExactly(value)) {
-    return "= " + createNumberLatex(value);
-  }
-  return "\\approx " + createNumberLatex(value);
-}
-
-/**
- * Returns the matrix as LaTeX code, ready to paste into notes.
- */
-export function createMatrixLatex(matrix) {
-  const firstRow = createNumberLatex(matrix.a) + " & " + createNumberLatex(matrix.b);
-  const secondRow = createNumberLatex(matrix.c) + " & " + createNumberLatex(matrix.d);
-  return "\\begin{bmatrix} " + firstRow + " \\\\ " + secondRow + " \\end{bmatrix}";
-}
-
-/**
- * Returns a sum such as "2x_1 - x_2" for the factors 2 and -1.
- * Terms with factor 0 are left out, and a factor of 1 is not written.
- */
-export function createLinearExpression(factors, symbols) {
-  let expression = "";
-  for (let index = 0; index < factors.length; index++) {
-    const size = createNumberLatex(Math.abs(factors[index]));
-    if (size !== "0") {
-      if (factors[index] < 0) {
-        expression = expression + " - ";
-      } else if (expression !== "") {
-        expression = expression + " + ";
-      }
-      if (size !== "1" || symbols[index] === "") {
-        expression = expression + size;
-      }
-      expression = expression + symbols[index];
-    }
-  }
-
-  if (expression === "") {
-    return "0";
-  }
-  return expression;
 }

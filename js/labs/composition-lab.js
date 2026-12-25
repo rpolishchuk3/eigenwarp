@@ -2,8 +2,8 @@
 
 import { drawTransformedGrid } from "../drawing.js";
 import { interpolateFromIdentity } from "../math/interpolation.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { calculateDeterminant, isClose, multiplyMatrices, transformPoint } from "../math/matrix.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
+import { areMatricesClose, calculateDeterminant, multiplyMatrices, transformPoint } from "../math/matrix.js";
 import { COLORS } from "../colors.js";
 import { drawUnitSquare } from "../overlays.js";
 import { drawArrow } from "../shapes.js";
@@ -61,9 +61,7 @@ export function createCompositionLab() {
   const redrawRight = addSide("First $B$, then $A$: this is $AB$", "Space after B and then A.", () => composeAtTime(second, first, time));
 
   function areProductsEqual() {
-    const left = multiplyMatrices(second, first);
-    const right = multiplyMatrices(first, second);
-    return isClose(left.a, right.a) && isClose(left.b, right.b) && isClose(left.c, right.c) && isClose(left.d, right.d);
+    return areMatricesClose(multiplyMatrices(second, first), multiplyMatrices(first, second));
   }
 
   const checkChallenge = addChallenge(frame, {

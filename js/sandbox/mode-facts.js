@@ -1,24 +1,32 @@
-// The sentences at the top of the panel. They describe the picture of the
+// The sentences at the top of the panel. They hold the main result of the
 // current mode.
 
-import { createFractionLatex, findSimpleFraction } from "../math/fraction.js";
-import { createEqualityLatex, createLinearExpression, createMatrixLatex, createNumberLatex } from "../math-text.js";
+import { createFractionLatex } from "../math/fraction.js";
 import {
   areMatricesClose,
-  calculateDeterminant,
   createIdentityMatrix,
   invertMatrix,
-  isClose,
+  isDiagonalMatrix,
   multiplyMatrices,
   transformPoint,
 } from "../math/matrix.js";
 import { reduceRows } from "../math/row-reduction.js";
 import { findNullSpaceDirection } from "../math/subspaces.js";
 import { solveSystem } from "../math/system.js";
-import { getCurrentMatrix, state } from "./state.js";
+import {
+  createEntryLatex,
+  createLinearExpression,
+  createMatrixEqualityLatex,
+  createPointEqualityLatex,
+  createPointLatex,
+  createRelation,
+  findExactFractions,
+} from "../number-format.js";
+import { getCurrentMatrix, getStages, state } from "./state.js";
 
-function createPointLatex(point) {
-  return "(" + createNumberLatex(point.x) + ", " + createNumberLatex(point.y) + ")";
+function createColumnLatex(top, bottom, className) {
+  const column = "\\begin{bmatrix} " + createEntryLatex(top) + " \\\\ " + createEntryLatex(bottom) + " \\end{bmatrix}";
+  return "\\htmlClass{" + className + "}{" + column + "}";
 }
 
 /**
@@ -27,37 +35,58 @@ function createPointLatex(point) {
 function describeMap(matrix) {
   const x = state.testVector;
   const image = transformPoint(matrix, x);
-  const firstColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.a) + " \\\\ " + createNumberLatex(matrix.c) + " \\end{bmatrix}";
-  const secondColumn = "\\begin{bmatrix} " + createNumberLatex(matrix.b) + " \\\\ " + createNumberLatex(matrix.d) + " \\end{bmatrix}";
 
   // Put a negative second factor in brackets, as in 2u + (-3)v.
-  let secondFactor = createNumberLatex(x.y);
+  let secondFactor = createEntryLatex(x.y);
   if (x.y < 0) {
     secondFactor = "(" + secondFactor + ")";
   }
-
+  const relation = createRelation([x.x, x.y, matrix.a, matrix.b, matrix.c, matrix.d]);
   return [
-    "$\\mathbf{x} = (" + createNumberLatex(x.x) + ", " + createNumberLatex(x.y) + ")$",
-    "$A\\mathbf{x} = " + createNumberLatex(x.x) + "\\,\\htmlClass{i-hat-value}{" + firstColumn + "} + " +
-      secondFactor + "\\,\\htmlClass{j-hat-value}{" + secondColumn + "}$",
-    "$A\\mathbf{x}$ lands on $(" + createNumberLatex(image.x) + ", " + createNumberLatex(image.y) + ")$.",
+    "$A\\mathbf{x} " + createPointEqualityLatex(image) + "$",
+    "$A\\mathbf{x} " + relation + " " + createEntryLatex(x.x) + "\\," + createColumnLatex(matrix.a, matrix.c, "i-hat-value") +
+      " + " + secondFactor + "\\," + createColumnLatex(matrix.b, matrix.d, "j-hat-value") + "$",
   ];
 }
 
 /**
  * Returns the reduced form of [A | b] as LaTeX, or null when an entry is not
- * a simple fraction.
+ * an exact fraction.
  */
 function createReducedSystemLatex(matrix, target) {
-  const rows = [
-    [matrix.a, matrix.b, target.x].map(findSimpleFraction),
-    [matrix.c, matrix.d, target.y].map(findSimpleFraction),
-  ];
-  if (rows.flat().includes(null)) {
+  const firstRow = findExactFractions([matrix.a, matrix.b, target.x]);
+  const secondRow = findExactFractions([matrix.c, matrix.d, target.y]);
+  if (firstRow === null || secondRow === null) {
     return null;
   }
-  const lines = reduceRows(rows, 3).rows.map((row) => row.map(createFractionLatex).join(" & "));
+  const lines = reduceRows([firstRow, secondRow], 3).rows.map((row) => row.map(createFractionLatex).join(" & "));
   return "\\left[\\begin{array}{cc|c} " + lines.join(" \\\\ ") + " \\end{array}\\right]";
+}
+
+/**
+ * Describes the solutions of Ax = b in one or two sentences.
+ */
+function describeSolutions(matrix, target) {
+  const system = solveSystem(matrix, target);
+  if (system.type === "unique") {
+    return ["One solution. $\\mathbf{x} " + createPointEqualityLatex(system.solution) + "$"];
+  }
+  if (system.type === "line") {
+    const direction = findNullSpaceDirection(matrix);
+    const { x, y } = system.solution;
+    const relation = createRelation([x, y, direction.x, direction.y]);
+    return [
+      "Infinitely many solutions, on a line. $\\mathbf{x} " + relation + " " + createPointLatex(system.solution) +
+        " + s\\," + createPointLatex(direction) + "$",
+    ];
+  }
+  if (system.type === "plane") {
+    return ["Every $\\mathbf{x}$ is a solution, because $A = 0$ and $\\mathbf{b} = \\mathbf{0}$."];
+  }
+  return [
+    "No solution. $\\mathbf{b}$ is not in $\\mathrm{Col}(A)$.",
+    "The closest point that $A$ can reach is $" + createPointLatex(system.closest) + "$.",
+  ];
 }
 
 /**
@@ -65,25 +94,17 @@ function createReducedSystemLatex(matrix, target) {
  */
 function describeSystem(matrix) {
   const target = state.target;
-  const system = solveSystem(matrix, target);
-  const sentences = [];
-
-  if (system.type === "unique") {
-    sentences.push("One solution. $\\mathbf{x} = " + createPointLatex(system.solution) + "$");
-  } else if (system.type === "line") {
-    const direction = createPointLatex(findNullSpaceDirection(matrix));
-    sentences.push("A line of solutions. $\\mathbf{x} = " + createPointLatex(system.solution) + " + s\\," + direction + "$");
-  } else if (system.type === "plane") {
-    sentences.push("Every $\\mathbf{x}$ is a solution, because $A = 0$ and $\\mathbf{b} = \\mathbf{0}$.");
-  } else {
-    sentences.push("No solution. $\\mathbf{b}$ is not in $\\mathrm{Col}(A)$. The closest point $A$ can reach is $" + createPointLatex(system.closest) + "$.");
-  }
-
   const symbols = ["x_1", "x_2"];
-  const firstRow = createLinearExpression([matrix.a, matrix.b], symbols) + " = " + createNumberLatex(target.x);
-  const secondRow = createLinearExpression([matrix.c, matrix.d], symbols) + " = " + createNumberLatex(target.y);
-  sentences.push("Row 1 (solid line): $" + firstRow + "$", "Row 2 (dashed line): $" + secondRow + "$");
+  const firstRow = createLinearExpression([matrix.a, matrix.b], symbols);
+  const secondRow = createLinearExpression([matrix.c, matrix.d], symbols);
+  const firstRelation = createRelation([matrix.a, matrix.b, target.x]);
+  const secondRelation = createRelation([matrix.c, matrix.d, target.y]);
 
+  const sentences = [
+    ...describeSolutions(matrix, target),
+    "Row 1 (solid line): $" + firstRow + " " + firstRelation + " " + createEntryLatex(target.x) + "$",
+    "Row 2 (dashed line): $" + secondRow + " " + secondRelation + " " + createEntryLatex(target.y) + "$",
+  ];
   const reducedForm = createReducedSystemLatex(matrix, target);
   if (reducedForm !== null) {
     sentences.push("$\\mathrm{RREF}\\,[A \\mid \\mathbf{b}] = " + reducedForm + "$");
@@ -92,28 +113,30 @@ function describeSystem(matrix) {
 }
 
 /**
- * Describes both products of A and B.
+ * Describes the two steps of the chosen order and compares BA with AB.
  */
 function describeComposition(matrix) {
   const other = state.secondMatrix;
+  const [secondName, firstName] = state.order;
+  const [first, second] = getStages();
+  const middle = transformPoint(first, state.testVector);
+  const end = transformPoint(second, middle);
   const productBA = multiplyMatrices(other, matrix);
   const productAB = multiplyMatrices(matrix, other);
-  const areEqual = areMatricesClose(productBA, productAB);
-  const sentences = [
-    "$BA = " + createMatrixLatex(productBA) + "$, $A$ acts first",
-    "$AB = " + createMatrixLatex(productAB) + "$, $B$ acts first",
-  ];
 
+  const sentences = [
+    "Step 1, $" + firstName + "$ acts first: $" + firstName + "\\mathbf{x} " + createPointEqualityLatex(middle) + "$",
+    "Step 2, then $" + secondName + "$: $" + secondName + "(" + firstName + "\\mathbf{x}) " + createPointEqualityLatex(end) + "$",
+    "First $A$, then $B$: $BA " + createMatrixEqualityLatex(productBA) + "$",
+    "First $B$, then $A$: $AB " + createMatrixEqualityLatex(productAB) + "$",
+  ];
   if (areMatricesClose(productBA, createIdentityMatrix())) {
     sentences.push("$BA = I$, so $B = A^{-1}$. It brings every point back.");
-  } else if (areEqual) {
-    sentences.push("$AB = BA$, so here the order does not matter.");
+  } else if (areMatricesClose(productBA, productAB)) {
+    sentences.push("$AB = BA$, so for these two matrices the order does not matter.");
   } else {
-    sentences.push("$AB \\neq BA$, so the order matters.");
+    sentences.push("$AB \\neq BA$. In the other order, the second matrix gets a different vector to work on.");
   }
-  sentences.push(
-    "$\\det(BA) = \\det(B)\\det(A) " + createEqualityLatex(calculateDeterminant(productBA)) + "$"
-  );
   return sentences;
 }
 
@@ -122,20 +145,21 @@ function describeComposition(matrix) {
  */
 function describeBasis(matrix) {
   const inverse = invertMatrix(state.basis);
-  const standard = "$[\\mathbf{x}]_{\\mathcal{E}} = " + createPointLatex(state.testVector) + "$, standard coordinates";
+  const standard = "Standard coordinates: $\\mathbf{x} " + createPointEqualityLatex(state.testVector) + "$";
   if (inverse === null) {
     return [standard, "$\\mathbf{b}_1$ and $\\mathbf{b}_2$ lie on one line, so they are not a basis."];
   }
 
-  const coordinates = transformPoint(inverse, state.testVector);
+  const coordinates = solveSystem(state.basis, state.testVector).solution;
+  const mix = createLinearExpression([coordinates.x, coordinates.y], ["\\,\\mathbf{b}_1", "\\,\\mathbf{b}_2"]);
   const newMatrix = multiplyMatrices(inverse, multiplyMatrices(matrix, state.basis));
   const sentences = [
     standard,
-    "$[\\mathbf{x}]_{\\mathcal{B}} = P^{-1}\\mathbf{x} = " + createPointLatex(coordinates) + "$",
-    "$\\mathbf{x} = " + createLinearExpression([coordinates.x, coordinates.y], ["\\,\\mathbf{b}_1", "\\,\\mathbf{b}_2"]) + "$",
-    "$P^{-1}AP = " + createMatrixLatex(newMatrix) + "$",
+    "New coordinates: $[\\mathbf{x}]_{\\mathcal{B}} = P^{-1}\\mathbf{x} " + createPointEqualityLatex(coordinates) + "$",
+    "They mean $\\mathbf{x} " + createRelation([coordinates.x, coordinates.y]) + " " + mix + "$",
+    "The map $A$ in the basis $\\mathcal{B}$: $P^{-1}AP " + createMatrixEqualityLatex(newMatrix) + "$",
   ];
-  if (isClose(newMatrix.b, 0) && isClose(newMatrix.c, 0)) {
+  if (isDiagonalMatrix(newMatrix)) {
     sentences.push("This is diagonal, so $\\mathbf{b}_1$ and $\\mathbf{b}_2$ are eigenvectors of $A$.");
   }
   return sentences;

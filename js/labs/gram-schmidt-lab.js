@@ -1,11 +1,11 @@
 // Gram-Schmidt on two vectors, one step at a time, with the QR factors.
 
 import { COLORS } from "../colors.js";
-import { createMatrixLatex, formatNumber } from "../math-text.js";
-import { isClose } from "../math/matrix.js";
+import { createMatrixLatex, formatNumber } from "../number-format.js";
+import { orthogonalize } from "../math/orthogonality.js";
 import { animate, GLIDE_DURATION } from "../motion.js";
 import { addLineToPath, drawArrow, drawHandle, strokePath } from "../shapes.js";
-import { calculateCrossProduct, calculateDotProduct, calculateLength, interpolateVectors, scaleVector, subtractVectors } from "../math/vector.js";
+import { areDependent, calculateDotProduct, calculateLength, interpolateVectors, scaleVector } from "../math/vector.js";
 import { addLabCanvas } from "./lab-canvas.js";
 import { addButton, addSandboxButton, addSlider, createLabFrame, showFacts } from "./lab-frame.js";
 
@@ -23,20 +23,8 @@ export function createGramSchmidtLab() {
   // How much of the newest step is visible, from 0 to 1.
   let reveal = 1;
 
-  /**
-   * Computes every vector of the process. The vectors must be independent.
-   */
-  function calculateSteps() {
-    const firstUnit = scaleVector(first, 1 / calculateLength(first));
-    const overlap = calculateDotProduct(firstUnit, second);
-    const projection = scaleVector(firstUnit, overlap);
-    const remainder = subtractVectors(second, projection);
-    const secondUnit = scaleVector(remainder, 1 / calculateLength(remainder));
-    return { firstUnit, overlap, projection, remainder, secondUnit };
-  }
-
   function areIndependent() {
-    return !isClose(calculateCrossProduct(first, second), 0);
+    return !areDependent(first, second);
   }
 
   const redraw = addLabCanvas(frame.graphs, {
@@ -44,8 +32,8 @@ export function createGramSchmidtLab() {
     description: "Two vectors, the projection of the second on the first, and the remainder.",
     visibleUnits: 8,
     getHandles: () => [
-      { point: first, move: (point) => { first = point; update(); } },
-      { point: second, move: (point) => { second = point; update(); } },
+      { title: "Vector a1", point: first, move: (point) => { first = point; update(); } },
+      { title: "Vector a2", point: second, move: (point) => { second = point; update(); } },
     ],
     getLabels: () => {
       const labels = [
@@ -53,7 +41,7 @@ export function createGramSchmidtLab() {
         { latex: "\\mathbf{a}_2", className: "j-hat-value", point: second },
       ];
       if (areIndependent()) {
-        const parts = calculateSteps();
+        const parts = orthogonalize(first, second);
         if (step >= 1) {
           labels.push({ latex: "\\mathbf{q}_1", className: "eigenvector-value", point: parts.firstUnit });
         }
@@ -78,7 +66,7 @@ export function createGramSchmidtLab() {
         return;
       }
 
-      const parts = calculateSteps();
+      const parts = orthogonalize(first, second);
       if (step === 2 || step === 3) {
         // In step 2 the dashed line drops from the tip, and p grows with it.
         let dropEnd = parts.projection;
@@ -113,7 +101,7 @@ export function createGramSchmidtLab() {
       return ["The two vectors lie on one line. Nothing is left after subtracting the projection, so the process stops."];
     }
 
-    const parts = calculateSteps();
+    const parts = orthogonalize(first, second);
     const firstLength = calculateLength(first);
     const remainderLength = calculateLength(parts.remainder);
     if (step === 0) {

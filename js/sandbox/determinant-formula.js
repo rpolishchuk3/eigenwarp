@@ -3,30 +3,35 @@
 // KaTeX renders the formula once. After that only the numbers inside it
 // change, which is fast enough to do on every frame of a drag.
 
-import { formatNumber, isCommandTrusted, isShownExactly } from "../math-text.js";
+import { isCommandTrusted } from "../math-text.js";
+import { formatEntry, isEntryExact } from "../number-format.js";
 import { calculateDeterminant } from "../math/matrix.js";
 
 // \htmlId gives a number an id, and \htmlClass gives it an arrow colour.
 const DETERMINANT_LATEX = String.raw`
   \begin{aligned}
-    \det(A) &= \htmlClass{i-hat-value}{a}\,\htmlClass{j-hat-value}{d}
+    \det(NAME) &= \htmlClass{i-hat-value}{a}\,\htmlClass{j-hat-value}{d}
       - \htmlClass{j-hat-value}{b}\,\htmlClass{i-hat-value}{c} \\
     &\mathrel{\htmlId{formula-entries-relation}{=}}
        (\htmlClass{i-hat-value}{\htmlId{formula-a}{0}})
        (\htmlClass{j-hat-value}{\htmlId{formula-d}{0}})
       - (\htmlClass{j-hat-value}{\htmlId{formula-b}{0}})
         (\htmlClass{i-hat-value}{\htmlId{formula-c}{0}}) \\
-    \det(A) &\mathrel{\htmlId{formula-result-relation}{=}} \htmlId{formula-result}{0}
+    \det(NAME) &\mathrel{\htmlId{formula-result-relation}{=}} \htmlId{formula-result}{0}
   \end{aligned}
 `;
 
 const container = document.getElementById("determinant-formula");
 
+// The name in the rendered formula, such as "A" or "BA".
+let shownName = null;
+
 /**
- * Renders the formula with placeholder numbers. Call this once.
+ * Renders the formula with placeholder numbers, once for every new name.
  */
-export function createDeterminantFormula() {
-  window.katex.render(DETERMINANT_LATEX, container, {
+function renderDeterminantFormula(name) {
+  shownName = name;
+  window.katex.render(DETERMINANT_LATEX.replaceAll("NAME", name), container, {
     trust: isCommandTrusted,
     strict: false,
     // Skip the hidden copy for screen readers, because it would keep the
@@ -40,7 +45,7 @@ export function createDeterminantFormula() {
  */
 function setFormulaNumber(id, value) {
   // Use the real minus sign, which is wider than a hyphen.
-  const text = formatNumber(value).replace("-", "\u2212");
+  const text = formatEntry(value).replaceAll("-", "\u2212");
   document.getElementById(id).textContent = text;
 }
 
@@ -58,7 +63,10 @@ function setFormulaRelation(id, isExact) {
 /**
  * Updates the numbers in the formula to match the matrix.
  */
-export function updateDeterminantFormula(matrix) {
+export function updateDeterminantFormula(matrix, name) {
+  if (shownName !== name) {
+    renderDeterminantFormula(name);
+  }
   const determinant = calculateDeterminant(matrix);
 
   setFormulaNumber("formula-a", matrix.a);
@@ -67,13 +75,9 @@ export function updateDeterminantFormula(matrix) {
   setFormulaNumber("formula-d", matrix.d);
   setFormulaNumber("formula-result", determinant);
 
-  const areEntriesExact =
-    isShownExactly(matrix.a) &&
-    isShownExactly(matrix.b) &&
-    isShownExactly(matrix.c) &&
-    isShownExactly(matrix.d);
+  const areEntriesExact = [matrix.a, matrix.b, matrix.c, matrix.d].every(isEntryExact);
   setFormulaRelation("formula-entries-relation", areEntriesExact);
-  setFormulaRelation("formula-result-relation", isShownExactly(determinant));
+  setFormulaRelation("formula-result-relation", isEntryExact(determinant));
 
-  container.setAttribute("aria-label", "The determinant of A is " + formatNumber(determinant));
+  container.setAttribute("aria-label", "The determinant of " + name + " is " + formatEntry(determinant));
 }
