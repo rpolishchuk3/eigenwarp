@@ -47,6 +47,7 @@
   --i-hat-tint-color: #f0fdfa;
   --j-hat-tint-color: #fffbeb;
   --input-vector-color: #be185d;
+  --input-vector-tint-color: #fdf2f8;
   --output-vector-color: #be185d;
   --target-color: #18181b;
   --eigenvector-color: #4338ca;
@@ -86,6 +87,7 @@
   --i-hat-tint-color: #11211f;
   --j-hat-tint-color: #251f10;
   --input-vector-color: #f472b6;
+  --input-vector-tint-color: #26141d;
   --output-vector-color: #f472b6;
   --target-color: #f4f4f5;
   --eigenvector-color: #818cf8;
@@ -243,7 +245,8 @@ input {
   padding: 5px 10px;
 }
 
-button[aria-pressed="true"]:not(.segments button) {
+/* :where keeps this rule weak, so that other pressed buttons can differ. */
+button[aria-pressed="true"]:where(:not(.segments button)) {
   border-color: var(--text-color);
   background-color: var(--soft-background-color);
 }
@@ -472,6 +475,12 @@ input[aria-invalid="true"],
   border-color: var(--j-hat-text-color);
   outline-color: var(--j-hat-text-color);
   background-color: var(--j-hat-tint-color);
+}
+
+.editor .matrix:has(.input-vector-value) input:focus {
+  border-color: var(--input-vector-color);
+  outline-color: var(--input-vector-color);
+  background-color: var(--input-vector-tint-color);
 }
 
 /* Draw the left and right matrix brackets with three borders each. */
@@ -1476,6 +1485,11 @@ input[aria-invalid="true"],
   border-color: var(--text-color);
   background-color: var(--text-color);
   color: var(--page-color);
+}
+
+/* After an exam, the chosen answer stays easy to read. */
+.answer-choices button[aria-pressed="true"]:disabled {
+  opacity: 1;
 }
 
 .order-list {

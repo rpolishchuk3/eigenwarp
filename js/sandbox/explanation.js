@@ -52,7 +52,7 @@ function describeOrientation(determinant, name) {
 /**
  * Returns a one sentence summary and a list of details about the matrix.
  */
-export function describeMatrix(matrix) {
+export function describeMatrix(matrix, name) {
   const determinant = calculateDeterminant(matrix);
 
   if (isClose(determinant, 0)) {
